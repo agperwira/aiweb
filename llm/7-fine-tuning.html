@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fine-tuning</title>
+<meta name="claude:search" content="Bab tentang fine-tuning model bahasa, berbahasa Indonesia. Pembaca melatih ulang model bahasa mini di peramban, melihatnya melupakan pelajaran lama, memilih antara prompt, RAG, dan fine-tuning, membersihkan data latihan, serta mencari saat yang tepat untuk berhenti. Tampilan putih bersih dengan daftar materi, kode Python, dan kuis.">
+<meta name="description" content="Latih ulang model bahasa mini dengan gaya penjaga toko, dan lihat apa yang ia pelajari sekaligus ia lupakan.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="Simulasi AI">
+<meta property="og:title" content="Fine-tuning">
+<meta property="og:description" content="Latih ulang model bahasa mini dengan gaya penjaga toko, dan lihat apa yang ia pelajari sekaligus ia lupakan.">
+<meta property="og:url" content="https://agperwira.github.io/aiweb/llm/7-fine-tuning.html">
+<meta property="og:image" content="https://agperwira.github.io/aiweb/aset/pratinjau.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Simulasi belajar AI">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../aset/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../aset/gaya.css">
+</head>
+<body data-hal="llm/7-fine-tuning.html">
+<main>
+
+<section class="hero"><div class="in">
+  <h1>Fine-tuning: melatih lagi model yang sudah jadi</h1>
+  <p class="lead">Model bahasa mini ini sudah belajar 20 kalimat umum. Sekarang ia dilatih lagi dengan 10 kalimat penjaga toko. Geser langkah latihannya, lalu perhatikan kalimat tentang kucing.</p>
+  <div class="panel stack">
+    <div class="two top">
+      <div class="stack">
+        <div id="dt"></div>
+        <div><label for="lk">Langkah latihan <output id="olk"></output></label><input type="range" id="lk" min="0" max="100" value="60"></div>
+        <svg id="gr" viewBox="0 0 440 230" role="img" aria-label="Peluang pada kata yang benar, untuk kalimat lama dan kalimat toko"></svg>
+        <div class="legenda"><span><i style="background:var(--aksen)"></i>Kalimat toko (baru)</span><span><i style="background:var(--red)"></i>Kalimat umum (lama)</span></div>
+      </div>
+      <div class="stack">
+        <h3>Model melanjutkan kalimat</h3>
+        <div id="lj" class="stack" aria-live="polite"></div>
+        <p id="ljs" class="say"></p>
+      </div>
+    </div>
+    <p class="note">Model ini sungguh dilatih di perangkatmu. Isinya hanya 1.750 parameter dan 70 token. LLM jauh lebih besar, tetapi cara belajarnya sama. Grafiknya menunjukkan rata-rata peluang yang diberikan model pada kata yang benar.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two top">
+  <div>
+    <h2>Mulai dari yang sudah pandai</h2>
+    <p>Pada <b>prapelatihan</b>, model belajar bahasa dari nol dengan teks yang sangat banyak. Pada <b>fine-tuning</b>, bobot yang sudah jadi itu dilatih lagi dengan data yang jauh lebih sedikit, untuk satu gaya atau satu tugas tertentu.</p>
+    <p><a href="2-melatih-asisten.html">Latihan instruksi</a> yang mengubah model dasar menjadi asisten juga termasuk fine-tuning.</p>
+  </div>
+  <div>
+    <h3>Mengapa ia bisa lupa?</h3>
+    <p>Pengetahuan lama dan baru disimpan di bobot yang sama. Saat bobot digeser demi data baru, pengetahuan lama ikut bergeser. Peristiwa ini disebut <b>catastrophic forgetting</b>.</p>
+    <p>Cara menguranginya: campurkan sebagian data lama, pakai laju belajar yang kecil, dan jangan melatih terlalu lama. Coba pilihan "Campur data lama" pada simulasi di atas.</p>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in wide">
+  <div class="two top"><h2>Prompt, RAG, atau fine-tuning?</h2><p>Fine-tuning mengubah <b>cara</b> model menjawab. Untuk memberinya <b>fakta</b> yang bisa berubah, RAG lebih cocok. Pilih cara yang sebaiknya dicoba untuk setiap keadaan.</p></div>
+  <div id="kp" class="stack"></div>
+  <p id="kps" class="say" aria-live="polite" style="font-weight:600"></p>
+</div></section>
+
+<section class="band"><div class="in wide">
+  <div class="two top"><h2>Model meniru datamu, termasuk kesalahannya</h2><p>Ini tujuh contoh untuk melatih asisten toko. Buang yang tidak layak dipelajari. Sedikit contoh yang bersih biasanya lebih berguna daripada banyak contoh yang berantakan.</p></div>
+  <div id="bd" class="stack"></div>
+  <p id="bds" class="say" aria-live="polite" style="font-weight:600"></p>
+</div></section>
+
+<section class="band wash"><div class="in two">
+  <div class="panel stack">
+    <div id="jc"></div>
+    <div><label for="hn">Berhenti pada langkah <output id="ohn"></output></label><input type="range" id="hn" min="0" max="200" value="200"></div>
+    <svg id="gh" viewBox="0 0 440 230" role="img" aria-label="Hasil pada contoh latihan dan contoh uji menurut langkah latihan"></svg>
+    <div class="legenda"><span><i style="background:var(--aksen)"></i>Contoh latihan</span><span><i style="background:var(--red)"></i>Contoh uji</span></div>
+  </div>
+  <div>
+    <h2>Kapan harus berhenti?</h2>
+    <p>Model mini yang sama dilatih dengan jumlah contoh yang berbeda, lalu diuji dengan enam kalimat toko yang belum pernah ia lihat.</p>
+    <p class="hasil" id="hnh" style="margin-top:18px"></p>
+    <p id="hns" class="say" aria-live="polite"></p>
+    <p>Karena itu, selalu sisihkan sebagian data untuk menguji, dan simpan model dari langkah yang hasil ujinya paling baik.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Yang biasanya diatur</h2>
+  <table class="stackt" style="margin-top:18px">
+    <thead><tr><th>Pengaturan</th><th>Terlalu kecil</th><th>Terlalu besar</th></tr></thead>
+    <tbody>
+    <tr><td>Laju belajar (learning rate)</td><td data-l="Terlalu kecil">Hampir tidak berubah</td><td data-l="Terlalu besar">Pengetahuan lama rusak</td></tr>
+    <tr><td>Epoch, yaitu berapa kali seluruh data dibaca</td><td data-l="Terlalu kecil">Gayanya belum terbentuk</td><td data-l="Terlalu besar">Menghafal contoh</td></tr>
+    <tr><td>Jumlah contoh</td><td data-l="Terlalu kecil">Menghafal, dan gagal pada pertanyaan baru</td><td data-l="Terlalu besar">Lebih lama dan mahal, serta mutunya sulit dijaga</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section class="band field"><div class="in two">
+  <div>
+    <h2>Mengapa memorinya boros</h2>
+    <p>Selama dilatih, setiap parameter tidak hanya menyimpan nilainya. Ia juga memerlukan tempat untuk arah perbaikan (gradien) dan dua catatan milik Adam, algoritma yang umum dipakai untuk memperbarui bobot.</p>
+    <p>Dua bab berikutnya memangkas kebutuhan ini: <a href="8-kuantisasi.html">kuantisasi</a> mengecilkan bobotnya, dan <a href="9-lora-qlora.html">LoRA</a> mengurangi jumlah yang dilatih.</p>
+  </div>
+  <div class="panel stack">
+    <div><label for="pm">Ukuran model <output id="opm"></output></label><input type="range" id="pm" min="0" max="5" value="3"></div>
+    <div class="bars" id="mm"></div>
+    <p class="hasil" id="mmh"></p>
+    <p class="note">Bobot dan gradien dihitung 16 bit, catatan Adam 32 bit. Belum termasuk data yang sedang diproses.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two top">
+  <div>
+    <h2>Menyiapkan data dalam Python</h2>
+    <p>Kode ini membuang contoh kembar dan contoh yang memuat nomor telepon, lalu membaginya menjadi data latihan dan data uji. Hasilnya berformat JSONL: satu percakapan di setiap baris.</p>
+    <p>File <b>latih.jsonl</b> bisa langsung dipakai pada contoh QLoRA di <a href="9-lora-qlora.html">bab LoRA dan QLoRA</a>.</p>
+    <button data-salin="kode" style="margin-top:18px">Salin kode</button>
+  </div>
+<pre id="kode">import json, random, re
+
+contoh = [
+    ("Beras 5 kg masih ada?", "Masih tersedia ya, Kak. Mau dikirim hari ini?"),
+    ("Beras 5 kg masih ada?", "Masih tersedia ya, Kak. Mau dikirim hari ini?"),
+    ("Bisa bayar di tempat?", "Bisa ya, Kak. Mohon siapkan uang pas."),
+    ("Pesanan saya sampai mana?", "Sedang dikirim ke 0812-0000-1234."),
+    ("Barang rusak bisa ditukar?", "Bisa ya, Kak. Kirim fotonya dulu."),
+    ("Toko buka sampai jam berapa?", "Sampai jam 9 malam ya, Kak."),
+    ("Bisa pesan untuk besok?", "Bisa ya, Kak. Mau diantar jam berapa?"),
+]
+telepon = re.compile(r"08\d{2}[- ]?\d{3,4}[- ]?\d{3,5}")
+
+bersih = []
+for tanya, jawab in dict.fromkeys(contoh):  <span class="c"># buang yang kembar</span>
+    if telepon.search(tanya + " " + jawab):  <span class="c"># buang data pribadi</span>
+        continue
+    bersih.append({"messages": [
+        {"role": "user", "content": tanya},
+        {"role": "assistant", "content": jawab},
+    ]})
+
+random.seed(1)
+random.shuffle(bersih)
+n_uji = max(1, len(bersih) // 5)  <span class="c"># sisihkan 20% untuk menguji</span>
+bagian = {"uji.jsonl": bersih[:n_uji], "latih.jsonl": bersih[n_uji:]}
+
+for nama, isi in bagian.items():
+    with open(nama, "w", encoding="utf-8") as f:
+        for baris in isi:
+            f.write(json.dumps(baris, ensure_ascii=False) + "\n")
+    print(nama, len(isi), "contoh")</pre>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Periksa pemahamanmu</h2>
+  <div class="kuis" id="kuis"></div>
+  <p class="tutup"><b>Tantangan:</b> tulis sepuluh pasang pertanyaan dan jawaban dengan gaya kantin sekolahmu. Minta seorang teman menandai contoh yang gayanya berbeda sendiri.</p>
+</div></section>
+</main>
+
+<script src="../aset/situs.js"></script>
+<script>
+{
+/* ---------- Model bahasa mini: dua kata sebelumnya menebak kata berikutnya ---------- */
+const LAMA='ibu membeli beras di pasar|ibu memasak nasi di dapur|ayah membaca koran di rumah|ayah minum kopi di rumah|adik bermain bola di lapangan|adik membaca buku di sekolah|kakak belajar matematika di sekolah|kakak membeli buku di toko|kucing tidur di atas kursi|kucing minum susu di dapur|burung terbang di atas pohon|petani menanam padi di sawah|petani menjual beras di pasar|guru mengajar matematika di sekolah|nelayan mencari ikan di laut|nelayan menjual ikan di pasar|pesanan ibu datang dari toko|pesanan ayah datang tadi pagi|barang itu ada di rumah|barang lama disimpan di gudang'.split('|');
+const BARU='pesanan kakak sudah kami kirim ya|pesanan kakak sedang kami siapkan ya|barang itu masih tersedia ya kak|barang lama sudah habis ya kak|buku itu masih tersedia ya kak|beras sudah kami kirim ya kak|ikan masih segar ya kak|kopi sudah habis ya kak|toko buka sampai sore ya kak|susu masih tersedia ya kak'.split('|');
+const UJI='beras masih tersedia ya kak|susu sudah habis ya kak|kopi masih tersedia ya kak|buku itu sudah habis ya kak|ikan sudah kami kirim ya kak|barang itu sudah kami kirim ya kak'.split('|');
+const V=['<awal>','<selesai>',...new Set([...LAMA,...BARU,...UJI].join(' ').split(' '))],ID=Object.fromEntries(V.map((v,i)=>[v,i])),n=V.length,D=8,NP=n*D+2*D*n+n;
+const pasang=K=>K.flatMap(k=>{const t=[0,0,...k.split(' ').map(w=>ID[w]),1];return t.slice(2).map((y,i)=>[t[i],t[i+1],y])});
+const tebak=(w,a,b)=>{const z=new Float64Array(n);let m=-1e9,j=0;for(let v=0;v<n;v++){let s=w[NP-n+v];const o=n*D+v*2*D;for(let d=0;d<D;d++)s+=w[a*D+d]*w[o+d]+w[b*D+d]*w[o+D+d];z[v]=s;if(s>m)m=s}for(let v=0;v<n;v++)j+=z[v]=Math.exp(z[v]-m);for(let v=0;v<n;v++)z[v]/=j;return z};
+/* Gradien dihitung penuh dan diperbarui dengan Adam. catat(langkah, bobot) dipanggil sesudah setiap langkah */
+function latih(w,P,langkah,laju,catat){
+  const M=new Float64Array(NP),S=new Float64Array(NP),g=new Float64Array(NP);catat?.(0,w);
+  for(let t=1;t<=langkah;t++){
+    g.fill(0);
+    for(const[a,b,y]of P){const p=tebak(w,a,b);p[y]-=1;for(let v=0;v<n;v++){const e=p[v]/P.length,o=n*D+v*2*D;g[NP-n+v]+=e;for(let d=0;d<D;d++){g[o+d]+=e*w[a*D+d];g[o+D+d]+=e*w[b*D+d];g[a*D+d]+=e*w[o+d];g[b*D+d]+=e*w[o+D+d]}}}
+    const c1=1-.9**t,c2=1-.999**t;for(let i=0;i<NP;i++){M[i]=.9*M[i]+.1*g[i];S[i]=.999*S[i]+.001*g[i]*g[i];w[i]-=laju*M[i]/c1/(Math.sqrt(S[i]/c2)+1e-8)}
+    catat?.(t,w);
+  }
+  return w;
+}
+const nilai=(w,P)=>Math.exp(P.reduce((q,[a,b,y])=>q+Math.log(tebak(w,a,b)[y]),0)/P.length);
+const tulis=(w,awal)=>{const t=[0,ID[awal]];for(let i=0;i<8;i++){const p=tebak(w,t.at(-2),t.at(-1));p[0]=0;const y=p.indexOf(Math.max(...p));if(y==1)break;t.push(y)}return t.slice(1).map(i=>V[i])};
+const PL=pasang(LAMA),PB=pasang(BARU),PU=pasang(UJI),RA=acakan(5);
+const dasar=latih(Float64Array.from({length:NP},()=>normal(RA)*.15),PL,400,.03);
+
+/* Grafik dua garis. a dan b berisi nilai 0..1 untuk setiap langkah */
+function grafik(id,a,b,x,tambah=''){
+  const m=a.length-1,X=i=>46+i/m*384,Y=v=>190-v*170,g=q=>q.map((v,i)=>`${i?'L':'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join('');
+  $(id).innerHTML=[0,.5,1].map(v=>`<path d="M46 ${Y(v)}H430" stroke="var(--line)"/><text x="40" y="${Y(v)+5}" class="e k">${v*100}%</text>`).join('')+tambah+`<path d="M${X(x)} 20V190" stroke="var(--ink)" stroke-dasharray="4 4"/><path d="${g(b)}" fill="none" stroke="var(--red)" stroke-width="4"/><path d="${g(a)}" fill="none" stroke="var(--aksen)" stroke-width="4"/><circle cx="${X(x)}" cy="${Y(b[x])}" r="7" fill="var(--red)"/><circle cx="${X(x)}" cy="${Y(a[x])}" r="7" fill="var(--aksen)"/><text x="46" y="216" class="k">0</text><text x="430" y="216" class="e k">${m} langkah</text>`;
+}
+
+/* ---------- Fine-tuning dan lupa ---------- */
+const AW=['pesanan','barang','kucing'],asal=AW.map(a=>tulis(dasar,a)),JK=[];let jk=0;
+const jejak=i=>JK[i]??=(()=>{const o={a:[],b:[],t:[]};latih(dasar.slice(),i?[...PB,...PL]:PB,100,.02,(t,w)=>{o.a.push(nilai(w,PB));o.b.push(nilai(w,PL));o.t.push(AW.map(a=>tulis(w,a)))});return o})();
+function tala(){
+  const j=jejak(jk),x=+$('lk').value,a=j.a[x],b=j.b[x];$('olk').textContent=x;grafik('gr',j.a,j.b,x);
+  $('lj').innerHTML=AW.map((w,i)=>{const s=j.t[x][i],u=s.join(' ')!=asal[i].join(' ');return `<div class="panel" style="padding:12px 16px"><p class="note">Sebelum: ${asal[i].join(' ')}</p><p style="margin-top:4px"><b>${s.map((k,q)=>u&&k!=asal[i][q]?`<span style="color:var(--aksen)">${k}</span>`:k).join(' ')}</b></p></div>`}).join('');
+  const kc=j.t[x][2].includes('kak');
+  $('ljs').textContent=!x?'Belum dilatih lagi. Model hanya mengenal kalimat umum.':a<.3?'Baru sedikit berubah. Gaya toko belum menempel.':kc?`Gaya tokonya terbentuk, tetapi kucing pun ikut dibalas "ya kak". Peluang pada kalimat lama turun dari ${pc(j.b[0])}% menjadi ${pc(b)}%.`:jk?`Gaya tokonya terbentuk, dan pengetahuan lamanya hampir utuh, yaitu ${pc(b)}% dari semula ${pc(j.b[0])}%.`:`Gaya tokonya mulai terbentuk. Pengetahuan lamanya sudah turun dari ${pc(j.b[0])}% menjadi ${pc(b)}%.`;
+}
+$('lk').oninput=tala;pilih('dt',['Data baru saja','Campur data lama'],i=>{jk=i;tala()});
+
+/* ---------- Kapan berhenti ---------- */
+const CN=[3,6,10],HN=[];let hn=0;
+const lari=i=>HN[i]??=(()=>{const P=pasang(BARU.slice(-CN[i])),o={a:[],b:[]};latih(dasar.slice(),P,200,.03,(t,w)=>{o.a.push(nilai(w,P));o.b.push(nilai(w,PU))});return o})();
+function henti(){
+  const h=lari(hn),x=+$('hn').value,m=h.b.indexOf(Math.max(...h.b)),X=46+m/200*384;$('ohn').textContent=x;
+  grafik('gh',h.a,h.b,x,h.b[m]>.1?`<circle cx="${X}" cy="${190-h.b[m]*170}" r="12" fill="none" stroke="var(--red)" stroke-width="2"/>`:'');
+  $('hnh').textContent=`Latihan ${pc(h.a[x])}%, uji ${pc(h.b[x])}%`;
+  $('hns').textContent=h.b[m]<.1?'Tiga contoh terlalu sedikit. Model hanya menghafalnya, sehingga hasil ujinya tidak pernah naik.':x<m-12?'Hasil uji masih bisa naik. Teruskan latihannya.':x<=m+12?'Ini saat yang baik untuk berhenti. Hasil ujinya sedang di puncak.':`Terlalu lama. Hasil latihan tetap tinggi, tetapi hasil uji turun dari puncaknya, ${pc(h.b[m])}% pada langkah ${m}. Model mulai menghafal (overfitting).`;
+}
+$('hn').oninput=henti;pilih('jc',CN.map(c=>c+' contoh'),i=>{hn=i;henti()},2);
+
+/* ---------- Prompt, RAG, atau fine-tuning ---------- */
+const KP=[['Harga barang berubah setiap hari, dan bot harus menjawab dengan benar.',1,'Fakta yang berubah lebih baik diambil saat ditanya, bukan dilatihkan.'],['Ringkasan harus selalu paling banyak tiga kalimat.',0,'Coba tulis aturannya di prompt dulu. Murah, dan bisa diubah kapan saja.'],['Prompt panjang berisi banyak contoh sudah dicoba, tetapi gayanya masih sering meleset.',2,'Gaya yang harus konsisten adalah kekuatan fine-tuning.'],['Bot menjawab dari buku panduan 200 halaman dan harus menyebut halamannya.',1,'Potongan buku bisa dicari lalu dikutip. Model hasil fine-tuning tidak bisa menunjuk halaman dengan pasti.'],['Model kecil harus memilah keluhan ke 12 kategori. Tersedia 3.000 contoh berlabel.',2,'Tugasnya sempit dan contohnya banyak, jadi cocok untuk dilatihkan.'],['Baru punya ide, dan belum ada satu pun contoh jawaban.',0,'Mulai dari prompt. Hasilnya nanti bisa dikumpulkan menjadi contoh.']],kp={};
+function kapan(f){
+  $('kp').innerHTML=KP.map(([t,b,s],i)=>{const j=kp[i];return `<div class="panel" style="padding:14px 18px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between"><p style="flex:1 1 260px"><b>${t}</b>${j==null?'':`<br><span style="color:var(--${j==b?'leaf':'red'})">${j==b?'Cocok.':'Pertimbangkan lagi.'}</span> ${j==b?s:'Yang kurang di sini gaya, fakta, atau baru petunjuk?'}`}</p><div class="row" role="group" aria-label="Pilihan cara">${['Prompt','RAG','Fine-tuning'].map((l,q)=>`<button type="button" aria-pressed="${j===q}">${l}</button>`).join('')}</div></div>`}).join('');
+  const B=$('kp').querySelectorAll('button');B.forEach((e,q)=>e.onclick=()=>{kp[q/3|0]=q%3;kapan(q)});if(f!=null)B[f].focus({preventScroll:true});
+  const k=KP.filter((z,i)=>kp[i]===z[1]).length;$('kps').textContent=k==6?'Semua cocok. Urutan mencobanya biasanya: prompt dulu, RAG bila kurang fakta, dan fine-tuning bila gayanya belum konsisten.':`${k} dari 6 sudah cocok.`;
+}
+kapan();
+
+/* ---------- Membersihkan data ---------- */
+const BD=[['Beras 5 kg masih ada?','Masih tersedia ya, Kak. Mau dikirim hari ini?',1,'Jelas, ramah, dan gayanya sesuai.'],['Toko buka jam berapa?','mana saya tau, cek aja sendiri',0,'Gayanya kasar. Model akan menirunya.'],['Bisa bayar di tempat?','Bisa ya, Kak. Mohon siapkan uang pas.',1,'Singkat, dan gayanya sama dengan contoh lain.'],['Pesanan saya sampai mana?','Pesanan Bu Rina di Jalan Melati 12, HP 0812-0000-1234, sedang dikirim.',0,'Memuat data pribadi. Model bisa mengulangnya kepada orang lain.'],['Gula 1 kg berapa?','Rp17.500 ya, Kak.',0,'Harga akan berubah, tetapi model tetap mengingat angka lama. Pakai RAG untuk harga.'],['Beras 5 kg masih ada?','Masih tersedia ya, Kak. Mau dikirim hari ini?',0,'Kembar dengan contoh pertama. Contoh yang berulang membuat model lebih mudah menghafal.'],['Barang rusak bisa ditukar?','Bisa ya, Kak. Kirim fotonya dulu.',1,'Membantu, dan langkah berikutnya jelas.']],bd={};
+function bersih(f){
+  $('bd').innerHTML=BD.map(([t,w,b,s],i)=>{const j=bd[i];return `<div class="panel" style="padding:14px 18px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between"><p style="flex:1 1 260px">${t}<br><b>${w}</b>${j==null?'':`<br><span style="color:var(--${j==b?'leaf':'red'})">${j==b?'Setuju.':'Periksa lagi.'}</span> ${s}`}</p><div class="row" role="group" aria-label="Contoh ${i+1}"><button type="button" aria-pressed="${j===1}">Pakai</button><button type="button" aria-pressed="${j===0}">Buang</button></div></div>`}).join('');
+  const B=$('bd').querySelectorAll('button');B.forEach((e,q)=>e.onclick=()=>{bd[q>>1]=q&1?0:1;bersih(q)});if(f!=null)B[f].focus({preventScroll:true});
+  const k=BD.filter((z,i)=>bd[i]===z[2]).length,m=Object.keys(bd).length;$('bds').textContent=m<7?`${m} dari 7 contoh sudah diperiksa.`:k==7?'Datanya bersih. Tersisa tiga contoh yang seragam, dan sekarang kamu perlu menulis lebih banyak yang seperti itu.':'Periksa lagi yang berwarna merah.';
+}
+bersih();
+
+/* ---------- Memori: bobot 2 byte, gradien 2 byte, catatan Adam 8 byte ---------- */
+const UK=[.5,1,3,7,14,70];
+function memori(){
+  const u=UK[$('pm').value],G=v=>v.toLocaleString('id')+' GB';$('opm').textContent=(u<1?'500 juta':u+' miliar')+' parameter';
+  $('mm').innerHTML=batang([['Bobot',2/8,G(u*2)],['Gradien',2/8,G(u*2)],['Catatan Adam',1,G(u*8)]]);
+  $('mmh').textContent=`Sekitar ${G(u*12)} untuk fine-tuning penuh`;
+}
+$('pm').oninput=memori;memori();
+
+kuis([
+ {q:'Toko ingin botnya selalu menyebut stok terbaru. Cara mana yang paling cocok?',a:['Fine-tuning ulang setiap malam','RAG atau alat yang membaca data stok','Menaikkan jumlah epoch'],b:1,
+  p:['Mahal, dan angka stok sudah berubah lagi esok paginya.','','Epoch hanya mengulang data yang sama.'],
+  k:'Fakta yang berubah sebaiknya dibaca saat dibutuhkan. Fine-tuning lebih cocok untuk gaya dan bentuk jawaban.'},
+ {q:'Hasil latihan terus naik, tetapi hasil uji mulai turun. Apa yang terjadi?',a:['Model mulai menghafal contohnya','Laju belajarnya terlalu kecil','Model kekurangan parameter'],b:0,
+  p:['','Laju yang terlalu kecil membuat keduanya hampir tidak bergerak.','Kalau kekurangan parameter, hasil latihannya juga akan sulit naik.'],
+  k:'Ini tanda overfitting. Berhentilah lebih awal, atau tambah contoh yang beragam.'},
+ {q:'Setelah dilatih dengan percakapan toko, model menjadi buruk dalam menjelaskan pelajaran. Apa penyebab yang paling mungkin?',a:['Memorinya penuh','Bobot yang menyimpan pengetahuan lama ikut bergeser','Pertanyaannya terlalu panjang'],b:1,
+  p:['Jumlah bobotnya tetap. Yang berubah adalah nilainya.','','Ingat kalimat tentang kucing pada simulasi pertama.'],
+  k:'Ini disebut catastrophic forgetting. Mencampurkan sebagian data lama bisa menguranginya.'}]);
+}
+</script>
+</body>
+</html>

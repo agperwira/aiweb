@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LoRA dan QLoRA</title>
+<meta name="claude:search" content="Bab tentang LoRA dan QLoRA, berbahasa Indonesia. Pembaca melatih dua matriks tipis di peramban sampai menyerupai perubahan yang dibutuhkan, membandingkan memori fine-tuning penuh, LoRA, dan QLoRA, menghitung ukuran banyak adaptor, serta menyalin kode Python dengan pustaka Hugging Face. Tampilan putih bersih dengan daftar materi, kode Python, dan kuis.">
+<meta name="description" content="Latih dua matriks tipis sebagai pengganti jutaan bobot, lalu hitung berapa memori yang dihemat LoRA dan QLoRA.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="Simulasi AI">
+<meta property="og:title" content="LoRA dan QLoRA">
+<meta property="og:description" content="Latih dua matriks tipis sebagai pengganti jutaan bobot, lalu hitung berapa memori yang dihemat LoRA dan QLoRA.">
+<meta property="og:url" content="https://agperwira.github.io/aiweb/llm/9-lora-qlora.html">
+<meta property="og:image" content="https://agperwira.github.io/aiweb/aset/pratinjau.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Simulasi belajar AI">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../aset/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../aset/gaya.css">
+</head>
+<body data-hal="llm/9-lora-qlora.html">
+<main>
+
+<section class="hero"><div class="in">
+  <h1>LoRA: latih tambahannya, bukan modelnya</h1>
+  <p class="lead">Fine-tuning mengubah bobot model. LoRA menebak perubahan itu dengan mengalikan dua matriks tipis. Naikkan rank-nya, lalu lihat kapan polanya sudah cukup mirip.</p>
+  <div class="panel stack">
+    <div class="tiga">
+      <div><h3>Perubahan yang dibutuhkan</h3><canvas class="piksel" id="ct" role="img" aria-label="Pola perubahan bobot yang ingin dicapai, 24 kali 24 kotak"></canvas><p class="note" style="margin-top:8px">24 × 24 = 576 angka</p></div>
+      <div><h3>Dua matriks yang dilatih</h3><svg id="gb" viewBox="0 0 240 240" role="img" aria-label="Matriks B yang tinggi dan matriks A yang lebar"></svg><p class="note" style="margin-top:8px" id="gbn"></p></div>
+      <div><h3>Hasil B × A</h3><canvas class="piksel" id="ch" role="img" aria-label="Pola hasil perkalian dua matriks tipis"></canvas><p class="note" style="margin-top:8px">Merah menaikkan bobot, biru menurunkan</p></div>
+    </div>
+    <div class="two top">
+      <div><label for="rk">Rank <output id="ork"></output></label><input type="range" id="rk" min="1" max="8" value="2">
+      <label for="ls">Langkah latihan <output id="ols"></output></label><input type="range" id="ls" min="0" max="150" value="150"></div>
+      <div><p class="hasil" id="rkh" aria-live="polite"></p><p id="rks" class="say" style="margin-top:8px"></p></div>
+    </div>
+    <p class="note">Kedua matriks sungguh dilatih di perangkatmu. Pola contohnya sengaja dibuat sederhana supaya mudah dilihat.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two top">
+  <div>
+    <h2>Bobot asli tidak disentuh</h2>
+    <p>LoRA (Low-Rank Adaptation) membekukan bobot asli W, lalu menambahkan hasil kali B dan A di sampingnya. Pasangan B dan A ini disebut <b>adaptor</b>.</p>
+    <p class="rumus" style="margin-top:18px">bobot baru = W + (α ÷ r) × B × A</p>
+    <p>Pada awal latihan, B berisi nol. Jadi model mulai persis seperti aslinya, lalu berubah sedikit demi sedikit. Geser langkah latihan ke 0 untuk melihatnya.</p>
+  </div>
+  <div>
+    <h3>Mengapa dua matriks tipis cukup?</h3>
+    <p>Untuk belajar satu gaya atau tugas, perubahan yang diperlukan biasanya punya pola yang berulang, sehingga bisa diringkas. Banyaknya pola dasar yang boleh dipakai itulah <b>rank</b>, atau r.</p>
+    <p>Rank yang terlalu kecil membuat adaptor kurang mampu. Rank yang terlalu besar memakai lebih banyak memori dan lebih mudah menghafal.</p>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in wide">
+  <div class="two top"><h2>QLoRA: LoRA di atas model yang dikuantisasi</h2><p>LoRA menghemat latihannya, tetapi bobot asli tetap harus dimuat. QLoRA mengecilkan bobot asli menjadi 4 bit dengan <a href="8-kuantisasi.html">kuantisasi</a>. Adaptornya tetap dihitung dengan teliti.</p></div>
+  <div class="panel stack">
+    <div id="cr"></div>
+    <div class="two">
+      <svg id="gq" viewBox="0 0 440 220" role="img" aria-label="Susunan bobot asli dan adaptor pada cara yang dipilih"></svg>
+      <div class="stack">
+        <div><label for="um">Ukuran model <output id="oum"></output></label><input type="range" id="um" min="0" max="7" value="3"></div>
+        <div class="bars" id="mq"></div>
+        <p class="hasil" id="mqh" aria-live="polite"></p>
+        <p id="mqs" class="say"></p>
+      </div>
+    </div>
+    <p class="note">Perkiraan untuk bobot, gradien, dan catatan Adam, dengan ukuran adaptor 0,2% dari model. Belum termasuk data yang sedang diproses, jadi saran memorinya sudah ditambah 25%.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Tiga gagasan di dalam QLoRA</h2>
+  <div class="kolom" style="margin-top:18px">
+    <div><h3>NF4</h3><p>Bobot disimpan 4 bit dengan tingkat yang rapat di dekat nol, mengikuti sebaran bobot pada umumnya.</p></div>
+    <div><h3>Kuantisasi ganda</h3><p>Angka skala setiap kelompok ikut dikuantisasi. Tambahannya turun dari 0,5 menjadi sekitar 0,13 bit per parameter.</p></div>
+    <div><h3>Paged optimizer</h3><p>Saat memori GPU hampir penuh, catatan Adam dipindahkan sementara ke memori komputer.</p></div>
+  </div>
+  <p style="margin-top:22px">Dalam makalah QLoRA tahun 2023, model 65 miliar parameter bisa di-fine-tune dengan satu GPU 48 GB. Cara penuh dengan 16 bit memerlukan lebih dari 780 GB.</p>
+</div></section>
+
+<section class="band wash"><div class="in two">
+  <div class="panel stack">
+    <div><label for="ja">Jumlah tugas <output id="oja"></output></label><input type="range" id="ja" min="1" max="50" value="10"></div>
+    <div class="bars" id="mj"></div>
+    <p class="hasil" id="mjh" aria-live="polite"></p>
+    <p class="note">Contoh model 7 miliar parameter, 16 bit, dengan 32 lapisan. Adaptornya rank 16 pada dua matriks berukuran 4.096 × 4.096 di setiap lapisan.</p>
+  </div>
+  <div>
+    <h2>Satu model, banyak adaptor</h2>
+    <p>Hasil latihan LoRA hanya berupa file adaptor yang kecil. Satu model asli bisa dipakai bersama: pasang adaptor toko untuk melayani pembeli, lalu ganti dengan adaptor guru untuk memeriksa tugas.</p>
+    <p>Bila hanya satu tugas yang dipakai, adaptornya bisa <b>digabungkan</b> ke bobot asli. Model yang sudah digabung berjalan secepat model semula.</p>
+    <p>Adaptor hanya cocok dengan model tempat ia dilatih. Simpan catatan nama dan versi model aslinya.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Pilih cara yang mana?</h2>
+  <table class="stackt" style="margin-top:18px">
+    <thead><tr><th>Cara</th><th>Cocok bila</th><th>Yang perlu diingat</th></tr></thead>
+    <tbody>
+    <tr><td>Fine-tuning penuh</td><td data-l="Cocok bila">Perubahannya besar, datanya banyak, dan GPU-nya memadai</td><td data-l="Ingat">Paling mahal, dan pengetahuan lama lebih mudah rusak</td></tr>
+    <tr><td>LoRA</td><td data-l="Cocok bila">Model 16 bit muat di memori GPU</td><td data-l="Ingat">Pilihan awal yang baik untuk sebagian besar tugas</td></tr>
+    <tr><td>QLoRA</td><td data-l="Cocok bila">Modelnya hanya muat bila dikuantisasi</td><td data-l="Ingat">Hemat memori, tetapi setiap langkah bisa lebih lambat</td></tr>
+    </tbody>
+  </table>
+  <h3 style="margin-top:32px">Pengaturan LoRA yang akan sering kamu temui</h3>
+  <table class="stackt" style="margin-top:10px">
+    <thead><tr><th>Nama</th><th>Artinya</th><th>Nilai awal yang wajar</th></tr></thead>
+    <tbody>
+    <tr><td>r</td><td data-l="Artinya">Rank, yaitu banyaknya pola dasar</td><td data-l="Nilai awal">8 sampai 32</td></tr>
+    <tr><td>lora_alpha</td><td data-l="Artinya">Kekuatan adaptor. Pengalinya adalah alpha ÷ r</td><td data-l="Nilai awal">Sama dengan r, atau dua kalinya</td></tr>
+    <tr><td>target_modules</td><td data-l="Artinya">Matriks mana saja yang diberi adaptor</td><td data-l="Nilai awal">"all-linear" untuk semua lapisan linear, kecuali lapisan keluaran</td></tr>
+    <tr><td>lora_dropout</td><td data-l="Artinya">Bagian yang dimatikan secara acak agar model tidak mudah menghafal</td><td data-l="Nilai awal">0 sampai 0,1</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section class="band field"><div class="in two top">
+  <div>
+    <h2>LoRA dari nol dalam Python</h2>
+    <p>Hanya memakai NumPy. Bobot W dibekukan, sedangkan A dan B dilatih sampai hasilnya mendekati bobot yang diinginkan. Coba ubah r menjadi 1, lalu jalankan lagi.</p>
+    <button data-salin="kode" style="margin-top:18px">Salin kode</button>
+  </div>
+<pre id="kode"><span class="c"># pip install numpy</span>
+import numpy as np
+
+rng = np.random.default_rng(0)
+d, r, alpha = 32, 2, 4
+W = rng.normal(0, 0.1, (d, d))  <span class="c"># bobot asli, dibekukan</span>
+perubahan = rng.normal(size=(d, 2)) @ rng.normal(size=(2, d)) / d
+X = rng.normal(size=(500, d))
+Y = X @ (W + perubahan).T  <span class="c"># jawaban yang diinginkan</span>
+
+A = rng.normal(0, 0.1, (r, d))
+B = np.zeros((d, r))  <span class="c"># nol, jadi mulai dari model asli</span>
+skala = alpha / r
+
+def galat():
+    return np.mean((X @ (W + skala * B @ A).T - Y) ** 2)
+
+print(f"galat awal  {galat():.4f}")
+for _ in range(1500):
+    selisih = X @ (W + skala * B @ A).T - Y
+    g = skala * selisih.T @ X / len(X)  <span class="c"># gradien untuk B @ A</span>
+    B, A = B - 0.1 * g @ A.T, A - 0.1 * B.T @ g  <span class="c"># W tidak pernah diubah</span>
+print(f"galat akhir {galat():.4f}")
+print(f"dilatih {A.size + B.size} angka, bukan {W.size}")
+
+gabung = W + skala * B @ A  <span class="c"># satu matriks lagi, tanpa beban tambahan</span>
+print("bentuk setelah digabung:", gabung.shape)</pre>
+</div></section>
+
+<section class="band"><div class="in two top">
+  <div>
+    <h2>QLoRA dengan pustaka Hugging Face</h2>
+    <p>Kode ini memerlukan komputer dengan GPU NVIDIA, misalnya dari Google Colab. Datanya memakai <b>latih.jsonl</b> dari <a href="7-fine-tuning.html">bab Fine-tuning</a>.</p>
+    <p>Data dari bab itu hanya untuk mencoba alurnya. Untuk hasil yang berguna, siapkan setidaknya beberapa ratus contoh yang bersih, dan bandingkan jawabannya sebelum dan sesudah dilatih.</p>
+    <p class="note" style="margin-top:14px">GPU yang lebih lama, seperti T4, tidak mendukung bf16. Ganti <b>bfloat16</b> menjadi <b>float16</b> dan <b>bf16=True</b> menjadi <b>fp16=True</b>. Nama pengaturan bisa berubah di versi pustaka berikutnya, jadi periksa juga dokumentasi TRL dan PEFT.</p>
+    <button data-salin="kode2" style="margin-top:18px">Salin kode</button>
+  </div>
+<pre id="kode2"><span class="c"># pip install "trl[peft]" bitsandbytes</span>
+import torch
+from datasets import load_dataset
+from peft import LoraConfig
+from transformers import AutoModelForCausalLM, BitsAndBytesConfig
+from trl import SFTConfig, SFTTrainer
+
+nama = "Qwen/Qwen2.5-0.5B-Instruct"
+data = load_dataset("json", data_files="latih.jsonl", split="train")
+
+model = AutoModelForCausalLM.from_pretrained(
+    nama,
+    device_map="auto",
+    quantization_config=BitsAndBytesConfig(  <span class="c"># bagian Q: bobot asli 4 bit</span>
+        load_in_4bit=True,
+        bnb_4bit_quant_type="nf4",
+        bnb_4bit_use_double_quant=True,
+        bnb_4bit_compute_dtype=torch.bfloat16,
+    ),
+)
+
+pelatih = SFTTrainer(
+    model=model,
+    train_dataset=data,
+    peft_config=LoraConfig(  <span class="c"># bagian LoRA: yang dilatih</span>
+        r=16,
+        lora_alpha=32,
+        lora_dropout=0.05,
+        target_modules="all-linear",
+        task_type="CAUSAL_LM",
+    ),
+    args=SFTConfig(
+        output_dir="hasil",
+        num_train_epochs=3,
+        per_device_train_batch_size=4,
+        learning_rate=2e-4,
+        logging_steps=1,
+        bf16=True,
+        report_to="none",
+    ),
+)
+pelatih.model.print_trainable_parameters()
+pelatih.train()
+pelatih.save_model("adaptor-toko")  <span class="c"># hanya adaptornya yang disimpan</span></pre>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Periksa pemahamanmu</h2>
+  <div class="kuis" id="kuis"></div>
+  <p class="tutup"><b>Tantangan:</b> kamu punya GPU 16 GB dan ingin melatih model 14 miliar parameter untuk menjawab dengan bahasa daerahmu. Pilih caranya, lalu jelaskan alasannya dengan angka dari simulasi.</p>
+</div></section>
+</main>
+
+<script src="../aset/situs.js"></script>
+<script src="../aset/visi.js"></script>
+<script>
+{
+/* ---------- Melatih B dan A sampai menyerupai pola perubahan ---------- */
+const N=24,LK=150,RT=acakan(4),tanda=x=>x>0?1:-1,ombak=(i,p)=>Math.abs(((i%p)+p)%p-p/2)/(p/2)*2-1;
+/* Empat pola dasar, masing-masing hasil kali satu kolom dan satu baris, ditambah sedikit derau */
+const PO=[[i=>tanda(Math.cos((i-11.5)*Math.PI/4)),1],[i=>ombak(i-5.5,12),1.6],[i=>Math.abs(i-11.5)<4?1.2:-.6,.75],[i=>i<2||i>21?1.8:-.36,.6]];
+const T=Array.from({length:N*N},(_,k)=>PO.reduce((s,[f,c])=>s+c*f(k/N|0)*f(k%N),0)+normal(RT)*.12),KT=T.reduce((s,v)=>s+v*v,0),MX=Math.max(...T.map(Math.abs));
+const warna=v=>{const t=Math.max(-1,Math.min(1,v/MX*1.25)),c=t>0?[200,56,44]:[31,85,176],a=Math.abs(t)**.8;return c.map(k=>245+(k-245)*a)};
+const AR=[];
+const latih=r=>AR[r]??=(()=>{
+  const R=acakan(11),P=[Float64Array.from({length:r*N},()=>normal(R)*.3),new Float64Array(N*r)],M=P.map(x=>new Float64Array(x.length)),V=P.map(x=>new Float64Array(x.length)),o=[];
+  for(let t=0;t<=LK;t++){
+    const[A,B]=P,H=new Float64Array(N*N),g=P.map(x=>new Float64Array(x.length));let e=0;
+    for(let i=0;i<N;i++)for(let j=0;j<N;j++){let s=0;for(let k=0;k<r;k++)s+=B[i*r+k]*A[k*N+j];H[i*N+j]=s;const d=s-T[i*N+j];e+=d*d;for(let k=0;k<r;k++){g[1][i*r+k]+=d*A[k*N+j]/N;g[0][k*N+j]+=d*B[i*r+k]/N}}
+    o.push({A:A.slice(),B:B.slice(),H,m:Math.max(0,1-e/KT)});
+    P.forEach((x,q)=>{for(let i=0;i<x.length;i++){M[q][i]=.9*M[q][i]+.1*g[q][i];V[q][i]=.999*V[q][i]+.001*g[q][i]**2;x[i]-=.05*M[q][i]/(1-.9**(t+1))/(Math.sqrt(V[q][i]/(1-.999**(t+1)))+1e-8)}});
+  }
+  return o;
+})();
+VISI.warnai($('ct'),N,N,i=>warna(T[i]));
+function motif(){
+  const r=+$('rk').value,l=+$('ls').value,s=latih(r)[l],u=7.5,z=2*N*r;$('ork').textContent=r;$('ols').textContent=l;
+  VISI.warnai($('ch'),N,N,i=>warna(s.H[i]));
+  const kotak=(x,y,v)=>`<rect x="${x}" y="${y}" width="${u}" height="${u}" fill="rgb(${warna(v*1.4).map(Math.round)})"/>`,x0=62-r*u;
+  let h='';for(let i=0;i<N;i++)for(let k=0;k<r;k++)h+=kotak(x0+k*u,58+i*u,s.B[i*r+k])+kotak(60+i*u,52-(k+1)*u,s.A[(r-1-k)*N+i]);
+  /* B berdiri di kiri, A rebah di atas, seperti letaknya saat dikalikan */
+  $('gb').innerHTML=h+`<rect x="68" y="58" width="172" height="180" rx="4" fill="none" stroke="var(--soft)" stroke-dasharray="5 5"/><text x="154" y="142" class="m b">B × A</text><text x="154" y="164" class="m k">mengisi kotak ini</text>`;
+  $('gbn').textContent=`B di kiri dan A di atas: ${z} angka`;
+  $('rkh').textContent=`${Math.floor(s.m*100)}% pola tertangkap dengan ${pc(z/576)}% jumlah angka`;
+  $('rks').textContent=!l?'B masih berisi nol, jadi belum ada perubahan. Model berperilaku persis seperti aslinya.':l<60?'Latihannya belum selesai. Geser langkahnya ke kanan.':r==1?'Satu pola dasar belum cukup. Bentuk besarnya terlihat, tetapi rinciannya hilang.':r==2?'Sudah mirip, tetapi masih ada bagian yang keliru. Tambah satu rank lagi.':r<5?'Hampir sama dengan aslinya, padahal angkanya jauh lebih sedikit.':'Hampir tidak ada bedanya dengan rank 3. Sisanya hanya derau, jadi angka tambahannya terbuang.';
+}
+$('rk').oninput=$('ls').oninput=motif;motif();
+
+/* ---------- Memori: penuh 12 byte per parameter. Adaptor 0,2% yang dilatih, juga 12 byte ---------- */
+const UM=[1,3,7,8,14,32,65,70],AD=.002*12,CR=[['Penuh',12],['LoRA',2+AD],['QLoRA',4.127/8+AD]],GP=[8,12,16,24,48,80];let cr=2;
+const gb=v=>(v<10?koma(v,1).replace(',0',''):Math.round(v).toLocaleString('id'))+' GB';
+function memori(){
+  const u=UM[$('um').value],b=u*CR[cr][1],g=GP.find(x=>x>=b*1.25),L=[['16 bit, ikut dilatih','red'],['16 bit, dibekukan','field'],['4 bit, dibekukan','field']][cr],w=[250,250,90][cr],x=Math.max(w,150);$('oum').textContent=u+' miliar parameter';
+  $('mq').innerHTML=batang(CR.map(([n,k],i)=>[n,k/12,gb(u*k),i==cr?'aksen':'soft']));
+  $('gq').innerHTML=`<rect x="20" y="16" width="${w}" height="150" rx="8" fill="var(--${L[1]})" ${cr?'stroke="var(--soft)"':''}/><text x="20" y="192" class="b">Bobot asli</text><text x="20" y="212" class="k">${L[0]}</text>`+(cr?`<text x="${x+48}" y="100" class="m b" style="font-size:28px">+</text><rect x="${x+76}" y="16" width="14" height="150" rx="3" fill="var(--red)"/><rect x="${x+98}" y="84" width="72" height="14" rx="3" fill="var(--red)"/><text x="${x+76}" y="192" class="b">Adaptor</text><text x="${x+76}" y="212" class="k">dilatih</text>`:'');
+  $('mqh').textContent=`${CR[cr][0]}: sekitar ${gb(b)}`;
+  $('mqs').textContent=(g?`Kira-kira cukup dengan satu GPU ${g} GB.`:'Tidak cukup dengan satu GPU 80 GB, jadi harus dibagi ke beberapa GPU.')+(cr==2?` Itu sekitar ${Math.round(12/CR[2][1])} kali lebih hemat daripada cara penuh.`:cr?' Bagian terbesarnya adalah bobot asli yang hanya dibaca.':' Semua bobot memerlukan gradien dan catatan Adam.');
+}
+$('um').oninput=memori;pilih('cr',CR.map(c=>c[0]),i=>{cr=i;memori()},2);
+
+/* ---------- Banyak adaptor: 32 lapisan × 2 matriks × 2 × 4096 × 16 angka × 2 byte ---------- */
+const SATU=32*2*2*4096*16*2/1e9;
+function banyak(){
+  const n=+$('ja').value,a=n*14,b=14+n*SATU;$('oja').textContent=n;
+  $('mj').innerHTML=batang([['Salinan penuh',a/700,Math.round(a)+' GB','red'],['LoRA',b/700,koma(b,1)+' GB','aksen']]);
+  $('mjh').textContent=`Setiap adaptor hanya sekitar ${Math.round(SATU*1000)} MB`;
+}
+$('ja').oninput=banyak;banyak();
+
+kuis([
+ {q:'Bagian mana yang berubah selama latihan LoRA?',a:['Seluruh bobot asli','Matriks A dan B','Hanya jumlah lapisannya'],b:1,
+  p:['Bobot asli dibekukan. Itulah sumber penghematannya.','','Susunan lapisan modelnya tetap sama.'],
+  k:'Hanya A dan B yang dilatih. Bobot asli dibaca, tetapi tidak diubah.'},
+ {q:'Apa yang ditambahkan QLoRA pada LoRA?',a:['Bobot asli disimpan dengan 4 bit','Adaptornya dihapus setelah latihan','Rank yang selalu lebih besar'],b:0,
+  p:['','Adaptornya justru hasil yang disimpan.','Rank dipilih sendiri, sama seperti pada LoRA.'],
+  k:'Huruf Q berarti quantized. Bobot asli dikecilkan menjadi 4 bit, sedangkan adaptornya tetap teliti.'},
+ {q:'Pada awal latihan, B berisi nol. Apa manfaatnya?',a:['Latihannya langsung selesai','Memorinya menjadi nol','Model mulai persis seperti aslinya'],b:2,
+  p:['Latihan justru baru dimulai dari sana.','Angka nol tetap memerlukan tempat penyimpanan.',''],
+  k:'B × A menghasilkan nol, jadi jawaban model belum berubah sebelum ada yang dipelajari.'}]);
+}
+</script>
+</body>
+</html>

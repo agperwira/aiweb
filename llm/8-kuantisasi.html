@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kuantisasi</title>
+<meta name="claude:search" content="Bab tentang kuantisasi bobot model AI, berbahasa Indonesia. Pembaca mengurangi jumlah bit pada jaringan kecil sampai rusak, membulatkan satu bobot, melihat pengaruh bobot yang terlalu besar, membandingkan tingkat rata dengan NF4, dan memeriksa model mana yang muat di perangkatnya. Tampilan putih bersih dengan daftar materi, kode Python, dan kuis.">
+<meta name="description" content="Simpan bobot model dengan angka yang lebih kasar, dan temukan batas sebelum model mulai rusak.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="Simulasi AI">
+<meta property="og:title" content="Kuantisasi">
+<meta property="og:description" content="Simpan bobot model dengan angka yang lebih kasar, dan temukan batas sebelum model mulai rusak.">
+<meta property="og:url" content="https://agperwira.github.io/aiweb/llm/8-kuantisasi.html">
+<meta property="og:image" content="https://agperwira.github.io/aiweb/aset/pratinjau.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Simulasi belajar AI">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../aset/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../aset/gaya.css">
+</head>
+<body data-hal="llm/8-kuantisasi.html">
+<main>
+
+<section class="hero"><div class="in">
+  <h1>Kuantisasi: model yang sama, angka yang lebih kasar</h1>
+  <p class="lead">Jaringan kecil ini sudah pandai memisahkan titik merah dan biru. Kurangi jumlah bit untuk menyimpan setiap bobotnya, lalu cari kapan ia mulai salah.</p>
+  <div class="panel stack">
+    <div id="bt"></div>
+    <div class="tiga">
+      <div><h3>Bobot asli, 32 bit</h3><canvas class="piksel" id="c0" role="img" aria-label="Peta tebakan jaringan dengan bobot asli"></canvas></div>
+      <div><h3 id="c1j"></h3><canvas class="piksel" id="c1" role="img" aria-label="Peta tebakan jaringan setelah dikuantisasi"></canvas></div>
+      <div class="stack"><p class="hasil" id="bth" aria-live="polite"></p><div class="bars" id="btb"></div><p id="bts" class="say"></p></div>
+    </div>
+    <p class="note">Jaringan ini memiliki 337 bobot dan sungguh dilatih sebelumnya. Ketepatannya dihitung di perangkatmu dengan 1.000 titik yang belum pernah ia lihat.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <div>
+    <h2>Membulatkan ke anak tangga terdekat</h2>
+    <p>Dengan 4 bit, hanya ada 16 kemungkinan angka. Jadi setiap bobot dibulatkan ke <b>tingkat</b> terdekat, seperti berdiri di anak tangga: kamu tidak bisa berdiri di antara dua anak tangga.</p>
+    <p>Yang disimpan hanya nomor tingkatnya, berupa bilangan bulat kecil, ditambah satu angka <b>skala</b> untuk mengembalikannya. Selisih yang tersisa disebut <b>galat kuantisasi</b>.</p>
+  </div>
+  <div class="panel stack">
+    <svg id="gt" viewBox="0 0 440 110" role="img" aria-label="Garis bilangan dari minus satu sampai satu dengan tingkat kuantisasi"></svg>
+    <div><label for="bw">Bobot asli <output id="obw"></output></label><input type="range" id="bw" min="-100" max="100" value="37"></div>
+    <div><label for="bb">Jumlah bit <output id="obb"></output></label><input type="range" id="bb" min="2" max="8" value="3"></div>
+    <p class="rumus" id="gth" aria-live="polite"></p>
+    <p class="note">Jumlah tingkat di kiri dan kanan nol dibuat sama, sehingga satu kemungkinan tidak terpakai. Karena itu, 4 bit di sini memiliki 15 tingkat, bukan 16.</p>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in two">
+  <div class="panel stack">
+    <div id="kl"></div>
+    <svg id="go" viewBox="0 0 440 210" role="img" aria-label="Enam belas bobot asli dan hasil kuantisasinya"></svg>
+    <div class="legenda"><span><i class="bl" style="background:var(--field)"></i>Bobot asli</span><span><i style="background:var(--red)"></i>Hasil 4 bit</span></div>
+    <div><label for="pc">Bobot paling besar <output id="opc"></output></label><input type="range" id="pc" min="4" max="40" value="30"></div>
+  </div>
+  <div>
+    <h2>Satu bobot besar merusak yang lain</h2>
+    <p>Skala mengikuti bobot terbesar. Bila satu bobot jauh lebih besar daripada yang lain, jarak antartingkat menjadi lebar, dan banyak bobot kecil dibulatkan menjadi nol.</p>
+    <p>Obatnya: bagi bobot ke dalam kelompok kecil, dan beri skala untuk setiap kelompok.</p>
+    <p class="hasil" id="goh" style="margin-top:18px"></p>
+    <p id="gos" class="say" aria-live="polite"></p>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <div>
+    <h2>NF4: tingkat yang mengikuti sebaran bobot</h2>
+    <p>Bobot neural network biasanya menumpuk di dekat nol, membentuk kurva lonceng. Kalau tingkatnya dibuat berjarak sama, banyak tingkat di pinggir hampir tidak terpakai.</p>
+    <p><b>NF4</b> (4-bit NormalFloat) merapatkan tingkatnya di dekat nol, tempat sebagian besar bobot berada. Format inilah yang dipakai <a href="9-lora-qlora.html">QLoRA</a>.</p>
+    <p class="hasil" id="nfh" style="margin-top:18px" aria-live="polite"></p>
+  </div>
+  <div class="panel stack">
+    <div id="nf"></div>
+    <svg id="gn" viewBox="0 0 440 210" role="img" aria-label="Sebaran bobot dan letak enam belas tingkat"></svg>
+    <p class="note">Garis tegak adalah tingkat yang tersedia. Bobotnya 6.400 angka acak dari sebaran normal, dibagi per 64 dengan skala masing-masing. Letak tingkat NF4 dihitung dengan rumus yang sama seperti pada pustaka bitsandbytes.</p>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in wide">
+  <div class="two top"><h2>Model mana yang muat?</h2><p>Pilih memori perangkatmu. Angkanya adalah tempat untuk menyimpan bobot saja. Kami menyisakan 20% memori untuk menjalankannya, dan ini perkiraan kasar.</p></div>
+  <div class="panel stack">
+    <div id="mu"></div>
+    <div class="scroll"><table id="mt"></table></div>
+    <p id="mts" class="say" aria-live="polite"></p>
+  </div>
+</div></section>
+
+<section class="band field"><div class="in">
+  <h2>Kapan bobotnya dibulatkan?</h2>
+  <table class="stackt" style="margin-top:18px">
+    <thead><tr><th>Waktu</th><th>Caranya</th><th>Nama yang sering ditemui</th></tr></thead>
+    <tbody>
+    <tr><td>Setelah model selesai dilatih</td><td data-l="Caranya">Bobot yang sudah jadi langsung dibulatkan. Cepat, dan paling sering dipakai</td><td data-l="Nama">GPTQ, AWQ, serta file GGUF untuk llama.cpp</td></tr>
+    <tr><td>Selama model dilatih</td><td data-l="Caranya">Pembulatan ditiru saat latihan, sehingga model belajar menyesuaikan diri</td><td data-l="Nama">Quantization-aware training (QAT)</td></tr>
+    <tr><td>Sebelum fine-tuning</td><td data-l="Caranya">Model dibulatkan dan dibekukan, lalu adaptor kecil dilatih di atasnya</td><td data-l="Nama">QLoRA dengan NF4</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:18px">Mutu setelah kuantisasi berbeda untuk setiap model dan tugas. Uji dengan pertanyaanmu sendiri sebelum memakainya, terutama untuk hitungan dan kode.</p>
+</div></section>
+
+<section class="band"><div class="in two top">
+  <div>
+    <h2>Kuantisasi dalam Python</h2>
+    <p>Satu matriks dibulatkan dengan 8, 4, dan 2 bit. Bandingkan galatnya bila seluruh matriks memakai satu skala dengan bila setiap baris memiliki skalanya sendiri.</p>
+    <button data-salin="kode" style="margin-top:18px">Salin kode</button>
+  </div>
+<pre id="kode"><span class="c"># pip install numpy</span>
+import numpy as np
+
+def kuantisasi(w, bit, per_baris):
+    batas = 2 ** (bit - 1) - 1  <span class="c"># 4 bit: -7 sampai 7</span>
+    terbesar = np.abs(w).max(axis=1, keepdims=True) if per_baris else np.abs(w).max()
+    skala = terbesar / batas
+    bulat = np.round(w / skala).astype(np.int8)  <span class="c"># inilah yang disimpan</span>
+    return bulat, skala
+
+rng = np.random.default_rng(1)
+w = rng.normal(0, 0.1, (64, 64)).astype(np.float32)
+w[3, 5] = 2.0  <span class="c"># satu bobot yang sangat besar</span>
+x = rng.normal(0, 1, 64).astype(np.float32)
+
+for bit in (8, 4, 2):
+    for per_baris in (False, True):
+        bulat, skala = kuantisasi(w, bit, per_baris)
+        kembali = bulat * skala
+        galat = np.abs(w - kembali).mean()
+        geser = np.linalg.norm(w @ x - kembali @ x) / np.linalg.norm(w @ x)
+        nama = "per baris " if per_baris else "satu skala"
+        print(f"{bit} bit, {nama}: galat {galat:.4f}, hasil bergeser {geser:.0%}")</pre>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Periksa pemahamanmu</h2>
+  <div class="kuis" id="kuis"></div>
+  <p class="tutup"><b>Tantangan:</b> cari sebuah model terbuka yang disediakan dalam beberapa tingkat kuantisasi. Catat ukuran filenya, lalu hitung berapa bit yang dipakai untuk setiap parameter.</p>
+</div></section>
+</main>
+
+<script src="../aset/situs.js"></script>
+<script src="../aset/visi.js"></script>
+<script>
+{
+const kb=(w,s,b)=>Math.max(-b,Math.min(b,Math.round(w/s)));
+
+/* ---------- Jaringan 2-16-16-1 yang sudah dilatih memisahkan dua spiral ---------- */
+const W=[.323,-.355,-.474,-.961,-.382,.234,.771,.794,.715,-2.487,-3.643,-.03,-1.274,-1.031,-.605,1.476,.825,-.276,-1.786,-1.554,.932,.08,-3.006,-.027,1.102,.728,-.063,.979,.1,.229,.891,.669,.208,-1.299,-.672,-.239,.525,-1.109,.77,-.419,1.374,.639,.55,.971,-.353,-.713,-.814,-.504,.007,-.328,.233,-1.406,-.394,.586,-.395,-.576,.484,.297,.378,-.492,-.124,.097,.337,-.264,-.012,-.142,-.756,-.346,-1.176,-.95,.837,-.311,-1.863,.531,-.106,.365,-.417,-.241,.901,.703,-.025,.164,-.021,-.511,.678,-.015,-.574,.539,-.061,.388,.416,.29,.231,-.916,.221,.525,-.084,.107,.426,-.217,-.184,.136,-1.235,-.228,.674,-.199,-.886,.174,-.002,.146,-.211,-.395,.78,.399,-.121,-.032,-.226,-.591,.804,.145,-.956,.256,.018,.384,.511,.467,.458,-.799,.047,.246,-.122,-.354,.077,.403,.297,-.152,-1.671,.34,-.551,1,-.962,-.393,-.126,-.442,.42,.503,-.4,-.121,.807,-.031,-.216,.489,-.007,.179,.108,-.71,1.041,-.443,-.5,-.221,-.285,.334,.388,.403,-.44,.053,.178,.105,.088,-.565,-2.121,1.084,.325,1.05,-1.264,-.903,.195,-.989,.479,.035,-.67,-.72,.628,.805,.199,-.446,-.039,-.314,-.083,.839,-1.001,.442,.536,.211,.27,-.331,-.404,-.38,.329,-.032,-.252,-.191,.389,.245,.292,.045,-1.196,1.066,-.573,-.51,-.296,-.348,.565,.756,.701,-.337,.581,.253,-.034,-.177,.213,.633,-.287,.208,-.359,.436,.223,.122,.227,-.226,-.136,.131,.203,-.223,-.009,-.184,.034,-.15,.089,-.056,-.773,.065,-.027,-.167,-.139,-.192,.284,-.814,-.207,-.055,.059,-.446,-.706,.469,-.343,.4,.98,-.126,-.173,-.554,-.8,-.443,-.877,1.032,-.746,-.567,-.56,.341,-.709,-.01,-.201,.147,-.998,-.253,.376,-.254,-.539,.295,.143,.233,-.289,-.097,.128,.236,-.189,-.017,-.017,.182,-.204,-.51,.356,-.198,.218,-.401,-.224,-.113,-.219,.253,-.016,-.135,-.179,.24,.061,.361,-.222,.545,-.287,-.82,-.032,.364,-.115,.44,.72,.088,-.362,.453,.371,-.448,-.057,-.368,-1.935,-2.774,1.288,-1.538,1.655,-2.308,-1.856,-3.424,1.774,-2.394,.801,-.361,-2.428,-.957,-.936,.95,-.666];
+const H=16,L=[[0,48],[48,320],[320,337]];
+const hitung=(w,x,y)=>{const a=[],b=[];for(let i=0;i<H;i++)a.push(Math.tanh(w[i*3]*x+w[i*3+1]*y+w[i*3+2]));for(let i=0;i<H;i++){const o=48+i*17;let s=w[o+16];for(let j=0;j<H;j++)s+=w[o+j]*a[j];b.push(Math.tanh(s))}let s=w[336];for(let j=0;j<H;j++)s+=w[320+j]*b[j];return s};
+const titik=(N,benih)=>{const R=acakan(benih);return Array.from({length:N},(_,i)=>{const c=i%2,t=.35+R()*2.75,a=t*1.55+c*Math.PI,r=t/3.3;return[r*Math.cos(a)+normal(R)*.03,r*Math.sin(a)+normal(R)*.03,c]})};
+const U=titik(1000,99),tampilkan=U.slice(0,160);
+const tepat=w=>U.filter(([x,y,c])=>hitung(w,x,y)>0==!!c).length/U.length;
+const kecilkan=b=>{const o=W.slice(),m=2**(b-1)-1;for(const[p,q]of L){const s=Math.max(...W.slice(p,q).map(Math.abs))/m;for(let i=p;i<q;i++)o[i]=kb(W[i],s,m)*s}return o};
+const PX=150;
+function peta(id,w){
+  const M=[200,56,44],B=[31,85,176];
+  VISI.warnai($(id),PX,PX,i=>{const p=sig(hitung(w,(i%PX/PX-.5)*2.2,(.5-(i/PX|0)/PX)*2.2)),c=M.map((m,k)=>p*m+(1-p)*B[k]);return c.map(v=>v*.42+255*.58)});
+  const g=$(id).getContext('2d');for(const[x,y,c]of tampilkan){g.fillStyle=`rgb(${c?M:B})`;g.beginPath();g.arc((x/2.2+.5)*PX,(.5-y/2.2)*PX,1.7,0,7);g.fill()}
+}
+peta('c0',W);const BT=[8,6,4,3,2];
+pilih('bt',BT.map(b=>b+' bit'),i=>{
+  const b=BT[i],w=kecilkan(b),t=tepat(w);peta('c1',w);$('c1j').textContent=`Setelah kuantisasi, ${b} bit`;
+  $('bth').textContent=`Tepat ${pc(t)}%`;$('btb').innerHTML=batang([['Semula',1,'1.348 byte','soft'],['Sekarang',b/32,`${Math.ceil(337*b/8).toLocaleString('id')} byte`,'aksen']]);
+  $('bts').textContent=t>.99?`Ukurannya tinggal ${koma(b/32*100,b<8?1:0)}% dari semula, dan tebakannya nyaris tidak berubah.`:t>.8?'Batas antarwarnanya bergeser, sehingga sebagian titik salah ditebak.':'Hanya tersisa tiga nilai: minus, nol, dan plus. Terlalu kasar, sehingga tebakannya tidak lebih baik daripada melempar koin.';
+},3);
+
+/* ---------- Membulatkan satu bobot ---------- */
+function bulat(){
+  const w=$('bw').value/100,b=+$('bb').value,m=2**(b-1)-1,s=1/m,q=kb(w,s,m),h=q*s,X=v=>220+v*200;$('obw').textContent=koma(w);$('obb').textContent=`${b} bit, ${2*m+1} tingkat`;
+  $('gt').innerHTML=`<path d="M20 60H420" stroke="var(--soft)" stroke-width="2"/>`+Array.from({length:2*m+1},(_,i)=>`<path d="M${X((i-m)*s).toFixed(1)} ${m>40?54:48}V${m>40?66:72}" stroke="var(--ink)" stroke-width="${m>40?.7:2}"/>`).join('')+`<path d="M${X(w)} 60H${X(h)}" stroke="var(--red)" stroke-width="6"/><circle cx="${X(h)}" cy="60" r="8" fill="var(--aksen)"/><circle cx="${X(w)}" cy="60" r="6" fill="var(--red)"/><text x="${Math.max(40,Math.min(400,X(w)))}" y="28" class="m" style="fill:var(--red);font-weight:700">asli ${koma(w)}</text><text x="${Math.max(50,Math.min(390,X(h)))}" y="100" class="m" style="fill:var(--aksen);font-weight:700">menjadi ${koma(h)}</text>`;
+  $('gth').innerHTML=`Skala: 1 ÷ ${m} = ${koma(s,3)}<br>Disimpan: ${koma(w)} ÷ ${koma(s,3)} ≈ <b>${String(q).replace('-','−')}</b><br>Dikembalikan: ${koma(h,3)}, galat ${koma(Math.abs(w-h),3)}`;
+}
+$('bw').oninput=$('bb').oninput=bulat;bulat();
+
+/* ---------- Bobot yang terlalu besar ---------- */
+const BO=[.18,-.12,.31,.07,-.26,.14,-.05,.22,.35,-.19,0,.11,-.33,.09,.24,-.15];let kel=0;
+function besar(){
+  const w=BO.slice(),P=$('pc').value/10;w[10]=P;$('opc').textContent=koma(P,1);
+  const u=kel?4:16,h=w.map((v,i)=>{const g=i-i%u,s=Math.max(...w.slice(g,g+u).map(Math.abs))/7;return kb(v,s,7)*s}),Y=v=>178-(Math.sqrt(Math.abs(v)))*80;
+  const kc=w.map((v,i)=>i).filter(i=>i!=10),e=kc.reduce((s,i)=>s+Math.abs(w[i]-h[i]),0)/15,nol=kc.filter(i=>h[i]==0).length;
+  $('go').innerHTML=(kel?[4,8,12].map(i=>`<path d="M${20+i*25} 12V190" stroke="var(--soft)" stroke-dasharray="5 5"/>`).join(''):'')+`<path d="M20 178H420" stroke="var(--soft)"/>`+w.map((v,i)=>`<rect x="${24+i*25}" y="${Y(v)}" width="17" height="${178-Y(v)}" rx="3" fill="var(--field)" stroke="var(--soft)"/><path d="M${22+i*25} ${Y(h[i])}h21" stroke="var(--red)" stroke-width="4"/>`).join('')+`<text x="20" y="206" class="k">besar tiap bobot, tanpa tanda minus</text>`;
+  $('goh').textContent=`${nol} dari 15 bobot kecil menjadi nol`;
+  $('gos').textContent=`Rata-rata galat bobot kecil ${koma(e,3)}. `+(kel?'Hanya kelompok yang berisi bobot besar yang terganggu. Kelompok lain tetap teliti.':nol>5?'Informasinya hilang karena semua harus memakai skala milik bobot terbesar. Coba skala per kelompok.':'Selama tidak ada bobot yang menonjol, satu skala masih cukup baik.');
+}
+$('pc').oninput=besar;pilih('kl',['Satu skala','Skala per 4 bobot'],i=>{kel=i;besar()});
+
+/* ---------- Tingkat rata dan NF4 ---------- */
+const NF=[-1,-.6962,-.5251,-.3949,-.2844,-.1848,-.0911,0,.0796,.1609,.2461,.3379,.4407,.5626,.7230,1],RT=Array.from({length:15},(_,i)=>(i-7)/7);
+const RN=acakan(21),SB=[];for(let g=0;g<100;g++){const a=Array.from({length:64},()=>normal(RN)),m=Math.max(...a.map(Math.abs));SB.push(...a.map(v=>v/m))}
+const galat=T=>SB.reduce((s,v)=>s+Math.min(...T.map(t=>Math.abs(t-v))),0)/SB.length,GR=galat(RT),GN=galat(NF),HS=new Array(40).fill(0);SB.forEach(v=>HS[Math.min(39,(v+1)*20|0)]++);const HM=Math.max(...HS);
+pilih('nf',['Jarak sama','NF4'],i=>{
+  const T=i?NF:RT,X=v=>220+v*200;
+  $('gn').innerHTML=HS.map((h,k)=>`<rect x="${20+k*10}" y="${170-h/HM*140}" width="9" height="${h/HM*140}" fill="var(--field)"/>`).join('')+T.map(t=>`<path d="M${X(t)} 22V170" stroke="var(--red)" stroke-width="2"/>`).join('')+`<path d="M20 170H420" stroke="var(--soft)"/>`+[-1,0,1].map(v=>`<text x="${X(v)}" y="194" class="${v?v<0?'k':'e k':'m k'}">${v<0?'−1':v}</text>`).join('');
+  $('nfh').textContent=i?`Galat rata-rata ${koma(GN,4)}, turun ${pc(1-GN/GR)}%`:`Galat rata-rata ${koma(GR,4)}`;
+},1);
+
+/* ---------- Muat di mana ---------- */
+const MU=[8,16,24,48],MD=[1,3,8,14,32,70];
+pilih('mu',MU.map(m=>m+' GB'),i=>{
+  const m=MU[i]*.8,sel=(d,b)=>{const g=d*b/8,y=g<=m;return `<td class="n" style="${y?'background:color-mix(in srgb,var(--leaf) 16%,transparent);font-weight:600':'color:var(--soft)'}">${g.toLocaleString('id')} GB<br><small>${y?'muat':'tidak muat'}</small></td>`};
+  $('mt').innerHTML=`<thead><tr><th>Parameter</th><th class="n">16 bit</th><th class="n">8 bit</th><th class="n">4 bit</th></tr></thead><tbody>${MD.map(d=>`<tr><td>${d} miliar</td>${[16,8,4].map(b=>sel(d,b)).join('')}</tr>`).join('')}</tbody>`;
+  const mx=b=>MD.filter(d=>d*b/8<=m).at(-1);$('mts').textContent=`Dengan memori ${MU[i]} GB, model 16 bit terbesar di tabel ini yang muat adalah ${mx(16)} miliar parameter. Dengan 4 bit, bisa sampai ${mx(4)} miliar.`;
+},1);
+
+kuis([
+ {q:'Sebuah model berisi 8 miliar parameter. Kira-kira berapa tempat yang diperlukan bobotnya bila disimpan dengan 4 bit?',a:['32 GB','4 GB','8 GB'],b:1,
+  p:['Empat bit adalah setengah byte, bukan empat byte.','','Itu ukurannya bila disimpan dengan 8 bit, atau 1 byte per parameter.'],
+  k:'Setiap parameter memerlukan setengah byte, jadi 8 miliar × 0,5 byte = 4 GB.'},
+ {q:'Mengapa bobot dibagi ke dalam kelompok kecil dengan skala masing-masing?',a:['Agar satu bobot besar tidak merusak ketelitian semua bobot lain','Agar jumlah parameternya berkurang','Agar model bisa membaca konteks yang lebih panjang'],b:0,
+  p:['','Kuantisasi tidak mengurangi jumlah parameter, hanya ketelitiannya.','Panjang konteks tidak berhubungan dengan skala bobot.'],
+  k:'Dengan skala per kelompok, pengaruh bobot yang menonjol hanya terasa di kelompoknya sendiri.'},
+ {q:'Apa yang membedakan NF4 dari 4 bit dengan jarak sama?',a:['Ia memakai lebih banyak bit','Tingkatnya lebih rapat di dekat nol','Ia membuang bobot yang kecil'],b:1,
+  p:['Keduanya sama-sama 4 bit, jadi paling banyak 16 tingkat.','','Justru bobot kecil disimpan lebih teliti. Lihat lagi letak garis merahnya.'],
+  k:'Sebagian besar bobot berada di dekat nol, jadi di sanalah tingkat yang rapat paling berguna.'}]);
+}
+</script>
+</body>
+</html>
