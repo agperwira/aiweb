@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pengenalan machine learning</title>
+<meta name="claude:search" content="Materi pengenalan machine learning berbahasa Indonesia untuk pemula. Pembaca mencocokkan garis harga sewa kos lalu membiarkan mesin belajar sendiri, membedakan tiga cara belajar, mencoba klasifikasi k-nearest neighbors, dan menjalankan pengelompokan k-means. Tampilan putih bersih dengan daftar materi, ilustrasi, dan kuis.">
+<meta name="description" content="Cocokkan garis harga sewa kos, lalu biarkan mesin belajar sendiri. Kenali tiga cara mesin belajar dari contoh.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="Simulasi AI">
+<meta property="og:title" content="Pengenalan machine learning">
+<meta property="og:description" content="Cocokkan garis harga sewa kos, lalu biarkan mesin belajar sendiri. Kenali tiga cara mesin belajar dari contoh.">
+<link rel="icon" href="../aset/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../aset/gaya.css">
+</head>
+<body data-hal="dasar/1-machine-learning.html">
+<main>
+
+<section class="hero"><div class="in">
+  <h1>Machine learning: belajar dari contoh</h1>
+  <p class="lead"><i>Machine learning</i> (ML) adalah cara membuat komputer menemukan pola dari data, tanpa kita tuliskan aturannya. Coba dulu dengan tanganmu: geser garis ini sampai cocok dengan harga sewa kos, lalu biarkan mesin melakukannya.</p>
+  <div class="panel two">
+    <svg id="reg" viewBox="0 0 460 340" role="img" aria-label="Harga sewa kos menurut luas kamar, dengan garis tebakan"></svg>
+    <div class="stack">
+      <p class="hasil" id="rh"></p>
+      <p class="say" id="rs" aria-live="polite"></p>
+      <div><label for="rw">Kenaikan harga per m² <output id="orw"></output></label><input type="range" id="rw" min="0" max="140" value="20"></div>
+      <div><label for="rb">Harga dasar <output id="orb"></output></label><input type="range" id="rb" min="0" max="1500" step="10" value="1100"></div>
+      <div class="row"><button class="main" id="rgo">Biarkan mesin belajar</button><button id="r0">Ulang</button></div>
+      <p class="note">Garis merah tipis menunjukkan jarak antara tebakan dan harga sebenarnya. Data ini contoh.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <div>
+    <h2>Yang dibalik adalah arah kerjanya</h2>
+    <p>Pada program biasa, manusia menulis aturan dan komputer menjalankannya. Cara ini cocok bila aturannya jelas, misalnya menghitung pajak.</p>
+    <p>Banyak hal tidak punya aturan yang mudah ditulis. Bagaimana menjelaskan ciri wajah seseorang, atau tanda sebuah pesan adalah penipuan? Pada machine learning, kita memberi contoh beserta jawabannya, dan komputer mencari aturannya. Aturan hasil belajar itu disebut <b>model</b>.</p>
+  </div>
+  <div class="stack"><div id="arah"></div><svg id="arg" viewBox="0 0 460 210" role="img" aria-label="Perbandingan program biasa dan machine learning"></svg><p id="ars" aria-live="polite"></p></div>
+</div></section>
+
+<section class="band wash"><div class="in two top">
+  <div>
+    <h2>Kosakata yang perlu kamu kenal</h2>
+    <p>Hampir semua pembahasan ML memakai empat istilah ini. Pilih satu untuk melihat letaknya pada tabel.</p>
+    <div id="ist" style="margin-top:18px"></div>
+    <p id="iss" style="margin-top:18px" aria-live="polite"></p>
+  </div>
+  <div class="panel"><table id="istt"></table></div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <svg id="tig" viewBox="0 0 460 270" role="img" aria-label="Ilustrasi cara belajar"></svg>
+  <div>
+    <h2>Tiga cara mesin belajar</h2>
+    <p>Pembedanya adalah jenis petunjuk yang diterima mesin selama belajar.</p>
+    <div id="tigp" style="margin-top:18px"></div>
+    <p class="hasil" id="tigh" style="margin-top:20px"></p>
+    <p id="tigs" aria-live="polite"></p>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in wide">
+  <div class="two top">
+    <h2>Klasifikasi: bertanya kepada tetangga terdekat</h2>
+    <div><p>Mangga ini sudah matang atau belum? Algoritma <i>k-nearest neighbors</i> (kNN) menjawab dengan cara sederhana: lihat <b>k</b> mangga yang paling mirip, lalu ikuti suara terbanyak.</p>
+    <p>Tekan di mana saja pada grafik untuk memindahkan mangga baru.</p></div>
+  </div>
+  <div class="panel two">
+    <svg id="knn" viewBox="0 0 460 380" role="img" aria-label="Sebaran mangga matang dan mentah" style="cursor:crosshair"></svg>
+    <div class="stack">
+      <p class="hasil" id="kh"></p><p class="say" id="ks" aria-live="polite"></p>
+      <div><label for="kk">Jumlah tetangga (k) <output id="okk"></output></label><input type="range" id="kk" min="1" max="21" step="2" value="5"></div>
+      <div><label for="kx">Kelunakan <output id="okx"></output></label><input type="range" id="kx" min="0" max="100" value="56"></div>
+      <div><label for="ky">Warna kuning <output id="oky"></output></label><input type="range" id="ky" min="0" max="100" value="47"></div>
+      <p class="note">Dengan k = 1, satu mangga aneh saja bisa mengubah jawaban. Dengan k terlalu besar, ciri khas di sekitarnya terabaikan. Gejala ini dibahas lebih jauh pada materi Evaluasi model.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <div>
+    <h2>Pengelompokan: menemukan pola tanpa jawaban</h2>
+    <p>Sebuah kafe memiliki data kunjungan dan belanja pelanggan, tetapi tidak ada label apa pun. Algoritma <b>k-means</b> membaginya menjadi kelompok lewat dua langkah yang diulang:</p>
+    <ul class="isi"><li>setiap pelanggan ikut pusat kelompok yang terdekat,</li><li>setiap pusat pindah ke tengah anggotanya.</li></ul>
+    <p>Prosesnya berhenti saat pusat tidak lagi bergeser. Memberi nama kelompok, misalnya "pelanggan setia", tetap tugas manusia.</p>
+  </div>
+  <div class="stack">
+    <svg id="km" viewBox="0 0 460 340" role="img" aria-label="Pengelompokan pelanggan dengan k-means"></svg>
+    <p class="say" id="kms" aria-live="polite" style="min-height:1.700em"></p>
+    <div><label for="kmk">Jumlah kelompok <output id="okmk"></output></label><input type="range" id="kmk" min="2" max="5" value="3"></div>
+    <div class="row"><button class="main" id="km1">Langkah berikutnya</button><button id="km0">Ubah titik awal</button></div>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in wide">
+  <div><h2>Masalah apa ini?</h2><p>Sebelum memilih algoritma, kenali dulu bentuk jawabannya. <b>Regresi</b> menghasilkan angka, <b>klasifikasi</b> menghasilkan kategori, dan <b>pengelompokan</b> mencari kelompok tanpa label. Tentukan jenis setiap kasus.</p></div>
+  <div class="panel" id="kasus" style="display:grid;gap:18px"></div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Perjalanan sebuah proyek machine learning</h2>
+  <p>Melatih model hanyalah satu langkah. Dalam praktik, menyiapkan data sering memakan waktu paling lama.</p>
+  <ol id="alur" class="kolom" style="list-style:none;margin:28px 0 0;padding:0"></ol>
+</div></section>
+
+<section class="band wash"><div class="in">
+  <h2>Algoritma yang sering dipakai</h2>
+  <table class="stackt" style="margin-top:18px">
+    <thead><tr><th>Algoritma</th><th>Jenis tugas</th><th>Gagasan utama</th><th>Perlu diperhatikan</th></tr></thead>
+    <tbody>
+    <tr><td>Regresi linear</td><td data-l="Jenis tugas">Regresi</td><td data-l="Gagasan utama">Menarik garis yang paling dekat dengan data</td><td data-l="Perlu diperhatikan">Hanya menangkap hubungan lurus</td></tr>
+    <tr><td>Regresi logistik</td><td data-l="Jenis tugas">Klasifikasi</td><td data-l="Gagasan utama">Mengubah jumlah berbobot menjadi peluang</td><td data-l="Perlu diperhatikan">Batas keputusannya lurus</td></tr>
+    <tr><td>Pohon keputusan</td><td data-l="Jenis tugas">Keduanya</td><td data-l="Gagasan utama">Rangkaian pertanyaan ya atau tidak</td><td data-l="Perlu diperhatikan">Mudah menghafal data</td></tr>
+    <tr><td>Random forest</td><td data-l="Jenis tugas">Keduanya</td><td data-l="Gagasan utama">Menggabungkan suara banyak pohon</td><td data-l="Perlu diperhatikan">Lebih sulit dijelaskan</td></tr>
+    <tr><td>kNN</td><td data-l="Jenis tugas">Keduanya</td><td data-l="Gagasan utama">Meniru contoh yang paling mirip</td><td data-l="Perlu diperhatikan">Lambat pada data besar</td></tr>
+    <tr><td>k-means</td><td data-l="Jenis tugas">Pengelompokan</td><td data-l="Gagasan utama">Membagi data di sekitar titik pusat</td><td data-l="Perlu diperhatikan">Jumlah kelompok ditentukan sendiri</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section class="band"><div class="in two top">
+  <div>
+    <h2>Garis yang sama dalam Python</h2>
+    <p>Kode ini memakai data kos dari simulasi paling atas. Bandingkan hasilnya dengan garis yang ditemukan mesin di halaman ini.</p>
+    <button data-salin="kode" style="margin-top:18px">Salin kode</button>
+  </div>
+<pre id="kode"><span class="c"># pip install scikit-learn</span>
+from sklearn.linear_model import LinearRegression
+
+luas  = [[8], [9], [11], [12], [14], [16], [18], [20], [22], [24]]
+harga = [780, 950, 900, 1150, 1180, 1420, 1390, 1650, 1640, 1900]
+
+model = LinearRegression()
+model.fit(luas, harga)          <span class="c"># proses belajar</span>
+
+print("Kenaikan per m2:", round(model.coef_[0], 1))
+print("Harga dasar:", round(model.intercept_))
+print("Kamar 15 m2:", model.predict([[15]]).round())</pre>
+</div></section>
+
+<section class="band wash"><div class="in">
+  <h2>Periksa pemahamanmu</h2>
+  <div class="kuis" id="kuis"></div>
+  <p class="tutup"><b>Tantangan:</b> sebutkan satu masalah di sekitarmu yang cocok untuk machine learning, lalu tentukan fitur dan labelnya.</p>
+</div></section>
+</main>
+
+<script src="../aset/situs.js"></script>
+<script>
+{
+const rb=x=>'Rp '+Math.round(x).toLocaleString('id')+' ribu';
+/* ---------- Regresi linear dengan gradient descent ---------- */
+const KOS=[[8,780],[9,950],[11,900],[12,1150],[14,1180],[16,1420],[18,1390],[20,1650],[22,1640],[24,1900]];
+const mx=KOS.reduce((s,k)=>s+k[0],0)/10,sx=Math.sqrt(KOS.reduce((s,k)=>s+(k[0]-mx)**2,0)/10);
+let W=20,B=1100,lj=0,ajar=0;
+const rmse=()=>Math.sqrt(KOS.reduce((s,[x,y])=>s+(W*x+B-y)**2,0)/10);
+function reg(){
+  const X=v=>58+(v-6)/20*390,Y=v=>292-(v-400)/1800*280,g=v=>Math.max(-200,Math.min(2600,v)),e=rmse();
+  $('orw').textContent=rb(W);$('orb').textContent=rb(B);$('rw').value=W;$('rb').value=B;
+  $('reg').innerHTML=`<defs><clipPath id="cr"><rect x="58" y="8" width="396" height="284"/></clipPath></defs>`+[500,1000,1500,2000].map(v=>`<path d="M58 ${Y(v)}H454" stroke="var(--line)"/><text x="50" y="${Y(v)+5}" class="e">${koma(v/1000,1)}</text>`).join('')+[10,15,20,25].map(v=>`<text x="${X(v)}" y="312" class="m">${v}</text>`).join('')+`<path d="M58 292H454" stroke="var(--ink)" stroke-width="1.500"/><text x="256" y="336" class="m k">luas kamar (m²)</text><text x="58" y="4" class="k">sewa per bulan (juta rupiah)</text><g clip-path="url(#cr)">`+KOS.map(([x,y])=>`<path d="M${X(x)} ${Y(y)}V${Y(g(W*x+B))}" stroke="var(--red)" stroke-width="2"/>`).join('')+`<path d="M${X(6)} ${Y(W*6+B)}L${X(26)} ${Y(W*26+B)}" stroke="var(--aksen)" stroke-width="4"/></g>`+KOS.map(([x,y])=>`<circle cx="${X(x)}" cy="${Y(y)}" r="6.500" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"/>`).join('');
+  $('rh').textContent=`Rata-rata meleset ${rb(e)}`;
+  $('rs').textContent=ajar?`Langkah ${ajar}. Mesin menggeser garis sedikit demi sedikit ke arah yang mengurangi kesalahan.`+(e<75?` Kamar 15 m² kini ditaksir ${rb(W*15+B)} per bulan.`:''):e<75?'Bagus, garismu sudah sangat dekat dengan pola datanya.':'Geser kedua pengatur sampai garisnya melewati tengah kumpulan titik.';
+}
+function langkahReg(){let a=W*sx,b=B+W*mx,ga=0,gb=0;for(const[x,y]of KOS){const z=(x-mx)/sx,e=a*z+b-y;ga+=e*z/5;gb+=e/5}a-=.09*ga;b-=.09*gb;W=a/sx;B=b-W*mx;ajar++}
+$('rw').oninput=()=>{lj++;ajar=0;W=+$('rw').value;reg()};$('rb').oninput=()=>{lj++;ajar=0;B=+$('rb').value;reg()};
+$('r0').onclick=()=>{lj++;ajar=0;W=20;B=1100;reg()};
+$('rgo').onclick=()=>{const id=++lj;let n=45;ajar=0;if(calm){while(n--)langkahReg();return reg()}const f=()=>{if(id!=lj)return;langkahReg();reg();if(--n)setTimeout(f,70)};f()};reg();
+
+/* ---------- Program biasa dan ML ---------- */
+const kt=(x,y,w,t,c)=>`<rect x="${x}" y="${y}" width="${w}" height="50" rx="8" fill="var(--${c})"/><text x="${x+w/2}" y="${y+31}" class="m b" style="font-size:17px;${c=='field'?'':'fill:var(--bg)'}">${t}</text>`;
+pilih('arah',['Program biasa','Machine learning'],i=>{
+  $('arg').innerHTML=panah('pa')+`<path d="M118 55Q150 60 170 88M118 155Q150 150 170 122M300 105H326" fill="none" stroke="var(--ink)" stroke-width="2.500" marker-end="url(#pa)"/>`+kt(0,30,116,'Data','field')+kt(0,130,116,i?'Jawaban':'Aturan','field')+kt(178,80,120,'Komputer','ink')+kt(334,80,120,i?'Aturan':'Jawaban','red');
+  $('ars').textContent=i?'Aturan yang ditemukan inilah model. Setelah jadi, ia dapat menjawab data baru.':'Aturan ditulis manusia. Hasilnya pasti, tetapi terbatas pada hal yang sempat terpikirkan.';
+},1);
+
+/* ---------- Istilah ---------- */
+const TB=[[12,350,1150],[16,900,1420],[20,400,1650],[9,1200,950]],IST=[['Fitur','Fitur adalah informasi yang dipakai untuk menebak. Di sini fiturnya luas kamar dan jarak ke kampus.',(r,c)=>c<2],['Label','Label adalah jawaban yang ingin ditebak, yaitu harga sewa.',(r,c)=>c==2],['Contoh','Satu baris data adalah satu contoh. Makin banyak dan beragam contohnya, makin baik pola yang dapat dipelajari.',(r,c)=>r==1],['Model','Model adalah hubungan dari fitur ke label yang ditemukan saat belajar. Ia tidak ada di dalam tabel, melainkan dihasilkan dari seluruh tabel.',()=>true]];
+pilih('ist',IST.map(i=>i[0]),i=>{$('iss').textContent=IST[i][1];$('istt').innerHTML='<thead><tr><th class="n">Luas (m²)</th><th class="n">Jarak (m)</th><th class="n">Sewa (ribu)</th></tr></thead><tbody>'+TB.map((b,r)=>`<tr>${b.map((v,c)=>`<td class="n" style="font-weight:${IST[i][2](r,c)?700:400};${IST[i][2](r,c)?'background:var(--field)':''}">${v.toLocaleString('id')}</td>`).join('')}</tr>`).join('')+'</tbody>'});
+
+/* ---------- Tiga cara belajar ---------- */
+const R1=acakan(4),aw=(cx,cy,n,s)=>Array.from({length:n},()=>[cx+normal(R1)*s,cy+normal(R1)*s]),A1=aw(130,170,14,26),A2=aw(320,95,14,26),A3=aw(330,205,10,17);
+const TIG=[['Supervised','Belajar dengan kunci jawaban','Setiap contoh memiliki label. Mesin menebak, membandingkan dengan jawaban, lalu memperbaiki diri. Dipakai untuk menaksir harga, menyaring spam, dan mengenali gambar.',()=>`<path d="M150 20L300 262" stroke="var(--ink)" stroke-width="3" stroke-dasharray="8 6"/>`+A1.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="8" fill="var(--blue)"/>`).join('')+A2.map(p=>`<rect x="${p[0]-7}" y="${p[1]-7}" width="14" height="14" fill="var(--red)"/>`).join('')+'<text x="60" y="262" class="b">mentah</text><text x="380" y="30" class="b">matang</text>'],
+['Unsupervised','Belajar tanpa kunci jawaban','Data tidak memiliki label. Mesin mencari sendiri kemiripan dan keteraturan. Dipakai untuk mengelompokkan pelanggan atau menemukan transaksi yang janggal.',()=>`<g fill="none" stroke="var(--aksen)" stroke-width="2.500" stroke-dasharray="7 6"><ellipse cx="130" cy="170" rx="76" ry="68"/><ellipse cx="320" cy="88" rx="78" ry="62"/><ellipse cx="330" cy="210" rx="60" ry="46"/></g>`+[...A1,...A2,...A3].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="7" fill="var(--soft)"/>`).join('')],
+['Reinforcement','Belajar dari akibat','Sebuah agen mencoba tindakan dan menerima hadiah atau hukuman. Lama-kelamaan ia menemukan strategi yang menguntungkan. Dipakai untuk permainan dan robot.',()=>panah('pr')+`<path d="M168 70Q230 20 292 66M292 196Q230 246 168 200" fill="none" stroke="var(--ink)" stroke-width="3" marker-end="url(#pr)"/>`+`<rect x="52" y="84" width="116" height="98" rx="18" fill="var(--aksen)"/><path d="M110 84V62" stroke="var(--aksen)" stroke-width="5"/><circle cx="110" cy="56" r="8" fill="var(--red)"/><circle cx="88" cy="124" r="9" fill="var(--bg)"/><circle cx="132" cy="124" r="9" fill="var(--bg)"/><path d="M92 154h36" stroke="var(--bg)" stroke-width="5" stroke-linecap="round"/><text x="110" y="208" class="m b">agen</text><g fill="var(--field)" stroke="var(--bg)" stroke-width="3">${[0,1,2,3,4,5,6,7,8].map(k=>`<rect x="${292+k%3*42}" y="${70+Math.floor(k/3)*42}" width="42" height="42" ${k==4?'style="fill:var(--ink)"':k==2?'style="fill:var(--sun)"':''}/>`).join('')}</g><text x="355" y="220" class="m b">lingkungan</text><text x="230" y="30" class="m">tindakan</text><text x="230" y="250" class="m">hadiah dan keadaan baru</text>`]];
+pilih('tigp',TIG.map(t=>t[0]),i=>{$('tigh').textContent=TIG[i][1];$('tigs').textContent=TIG[i][2];$('tig').innerHTML=TIG[i][3]()});
+
+/* ---------- kNN ---------- */
+const R2=acakan(11),jp=v=>Math.max(3,Math.min(97,v)),MG=[...Array.from({length:22},()=>[jp(33+normal(R2)*16),jp(32+normal(R2)*16),0]),...Array.from({length:22},()=>[jp(68+normal(R2)*15),jp(68+normal(R2)*15),1])];
+const KX=v=>40+v*4.1,KY=v=>338-v*3.3;
+function knn(){
+  const x=+$('kx').value,y=+$('ky').value,k=+$('kk').value,d=MG.map(m=>[Math.hypot(m[0]-x,m[1]-y),m]).sort((a,b)=>a[0]-b[0]).slice(0,k),mt=d.filter(q=>q[1][2]).length,ya=mt>k/2;
+  $('okk').textContent=k;$('okx').textContent=x+'%';$('oky').textContent=y+'%';
+  $('knn').innerHTML=`<rect x="40" y="8" width="410" height="330" fill="var(--wash)" rx="6"/><circle cx="${KX(x)}" cy="${KY(y)}" r="0"/>`+d.map(([,m])=>`<path d="M${KX(x)} ${KY(y)}L${KX(m[0])} ${KY(m[1])}" stroke="var(--ink)" stroke-width="1.500"/>`).join('')+MG.map(m=>m[2]?`<rect x="${KX(m[0])-6.5}" y="${KY(m[1])-6.5}" width="13" height="13" fill="var(--red)"/>`:`<circle cx="${KX(m[0])}" cy="${KY(m[1])}" r="7" fill="var(--blue)"/>`).join('')+`<circle cx="${KX(x)}" cy="${KY(y)}" r="12" fill="var(--sun)" stroke="var(--ink)" stroke-width="3"/><text x="245" y="366" class="m k">kelunakan</text><text transform="translate(26 175) rotate(-90)" class="m k">warna kuning</text>`;
+  $('kh').textContent=ya?'Kemungkinan matang':'Kemungkinan mentah';
+  $('ks').textContent=`Dari ${k} mangga termirip, ${mt} matang (kotak merah) dan ${k-mt} mentah (lingkaran biru).`;
+}
+$('knn').onclick=e=>{const s=$('knn'),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(s.getScreenCTM().inverse());$('kx').value=Math.max(0,Math.min(100,(p.x-40)/4.1));$('ky').value=Math.max(0,Math.min(100,(338-p.y)/3.3));knn()};
+for(const i of['kk','kx','ky'])$(i).oninput=knn;knn();
+
+/* ---------- k-means ---------- */
+const R3=acakan(8),PL=[[24,28],[66,34],[62,78]].flatMap(([a,b])=>Array.from({length:14},()=>[jp(a+normal(R3)*8.5),jp(b+normal(R3)*8.5)])),WR=['blue','red','leaf','gold','ink'];let C,G,tk,fz,nk=1;
+function kmMulai(){const R=acakan(nk*17+3),k=+$('kmk').value;C=[];const pk=new Set();while(C.length<k){const i=Math.floor(R()*PL.length);if(!pk.has(i)){pk.add(i);C.push([...PL[i]])}}G=null;tk=0;fz='';kmG('Pusat awal dipilih acak dari data. Belum ada kelompok.')}
+function kmG(t){
+  const X=v=>40+v*4.1,Y=v=>302-v*2.95;$('okmk').textContent=C.length;$('kms').textContent=t;
+  $('km').innerHTML=`<rect x="40" y="6" width="410" height="296" rx="6" fill="var(--wash)"/>`+(G?PL.map((p,i)=>`<path d="M${X(p[0])} ${Y(p[1])}L${X(C[G[i]][0])} ${Y(C[G[i]][1])}" stroke="var(--${WR[G[i]]})" opacity=".3"/>`).join(''):'')+PL.map((p,i)=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="6" fill="var(--${G?WR[G[i]]:'soft'})"/>`).join('')+C.map((c,i)=>`<path d="M${X(c[0])} ${Y(c[1])-14}l13 24h-26z" fill="var(--${WR[i]})" stroke="var(--bg)" stroke-width="3"/>`).join('')+`<text x="245" y="328" class="m k">kunjungan per bulan</text><text transform="translate(26 155) rotate(-90)" class="m k">belanja per kunjungan</text>`;
+  $('km1').disabled=fz=='selesai';
+}
+$('km1').onclick=()=>{
+  if(fz!='bagi'){const b=PL.map(p=>C.map((c,i)=>[Math.hypot(p[0]-c[0],p[1]-c[1]),i]).sort((a,b)=>a[0]-b[0])[0][1]);tk++;if(G&&b.every((v,i)=>v==G[i])){fz='selesai';return kmG(`Selesai pada putaran ${tk}. Tidak ada lagi pelanggan yang berpindah kelompok.`)}G=b;fz='bagi';kmG(`Putaran ${tk}: setiap pelanggan ikut pusat terdekat.`)}
+  else{C=C.map((c,i)=>{const a=PL.filter((_,j)=>G[j]==i);return a.length?[a.reduce((s,p)=>s+p[0],0)/a.length,a.reduce((s,p)=>s+p[1],0)/a.length]:c});fz='geser';kmG(`Putaran ${tk}: setiap pusat (segitiga) pindah ke tengah anggotanya.`)}
+};
+$('km0').onclick=()=>{nk++;kmMulai()};$('kmk').oninput=kmMulai;kmMulai();$('km1').click();
+
+/* ---------- Kasus ---------- */
+const KS=[['Menaksir jumlah penumpang kereta besok',0,'Jawabannya angka.'],['Menentukan apakah sebuah foto berisi kucing atau anjing',1,'Jawabannya salah satu dari dua kategori.'],['Membagi pembaca berita menjadi beberapa tipe tanpa tipe yang ditentukan sebelumnya',2,'Tidak ada label, jadi mesin mencari kelompoknya sendiri.'],['Memperkirakan berapa menit pesanan makanan akan tiba',0,'Menit adalah angka yang berkesinambungan.'],['Menilai apakah transaksi kartu ini penipuan, berdasarkan kasus lama yang sudah ditandai',1,'Ada label dari kasus lama, dan jawabannya kategori.']],JN=['Regresi','Klasifikasi','Pengelompokan'];
+$('kasus').innerHTML=KS.map((k,i)=>`<div><p style="font-weight:600">${k[0]}</p><div class="row" id="ks${i}" style="margin-top:8px">${JN.map(j=>`<button>${j}</button>`).join('')}</div><p id="kj${i}" class="note" style="margin-top:6px;min-height:1.600em" aria-live="polite"></p></div>`).join('');
+KS.forEach((k,i)=>[...$('ks'+i).children].forEach((b,j)=>b.onclick=()=>{[...$('ks'+i).children].forEach(x=>x.setAttribute('aria-pressed',x==b));$('kj'+i).textContent=j==k[1]?'Tepat. '+k[2]:'Belum tepat. Perhatikan bentuk jawaban yang diminta.'}));
+
+/* ---------- Alur proyek ---------- */
+$('alur').innerHTML=[['Rumuskan masalah','Tentukan apa yang ditebak dan keputusan apa yang akan dibantu.'],['Kumpulkan data','Pastikan datanya mewakili keadaan nyata dan boleh digunakan.'],['Siapkan data','Tangani nilai kosong, perbaiki kesalahan, dan pilih fitur yang relevan.'],['Bagi data','Sisihkan data uji sebelum melatih, agar penilaiannya jujur.'],['Latih model','Mulai dari model sederhana sebagai pembanding.'],['Evaluasi dan pantau','Ukur pada data uji, lalu awasi terus setelah dipakai.']].map(([t,d],i)=>`<li><h3>${i+1}. ${t}</h3><p>${d}</p></li>`).join('');
+
+kuis([
+ {q:'Data berisi luas rumah, jumlah kamar, dan harga jual. Kita ingin menebak harga jual. Manakah labelnya?',a:['Luas rumah','Jumlah kamar','Harga jual'],b:2,
+  p:['Luas rumah sudah diketahui sejak awal, jadi ia bahan untuk menebak.','Jumlah kamar sudah diketahui sejak awal, jadi ia bahan untuk menebak.',''],
+  k:'Label adalah jawaban yang ingin ditebak. Luas dan jumlah kamar adalah fiturnya.'},
+ {q:'Apa perbedaan utama supervised dan unsupervised learning?',a:['Ada atau tidaknya label pada data latih','Ukuran datanya','Jenis komputer yang dipakai'],b:0,
+  p:['','Keduanya bisa memakai data kecil maupun besar. Perhatikan isi datanya.','Keduanya bisa berjalan di komputer yang sama. Perhatikan isi datanya.'],
+  k:'Supervised belajar dari contoh yang memiliki jawaban, sedangkan unsupervised mencari pola tanpa jawaban.'},
+ {q:'Kapan sebaiknya kita tidak memakai machine learning?',a:['Saat datanya banyak','Saat aturannya jelas dan pasti','Saat polanya rumit'],b:1,
+  p:['Data yang banyak justru membantu mesin belajar.','','Pola yang rumit justru alasan untuk memakai machine learning.'],
+  k:'Bila aturannya sudah pasti, program biasa lebih sederhana, lebih murah, dan mudah diperiksa.'}]);
+}
+</script>
+</body>
+</html>

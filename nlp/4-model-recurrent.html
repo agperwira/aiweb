@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Model recurrent</title>
+<meta name="claude:search" content="Bab tentang RNN, LSTM, dan GRU berbahasa Indonesia. Pembaca menyusun ulasan film dan melihat RNN kecil membacanya kata demi kata, menguji ingatan yang memudar, mengatur gerbang LSTM, dan membandingkan jumlah parameter. Tampilan putih bersih dengan daftar materi, ilustrasi, dan kuis.">
+<meta name="description" content="Lihat RNN membaca ulasan film kata demi kata, lalu atur gerbang LSTM agar ingatannya tidak memudar.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="Simulasi AI">
+<meta property="og:title" content="Model recurrent">
+<meta property="og:description" content="Lihat RNN membaca ulasan film kata demi kata, lalu atur gerbang LSTM agar ingatannya tidak memudar.">
+<link rel="icon" href="../aset/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../aset/gaya.css">
+</head>
+<body data-hal="nlp/4-model-recurrent.html">
+<main>
+
+<section class="hero"><div class="in">
+  <h1>Membaca sambil mengingat</h1>
+  <p class="lead">Manusia membaca dari awal ke akhir sambil menyimpan inti kalimat di kepala. <i>Recurrent neural network</i> (RNN) meniru cara itu. Susun sebuah ulasan film, lalu perhatikan penilaiannya berubah pada setiap kata.</p>
+  <div class="panel stack">
+    <div class="row" id="contoh"></div>
+    <div class="scroll"><svg id="baca" role="img" aria-label="RNN membaca kalimat kata demi kata"></svg></div>
+    <p class="say" id="bacas" aria-live="polite"></p>
+    <div class="row"><button class="main" id="maju">Baca kata berikutnya</button><button id="hapus">Hapus kata terakhir</button><button id="kosong">Kosongkan</button></div>
+    <div><h3>Tambahkan kata</h3><div class="row" id="kosa" style="margin-top:10px"></div></div>
+    <p class="note">Ini RNN sungguhan dengan 3 angka memori, dilatih dengan 252 kalimat pendek seperti "ceritanya tidak membosankan". Susunan yang tidak lazim dapat membuatnya keliru.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <div>
+    <h2>Satu sel yang dipakai berulang kali</h2>
+    <p>Pada setiap langkah, sel RNN menerima dua masukan: kata saat ini dan memori dari langkah sebelumnya. Keduanya dicampur menjadi memori baru, yang disebut <i>hidden state</i>.</p>
+    <p class="rumus">h<sub>t</sub> = tanh(W·x<sub>t</sub> + U·h<sub>t−1</sub> + b)</p>
+    <ul class="isi"><li><b>x<sub>t</sub></b> adalah vektor kata saat ini.</li><li><b>h<sub>t−1</sub></b> adalah memori dari kata sebelumnya.</li><li><b>W, U, b</b> adalah bobot yang dipelajari, dan <b>sama untuk setiap langkah</b>.</li></ul>
+    <p>Karena bobotnya dipakai bersama, satu RNN dapat membaca kalimat dengan panjang berapa pun.</p>
+  </div>
+  <div class="stack">
+    <div id="lipat"></div>
+    <svg id="lipg" viewBox="0 0 440 270" role="img" aria-label="Sel RNN dalam bentuk terlipat dan terurai"></svg>
+    <p id="lips" aria-live="polite"></p>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in two">
+  <svg id="ben" viewBox="0 0 440 260" role="img" aria-label="Susunan masukan dan keluaran RNN"></svg>
+  <div>
+    <h2>Bentuknya mengikuti tugas</h2>
+    <p>Sel yang sama dapat disusun dengan beberapa cara, bergantung pada kapan keluaran dibutuhkan.</p>
+    <div id="bent" style="margin-top:18px"></div>
+    <p class="hasil" id="benh" style="margin-top:20px"></p>
+    <p id="bens" aria-live="polite"></p>
+  </div>
+</div></section>
+
+<section class="band field"><div class="in wide">
+  <div class="two top">
+    <h2>Masalah besar RNN: ingatannya memudar</h2>
+    <div><p>Ingat permainan pesan berantai? Makin panjang barisannya, makin rusak pesannya. RNN mengalami hal serupa saat dilatih. Sinyal perbaikan dari akhir kalimat harus berjalan mundur, dan dikalikan pada setiap langkah.</p>
+    <p>Bila pengalinya di bawah 1, sinyalnya lenyap (<i>vanishing gradient</i>). Bila di atas 1, sinyalnya meledak (<i>exploding gradient</i>).</p></div>
+  </div>
+  <div class="panel stack">
+    <svg id="pud" viewBox="0 0 960 300" role="img" aria-label="Kekuatan sinyal pada tiap jarak"></svg>
+    <div class="two"><div><label for="pw">Pengali setiap langkah <output id="opw"></output></label><input type="range" id="pw" min="50" max="120" value="80"></div>
+    <div><label for="pn">Panjang kalimat <output id="opn"></output></label><input type="range" id="pn" min="5" max="40" value="20"></div></div>
+    <p class="hasil" id="puh"></p><p id="pus" aria-live="polite"></p>
+  </div>
+</div></section>
+
+<section class="band"><div class="in wide">
+  <div class="two top">
+    <h2>LSTM: ban berjalan dengan tiga gerbang</h2>
+    <div><p><i>Long short-term memory</i> (LSTM) menambahkan jalur khusus bernama <i>cell state</i>. Bayangkan sebuah ban berjalan yang membawa ingatan. Isinya tidak berubah, kecuali ada gerbang yang mengubahnya.</p>
+    <p>Setiap gerbang bernilai antara 0 (tertutup) dan 1 (terbuka). Pada model sungguhan nilainya dihitung dari kata dan memori. Di sini, kamu yang mengaturnya.</p></div>
+  </div>
+  <div class="scroll lebar"><svg id="ban" viewBox="0 0 960 310" role="img" aria-label="Ban berjalan LSTM dengan gerbang lupa, masuk, dan keluar"></svg></div>
+  <p class="note geser">Geser gambar ke samping untuk melihat seluruhnya.</p>
+  <div class="two top">
+    <div>
+      <div id="skn"></div>
+      <div style="margin-top:14px"><label for="gf">Gerbang lupa <output id="ogf"></output></label><input type="range" id="gf" min="0" max="100" value="100"></div>
+      <div><label for="gi">Gerbang masuk <output id="ogi"></output></label><input type="range" id="gi" min="0" max="100" value="0"></div>
+      <div><label for="go">Gerbang keluar <output id="ogo"></output></label><input type="range" id="go" min="0" max="100" value="60"></div>
+    </div>
+    <div>
+      <p class="rumus" id="lsr"></p>
+      <p id="lss" style="margin-top:16px" aria-live="polite"></p>
+      <p>Perhatikan bahwa ingatan lama hanya dikalikan dengan gerbang lupa, lalu ditambah. Selama gerbang itu mendekati 1, sinyal latihan dapat mengalir jauh ke belakang tanpa memudar.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in two">
+  <div>
+    <h2>GRU: versi yang lebih ringkas</h2>
+    <p><i>Gated recurrent unit</i> (GRU) menyatukan gerbang lupa dan gerbang masuk menjadi satu <i>update gate</i>, serta meniadakan jalur memori terpisah. Gerbang keduanya, <i>reset gate</i>, menentukan seberapa banyak memori lama yang dilihat saat menyusun isi baru.</p>
+    <p>Hasilnya sering setara dengan LSTM, dengan bobot sekitar seperempat lebih sedikit. Tidak ada pemenang mutlak, jadi cobalah keduanya pada datamu.</p>
+    <p class="note">Dihitung untuk vektor kata sepanjang 100 angka. Implementasi seperti PyTorch memakai dua bias, sehingga jumlahnya sedikit lebih besar.</p>
+  </div>
+  <div class="stack"><h3>Jumlah bobot menurut ukuran memori</h3><div id="uk"></div><div class="bars" id="par"></div></div>
+</div></section>
+
+<section class="band"><div class="in two top">
+  <div>
+    <h2>Penggolong teks LSTM di PyTorch</h2>
+    <p>Alurnya sama dengan simulasi di atas: ubah kata menjadi vektor, baca berurutan, lalu ambil memori terakhir untuk menentukan hasil.</p>
+    <button data-salin="kode" style="margin-top:18px">Salin kode</button>
+  </div>
+<pre id="kode">import torch
+from torch import nn
+
+class PenilaiUlasan(nn.Module):
+    def __init__(self, jumlah_kata, dim=100, memori=128):
+        super().__init__()
+        self.embedding = nn.Embedding(jumlah_kata, dim)
+        self.lstm = nn.LSTM(dim, memori, batch_first=True)
+        self.keluaran = nn.Linear(memori, 1)
+
+    def forward(self, id_kata):          <span class="c"># (batch, panjang)</span>
+        x = self.embedding(id_kata)      <span class="c"># (batch, panjang, dim)</span>
+        _, (h, c) = self.lstm(x)         <span class="c"># h: (1, batch, memori)</span>
+        return torch.sigmoid(self.keluaran(h[-1]))</pre>
+</div></section>
+
+<section class="band field"><div class="in two">
+  <div>
+    <h2>Satu batas yang tidak dapat diatasi gerbang</h2>
+    <p>LSTM mengingat lebih lama, tetapi tetap membaca satu per satu. Kata ke-100 harus menunggu 99 kata sebelumnya, sehingga ribuan inti GPU yang dirancang untuk bekerja serentak banyak menganggur.</p>
+    <p>Selain itu, seluruh isi kalimat harus muat di dalam satu memori berukuran tetap. Bagaimana jika setiap kata dapat langsung melihat semua kata lain?</p>
+  </div>
+  <svg viewBox="0 0 440 170" role="img" aria-label="Kata mengantre untuk dibaca satu per satu">
+    <path d="M0 148H440" stroke="var(--ink)" stroke-width="4"/>
+    <rect x="350" y="42" width="86" height="106" rx="10" fill="var(--ink)"/><text x="393" y="102" class="m b" style="fill:var(--bg);font-size:20px">RNN</text>
+    <g fill="var(--bg)"><rect x="282" y="104" width="60" height="42" rx="8"/><rect x="214" y="104" width="60" height="42" rx="8"/><rect x="146" y="104" width="60" height="42" rx="8"/><rect x="78" y="104" width="60" height="42" rx="8"/><rect x="10" y="104" width="60" height="42" rx="8"/></g>
+    <g class="b"><text x="312" y="130" class="m">1</text><text x="244" y="130" class="m">2</text><text x="176" y="130" class="m">3</text><text x="108" y="130" class="m">...</text><text x="40" y="130" class="m">100</text></g>
+    <text x="10" y="82" class="b">Kata ke-100 masih mengantre</text>
+  </svg>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Periksa pemahamanmu</h2>
+  <div class="kuis" id="kuis"></div>
+  <p class="tutup">Tantangan: atur gerbang LSTM agar ingatan lama hilang seluruhnya dan digantikan informasi baru. Nilai berapa yang kamu pakai?</p>
+</div></section>
+</main>
+
+<script src="../aset/situs.js"></script>
+<script>
+{
+/* ---------- RNN hasil latihan: 14 kata, 3 angka memori ---------- */
+const KV=['film','ini','ceritanya','aktingnya','sangat','sekali','tidak','kurang','bagus','seru','keren','buruk','jelek','membosankan'];
+const P=[0.03,0.46,-0.02,-0.03,0.15,-0.2,-0.22,0.58,-0.16,-0.22,0.58,-0.16,-3.04,1.18,-0.67,-1.17,1.77,0.36,-0.18,2.08,1.52,0.1,-0.97,-0.84,1.28,-2.07,-1.43,1.28,-2.08,-1.43,1.28,-2.07,-1.43,-0.85,0.45,-0.03,-0.85,0.45,-0.03,-0.85,0.45,-0.03,-0.75,1.72,1.43,1.21,0.16,1.12,-0.88,0.75,2.47,0.21,-0.57,0.16,4.26,4.18,-4.22,0.01];
+const H=3,U=42,Bi=51,O=54,C=57;
+const sel=(h,w)=>h.map((_,i)=>Math.tanh(P[Bi+i]+P[KV.indexOf(w)*H+i]+h.reduce((s,q,j)=>s+P[U+i*H+j]*q,0)));
+const nilai=h=>sig(h.reduce((s,q,i)=>s+q*P[O+i],P[C]));
+let K='film ini tidak bagus'.split(' '),n=4;
+function gambar(){
+  const S=[[0,0,0]];K.forEach(w=>S.push(sel(S[S.length-1],w)));
+  const L=112,W=Math.max(3,K.length)*L+20,s=$('baca');
+  s.setAttribute('viewBox',`0 0 ${W} 262`);s.style.width=W*Math.max(1,Math.min(1.5,(s.parentNode.clientWidth||W)/W))+'px';s.style.maxWidth='none';
+  s.innerHTML=panah('ph')+K.map((w,i)=>{
+    const x=10+i*L,h=S[i+1],v=nilai(h),on=i<n,akt=i==n-1;
+    return `<g opacity="${on?1:.3}">${i?`<path d="M${x-18} 96H${x-3}" stroke="var(--ink)" stroke-width="3" marker-end="url(#ph)"/>`:''}<rect x="${x}" y="50" width="92" height="92" rx="14" fill="${akt?'var(--field)':'var(--wash)'}"/><path d="M${x+8} 96h76" stroke="var(--ink)" stroke-width="1.500" opacity=".5"/>`+(on?h.map((q,j)=>`<rect x="${x+14+j*23}" y="${q>0?96-q*38:96}" width="18" height="${Math.max(2,Math.abs(q)*38)}" rx="3" fill="var(--${q>0?'red':'blue'})"/>`).join(''):'')+`<path d="M${x+46} 178V148" stroke="var(--ink)" stroke-width="3" marker-end="url(#ph)"/><rect x="${x-4}" y="184" width="100" height="36" rx="8" fill="var(--${akt?'ink':'wash'})"/><text x="${x+46}" y="207" class="m b" style="font-size:14px;${akt?'fill:var(--bg)':''}">${w}</text><text x="${x+46}" y="30" class="m b" style="font-size:20px">${on?pc(v)+'%':'?'}</text></g>`}).join('')+`<text x="10" y="252" class="k">Angka di atas: keyakinan bahwa ulasan bernada positif</text>`;
+  const v=nilai(S[n]),akh=K[n-1];
+  $('bacas').textContent=!K.length?'Kalimatnya masih kosong. Tambahkan kata di bawah.':n==0?'Memori masih kosong. Mulailah membaca.':`Setelah membaca "${K.slice(0,n).join(' ')}", RNN ${pc(v)}% yakin ulasan ini positif. `+(akh=='tidak'||akh=='kurang'?'Nilainya belum bergerak, tetapi memorinya sudah berubah. RNN bersiap membalik makna kata berikutnya.':v>.4&&v<.6?'Belum ada kata yang bernada jelas.':'');
+  $('maju').disabled=n>=K.length;$('hapus').disabled=$('kosong').disabled=!K.length;
+  [...$('kosa').children].forEach(b=>b.disabled=K.length>=8);
+}
+$('kosa').innerHTML=KV.map(w=>`<button>${w}</button>`).join('');
+[...$('kosa').children].forEach(b=>b.onclick=()=>{const p=n==K.length;K.push(b.textContent);if(p)n=K.length;gambar()});
+const CT=['film ini bagus','film ini tidak bagus','ceritanya tidak membosankan'];
+$('contoh').innerHTML=CT.map(t=>`<button>${t}</button>`).join('');
+[...$('contoh').children].forEach(b=>b.onclick=()=>{K=b.textContent.split(' ');n=1;gambar()});
+$('maju').onclick=()=>{n++;gambar()};$('hapus').onclick=()=>{K.pop();n=Math.min(n,K.length);gambar()};$('kosong').onclick=()=>{K=[];n=0;gambar()};gambar();
+
+/* ---------- Terlipat dan terurai ---------- */
+const kt=(x,y,w,h,t,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="var(--${c})"/><text x="${x+w/2}" y="${y+h/2+6}" class="m b" style="font-size:17px;fill:${c=='wash'||c=='field'?'var(--ink)':'var(--bg)'}">${t}</text>`;
+const gr=(d,m='pl')=>`<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="3" marker-end="url(#${m})"/>`;
+pilih('lipat',['Terlipat','Terurai'],i=>{
+  $('lipg').innerHTML=panah('pl')+(i?['film','ini','bagus'].map((w,j)=>{const x=20+j*145;return kt(x,100,96,64,'sel','ink')+kt(x,214,96,44,w,'field')+gr(`M${x+48} 210V170`)+gr(`M${x+48} 98V54`)+`<text x="${x+48}" y="38" class="m b">h${'₁₂₃'[j]}</text>`+(j<2?gr(`M${x+98} 132H${x+139}`):'')}).join(''):kt(160,100,120,64,'sel','ink')+kt(160,214,120,44,'kata','field')+gr('M220 210V170')+gr('M220 98V54')+'<text x="220" y="38" class="m b">memori</text>'+gr('M282 120Q372 60 372 132T290 148')+'<text x="386" y="130" class="b">ulang</text>');
+  $('lips').textContent=i?'Diuraikan menurut waktu, tampak seperti tiga sel. Sebenarnya hanya ada satu sel dengan bobot yang sama, dan memorinya diteruskan ke kanan.':'Inilah bentuk aslinya: satu sel dengan putaran yang mengembalikan memori ke dirinya sendiri.';
+},1);
+
+/* ---------- Bentuk masukan dan keluaran ---------- */
+const BT=[['Banyak ke satu','Analisis sentimen','Seluruh kalimat dibaca, dan hanya memori terakhir yang dipakai untuk memberi satu label.',[1,1,1,1],[0,0,0,1],['film','ini','sangat','seru'],['','','','positif']],
+['Satu ke banyak','Keterangan gambar','Satu masukan, misalnya vektor sebuah foto, memulai rangkaian kata.',[1,0,0,0],[1,1,1,1],['foto','','',''],['kucing','tidur','di','kursi']],
+['Sejajar','Penandaan entitas','Setiap kata langsung mendapat label. Jumlah keluaran sama dengan jumlah masukan.',[1,1,1,1],[1,1,1,1],['Rina','tinggal','di','Bandung'],['orang','lain','lain','lokasi']],
+['Seq2seq','Penerjemahan','Bagian encoder membaca sampai selesai, kemudian decoder menulis. Panjang keduanya boleh berbeda.',[1,1,0,0],[0,0,1,1],['terima','kasih','',''],['','','thank','you']]];
+pilih('bent',BT.map(b=>b[0]),i=>{const [,j,s,a,b,x,y]=BT[i];$('benh').textContent=j;$('bens').textContent=s;
+  $('ben').innerHTML=panah('pl2')+[0,1,2,3].map(k=>{const X=6+k*112;return kt(X,108,88,50,i==3?(k<2?'baca':'tulis'):'sel',i==3&&k>1?'red':'ink')+(k<3?gr(`M${X+89} 133H${X+107}`,'pl2'):'')+(a[k]?kt(X-3,210,94,42,x[k],'field')+gr(`M${X+44} 207V163`,'pl2'):'')+(b[k]?kt(X-3,8,94,42,y[k],'bg')+gr(`M${X+44} 106V55`,'pl2'):'')}).join('').replace(/fill:var\(--bg\)">(?=(positif|kucing|tidur|di<|kursi|orang|lain|lokasi|thank|you))/g,'fill:var(--ink)">');
+});
+
+/* ---------- Sinyal memudar ---------- */
+function pudar(){
+  const w=+$('pw').value/100,N=+$('pn').value,kc=innerWidth<=600,LB=kc?480:960,L=(LB-40)/N;$('pud').setAttribute('viewBox',`0 0 ${LB} 300`);
+  $('opw').textContent=koma(w);$('opn').textContent=N+' kata';
+  const v=k=>w**k,akh=v(N-1),mx=Math.max(1,akh);
+  $('pud').innerHTML=Array.from({length:N},(_,i)=>{const k=N-1-i,h=v(k)/mx*220;return `<rect x="${20+i*L+L*.1}" y="${246-h}" width="${L*.8}" height="${Math.max(2,h)}" rx="${Math.min(6,L*.2)}" fill="var(--${i==0?'red':'field'})"/>`}).join('')+`<path d="M14 248H${LB-14}" stroke="var(--ink)" stroke-width="4"/><text x="20" y="284" class="b" style="font-size:24px">kata pertama</text><text x="${LB-20}" y="284" class="b" text-anchor="end" style="font-size:24px">kata terakhir</text>`;
+  $('puh').textContent=akh<1e-3?'Sinyal di kata pertama kurang dari 0,1%':`Sinyal di kata pertama ${akh>10?akh.toLocaleString('id',{maximumFractionDigits:0})+' kali lipat':koma(akh*100,1)+'%'}`;
+  $('pus').textContent=`${koma(w)} dipangkatkan ${N-1}. `+(w>1.005?'Sinyalnya membesar terus. Pelatihan menjadi tidak stabil, dan biasanya diatasi dengan membatasi besarnya gradien (gradient clipping).':w>.995?'Sinyalnya utuh. Inilah keadaan yang ingin didekati LSTM.':akh<.05?'Kata pertama hampir tidak ikut belajar, meskipun bisa jadi ia kata terpenting dalam kalimat.':'Sinyalnya melemah, tetapi masih terasa.');
+}
+$('pw').oninput=$('pn').oninput=pudar;pudar();
+
+/* ---------- LSTM ---------- */
+const LAMA=.8,BARU=-.6;
+function lstm(){
+  const f=$('gf').value/100,i=$('gi').value/100,o=$('go').value/100,c=f*LAMA+i*BARU,h=o*Math.tanh(c);
+  $('ogf').textContent=koma(f);$('ogi').textContent=koma(i);$('ogo').textContent=koma(o);
+  const kotak=(x,y,v,t)=>`<rect x="${x-52}" y="${y-52}" width="104" height="52" rx="8" fill="var(--${v>=0?'red':'blue'})" opacity="${.25+Math.min(1,Math.abs(v))*.75}"/><rect x="${x-52}" y="${y-52}" width="104" height="52" rx="8" fill="none" stroke="var(--ink)" stroke-width="3"/><text x="${x}" y="${y-62}" class="m b" style="font-size:20px">${t}</text><rect x="${x-34}" y="${y-42}" width="68" height="32" rx="6" fill="var(--bg)"/><text x="${x}" y="${y-19}" class="m b" style="font-size:20px">${koma(v)}</text>`;
+  const gerbang=(x,y,v,t)=>`<rect x="${x-34}" y="${y}" width="68" height="92" rx="8" fill="var(--wash)" stroke="var(--ink)" stroke-width="3"/><rect x="${x-31}" y="${y+3}" width="62" height="${86*(1-v)}" fill="var(--ink)"/><text x="${x}" y="${y+118}" class="m b" style="font-size:20px">${t}</text>`;
+  $('ban').innerHTML=panah('pb')+`<rect x="10" y="130" width="940" height="26" rx="13" fill="var(--field)" stroke="var(--ink)" stroke-width="3"/>`+Array.from({length:19},(_,k)=>`<circle cx="${32+k*50}" cy="143" r="6" fill="var(--ink)"/>`).join('')+kotak(90,128,LAMA,'Ingatan lama')+kotak(675,128,c,'Ingatan baru')+gerbang(255,64,f,'Lupa')+`<path d="M455 200V166" stroke="var(--ink)" stroke-width="4" marker-end="url(#pb)"/>`+gerbang(455,172,i,'Masuk')+`<circle cx="455" cy="143" r="19" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/><path d="M445 143h20M455 133v20" stroke="var(--ink)" stroke-width="4"/>`+`<g transform="translate(290 156)">${kotak(52,136,BARU,'Isi dari kata')}</g><path d="M396 246H417" stroke="var(--ink)" stroke-width="4" marker-end="url(#pb)"/>`+`<path d="M675 158V218H770" fill="none" stroke="var(--ink)" stroke-width="4" marker-end="url(#pb)"/>`+gerbang(810,172,o,'Keluar')+`<path d="M846 218h28" stroke="var(--ink)" stroke-width="4" marker-end="url(#pb)"/><text x="916" y="204" class="m b" style="font-size:18px">Memori</text><text x="916" y="236" class="m b" style="font-size:26px">${koma(h)}</text>`;
+  $('lsr').textContent=`${koma(f)} × ${koma(LAMA)} + ${koma(i)} × (${koma(BARU)}) = ${koma(c)}`;
+  $('lss').textContent=f>.9&&i<.1?'Ingatan lama lewat tanpa perubahan. Cocok untuk menyimpan subjek kalimat sampai kata kerjanya muncul.':f<.1&&i>.9?'Ingatan lama dibuang dan diganti isi baru. Cocok saat topik berganti.':f<.1&&i<.1?'Ban berjalan kini nyaris kosong. Ingatan lama hilang dan tidak ada yang menggantikannya.':'Sebagian ingatan lama dipertahankan dan sebagian isi baru ditambahkan.';
+}
+const SK=[[100,0],[0,100],[60,50]];
+pilih('skn',['Pertahankan','Ganti topik','Campur'],i=>{$('gf').value=SK[i][0];$('gi').value=SK[i][1];lstm()});
+for(const i of['gf','gi','go'])$(i).oninput=lstm;
+
+/* ---------- Jumlah bobot ---------- */
+pilih('uk',['64','128','256'],i=>{const h=[64,128,256][i],b=h*(h+100+1),mx=4*256*357;$('par').innerHTML=batang([['RNN',b/mx,b.toLocaleString('id'),'blue'],['GRU',3*b/mx,(3*b).toLocaleString('id'),'gold'],['LSTM',4*b/mx,(4*b).toLocaleString('id'),'red']])},1);
+
+kuis([
+ {q:'Mengapa RNN dapat membaca kalimat dengan panjang berbeda-beda?',a:['Karena setiap posisi memiliki bobot sendiri','Karena kalimat selalu dipotong sama panjang','Karena bobot yang sama dipakai pada setiap langkah'],b:2,
+  p:['Kalau begitu, kalimat yang lebih panjang akan kehabisan bobot.','RNN tidak mengharuskan kalimatnya dipotong sama panjang.',''],
+  k:'Sel yang sama dijalankan sebanyak jumlah kata.'},
+ {q:'Pengali sinyal pada setiap langkah adalah 0,5. Berapa sisa sinyal setelah 10 langkah?',a:['Sekitar 0,1%','Sekitar 5%','Tetap 50%'],b:0,
+  p:['','Sekitar 5% kira-kira tercapai setelah 4 sampai 5 langkah. Lanjutkan sampai langkah ke-10.','Sinyal dikali 0,5 pada setiap langkah, bukan hanya sekali.'],
+  k:'0,5 pangkat 10 sama dengan 0,00098, atau sekitar 0,1%.'},
+ {q:'Gerbang LSTM mana yang menentukan berapa banyak ingatan lama yang dipertahankan?',a:['Gerbang masuk','Gerbang lupa','Gerbang keluar'],b:1,
+  p:['Gerbang masuk mengatur informasi baru yang ditambahkan.','','Gerbang keluar mengatur bagian ingatan yang ditampilkan.'],
+  k:'Nilai 1 berarti dipertahankan seluruhnya, sedangkan nilai 0 berarti dihapus.'}]);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dari sampel ke kesimpulan</title>
+<meta name="claude:search" content="Materi statistik inferensial dasar berbahasa Indonesia untuk pemula AI. Pembaca mengatur kurva normal tinggi badan seribu orang, membuktikan teorema limit pusat, mengumpulkan selang kepercayaan yang meleset, dan menguji dua versi tombol dengan uji acak serta p-value. Tampilan putih bersih dengan daftar materi, ilustrasi, kode Python, dan kuis.">
+<meta name="description" content="Kenali kurva normal, buktikan teorema limit pusat, lalu uji apakah sebuah perbedaan nyata atau kebetulan.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="Simulasi AI">
+<meta property="og:title" content="Dari sampel ke kesimpulan">
+<meta property="og:description" content="Kenali kurva normal, buktikan teorema limit pusat, lalu uji apakah sebuah perbedaan nyata atau kebetulan.">
+<link rel="icon" href="../aset/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../aset/gaya.css">
+</head>
+<body data-hal="matematika/5-sampel-kesimpulan.html">
+<main>
+
+<section class="hero"><div class="in">
+  <h1>Dari sebagian kecil, menyimpulkan keseluruhan</h1>
+  <p class="lead">Kita jarang bisa mengukur semua orang. Untungnya, banyak data alami mendekati bentuk lonceng yang sama, yaitu <b>distribusi normal</b>. Ini tinggi badan 1.000 orang. Lebarkan batasnya, lalu lihat berapa orang yang masuk.</p>
+  <div class="panel two">
+    <svg id="nor" viewBox="0 0 400 310" role="img" aria-label="Histogram tinggi badan dengan kurva normal"></svg>
+    <div class="stack">
+      <p class="hasil" id="nh"></p><p class="say" id="ns" aria-live="polite"></p>
+      <div><label for="nk">Batas dari rata-rata <output id="onk"></output></label><input type="range" id="nk" min="2" max="30" value="10"></div>
+      <div><label for="nm">Rata-rata <output id="onm"></output></label><input type="range" id="nm" min="155" max="175" value="165"></div>
+      <div><label for="nz">Simpangan baku <output id="onz"></output></label><input type="range" id="nz" min="3" max="10" value="6"></div>
+      <p class="note">Data ini contoh, dibuat dengan bilangan acak.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in wide">
+  <div class="two top">
+    <h2>Teorema limit pusat: lonceng yang selalu muncul</h2>
+    <div><p>Ambil beberapa data secara acak, hitung rata-ratanya, lalu ulangi berkali-kali. Apa pun bentuk data asalnya, kumpulan rata-rata itu membentuk lonceng bila sampelnya cukup besar.</p>
+    <p>Mulai dari ukuran sampel 1, lalu perbesar menjadi 30.</p></div>
+  </div>
+  <div class="panel two">
+    <svg id="clt" viewBox="0 0 400 410" role="img" aria-label="Bentuk data asal dan sebaran rata-rata sampel"></svg>
+    <div class="stack">
+      <div id="cp"></div>
+      <div><label for="cn">Ukuran sampel (n) <output id="ocn"></output></label><input type="range" id="cn" min="1" max="30" value="2"></div>
+      <div class="row"><button class="main" id="c1">Ambil 1 sampel</button><button id="c2">100 sampel</button><button id="c3">1.000 sampel</button><button id="c0">Kosongkan</button></div>
+      <p class="hasil" id="ch"></p><p class="say" id="cs" aria-live="polite"></p>
+      <p class="note">Simpangan baku dari rata-rata sampel disebut <b>galat baku</b>. Besarnya simpangan baku data dibagi √n, jadi sampel empat kali lebih besar hanya membuatnya dua kali lebih teliti.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in wide">
+  <div class="two top">
+    <h2>Selang kepercayaan: menaksir sambil mengakui keraguan</h2>
+    <div><p>Survei sebaiknya tidak hanya menyebut satu angka, tetapi sebuah rentang. Setiap garis di bawah ini adalah satu survei yang menaksir rata-rata tinggi badan. Garis merah adalah survei yang rentangnya meleset dari nilai sebenarnya, yaitu 165 cm.</p></div>
+  </div>
+  <div class="panel two">
+    <svg id="sel" viewBox="0 0 400 400" role="img" aria-label="Lima puluh selang kepercayaan dibandingkan nilai sebenarnya"></svg>
+    <div class="stack">
+      <div id="ep"></div>
+      <div><label for="en">Orang per survei <output id="oen"></output></label><input type="range" id="en" min="5" max="200" step="5" value="25"></div>
+      <p class="hasil" id="eh"></p><p class="say" id="es" aria-live="polite"></p>
+      <button class="main" id="eg">Ulangi 50 survei</button>
+      <p class="note">Tingkat kepercayaan 95% berarti sekitar 95 dari 100 survei seperti ini akan memuat nilai sebenarnya. Agar sederhana, simpangan bakunya dianggap sudah diketahui, yaitu 6 cm.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in wide">
+  <div class="two top">
+    <h2>Uji hipotesis: nyata atau hanya kebetulan?</h2>
+    <div><p>Sebuah aplikasi menguji dua warna tombol, masing-masing kepada 100 orang. Tombol B lebih sering ditekan. Apakah B memang lebih baik?</p>
+    <p>Anggap dulu warnanya tidak berpengaruh. Ini disebut <b>hipotesis nol</b>. Kalau begitu, label A dan B boleh diacak sesuka hati. Kita acak 1.000 kali, lalu hitung seberapa sering muncul selisih sebesar ini.</p></div>
+  </div>
+  <div class="panel two">
+    <svg id="uji" viewBox="0 0 400 310" role="img" aria-label="Sebaran selisih bila label tombol diacak"></svg>
+    <div class="stack">
+      <div><label for="ua">Menekan tombol A <output id="oua"></output></label><input type="range" id="ua" min="0" max="60" value="12"></div>
+      <div><label for="ub">Menekan tombol B <output id="oub"></output></label><input type="range" id="ub" min="0" max="60" value="21"></div>
+      <p class="hasil" id="uh"></p><p class="say" id="us" aria-live="polite"></p>
+      <button id="ug">Acak 1.000 kali lagi</button>
+      <p class="note">Batang merah adalah hasil acak yang selisihnya sama besar atau lebih besar, ke arah mana pun. Bagian merah dari seluruhnya disebut <b>p-value</b>. Batas 5% hanyalah kebiasaan, bukan hukum alam.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in">
+  <h2>Salah paham yang sering terjadi</h2>
+  <table class="stackt" style="margin-top:18px">
+    <thead><tr><th>Sering dikira</th><th>Yang benar</th></tr></thead>
+    <tbody>
+    <tr><td>P-value 3% berarti peluang hipotesis nol benar hanya 3%</td><td data-l="Yang benar">Artinya, bila hipotesis nol benar, data seekstrem ini muncul sekitar 3% dari waktu ke waktu</td></tr>
+    <tr><td>P-value besar membuktikan tidak ada perbedaan</td><td data-l="Yang benar">Buktinya saja yang belum cukup. Mungkin sampelnya terlalu kecil</td></tr>
+    <tr><td>Signifikan berarti penting</td><td data-l="Yang benar">Pada sampel raksasa, selisih yang sangat kecil pun bisa signifikan. Lihat juga besar selisihnya</td></tr>
+    <tr><td>Boleh mencoba 20 uji lalu melaporkan satu yang berhasil</td><td data-l="Yang benar">Dengan batas 5%, rata-rata satu dari 20 uji akan tampak berhasil hanya karena kebetulan</td></tr>
+    <tr><td>Sampel besar pasti benar</td><td data-l="Yang benar">Sampel besar yang tidak mewakili tetap menyesatkan. Cara memilih orangnya lebih penting</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:20px">Dalam AI, cara berpikir ini dipakai untuk memastikan model baru benar-benar lebih baik, bukan sekadar beruntung pada data ujinya. Lanjutkan ke <a href="../dasar/3-evaluasi-model.html">Evaluasi model</a>.</p>
+</div></section>
+
+<section class="band"><div class="in two top">
+  <div>
+    <h2>Uji acak dengan Python</h2>
+    <p>Kode ini mengulang uji tombol di atas 10.000 kali. Karena hasilnya acak, angkanya sedikit berbeda dari simulasi.</p>
+    <button data-salin="kode" style="margin-top:18px">Salin kode</button>
+  </div>
+<pre id="kode"><span class="c"># pip install numpy</span>
+import numpy as np
+acak = np.random.default_rng(1)
+
+<span class="c"># 1 = menekan tombol, 0 = tidak</span>
+A = np.array([1] * 12 + [0] * 88)
+B = np.array([1] * 21 + [0] * 79)
+selisih = B.mean() - A.mean()
+
+semua, sebesar_ini = np.concatenate([A, B]), 0
+for _ in range(10_000):
+    acak.shuffle(semua)              <span class="c"># label diacak</span>
+    s = semua[100:].mean() - semua[:100].mean()
+    sebesar_ini += abs(s) >= abs(selisih) - 1e-9
+print("p-value:", sebesar_ini / 10_000)
+
+<span class="c"># Selang kepercayaan 95% untuk rata-rata tinggi</span>
+tinggi = acak.normal(165, 6, 25)
+galat = 6 / np.sqrt(25)
+print("Selang:", (tinggi.mean() + np.array([-1.96, 1.96]) * galat).round(1))</pre>
+</div></section>
+
+<section class="band wash"><div class="in">
+  <h2>Periksa pemahamanmu</h2>
+  <div class="kuis" id="kuis"></div>
+  <p class="tutup"><b>Tantangan:</b> cari satu hasil survei di berita. Catat jumlah respondennya, cara memilihnya, dan rentang kesalahannya. Bila salah satunya tidak disebut, apa yang sebaiknya kamu curigai?</p>
+</div></section>
+</main>
+
+<script src="../aset/situs.js"></script>
+<script src="../aset/matematika.js"></script>
+<script>
+{
+const ribu=n=>n.toLocaleString('id'),psn=(x,d=0)=>koma(x*100,d)+'%';
+/* ---------- Kurva normal ---------- */
+const RN=acakan(77),BK=Array.from({length:1000},()=>normal(RN));
+{const m=MAT.rata(BK),s=MAT.sb(BK);BK.forEach((v,i)=>BK[i]=(v-m)/s)}
+function norm(){
+  const k=$('nk').value/10,m=+$('nm').value,s=+$('nz').value,D=BK.map(v=>m+v*s),a=m-k*s,b=m+k*s,n=BK.filter(v=>Math.abs(v)<=k).length,G=MAT.grafik({x:[130,200],y:[0,150],L:12,R:380,T:14,B:262}),H=Array(35).fill(0),tn=[1,2,3].includes(k);
+  D.forEach(v=>{const i=Math.floor((v-130)/2);if(i>=0&&i<35)H[i]++});
+  const mx=Math.max(...H,MAT.lonceng(0,0,s)*2000),Y=v=>262-v/mx*228;
+  $('onk').textContent=`${koma(k,1)} simpangan baku`;$('onm').textContent=m+' cm';$('onz').textContent=s+' cm';
+  $('nor').innerHTML=`<rect x="${Math.max(12,G.X(a))}" y="14" width="${Math.min(380,G.X(b))-Math.max(12,G.X(a))}" height="248" fill="var(--sun)" opacity=".35"/>`+H.map((v,i)=>v?`<rect x="${G.X(130+i*2)+.7}" y="${Y(v)}" width="${G.X(2)-G.X(0)-1.4}" height="${262-Y(v)}" fill="var(--aksen)" opacity="${131+i*2>=a&&131+i*2<=b?1:.35}"/>`:'').join('')+`<path d="${Array.from({length:141},(_,i)=>{const x=130+i/2;return(i?'L':'M')+G.X(x).toFixed(1)+' '+Y(MAT.lonceng(x,m,s)*2000).toFixed(1)}).join('')}" fill="none" stroke="var(--red)" stroke-width="3"/>`+G.sumbu([130,140,150,160,170,180,190,200],[],'tinggi badan (cm)');
+  $('nh').textContent=`${ribu(n)} dari 1.000 orang masuk`;
+  $('ns').textContent=`Tingginya antara ${koma(a,0)} dan ${koma(b,0)} cm. Menurut kurva normal, seharusnya ${psn(MAT.dalam(k),1)}. `+(tn?`Inilah aturan 68, 95, 99,7 untuk 1, 2, dan 3 simpangan baku.`:'Coba tepat di angka 1, 2, dan 3.');
+}
+for(const i of['nk','nm','nz'])$(i).oninput=norm;norm();
+
+/* ---------- Teorema limit pusat ---------- */
+const PO=[['Merata',[1,1,1,1,1,1,1,1,1]],['Miring',[30,22,15,10,7,5,4,3,2]],['Dua puncak',[12,9,3,1,1,1,3,9,12]]];let pi=0,RT=[],CR=acakan(5),trk=[];
+const ambil=()=>{const w=PO[pi][1],t=w.reduce((a,b)=>a+b);let u=CR()*t;for(let i=0;i<9;i++){u-=w[i];if(u<0)return i+1}return 9};
+function sampel(k){const n=+$('cn').value;while(k--){trk=Array.from({length:n},ambil);RT.push(MAT.rata(trk))}if(RT.length>20000)RT=RT.slice(-20000);limit()}
+function limit(){
+  const n=+$('cn').value,w=PO[pi][1],t=w.reduce((a,b)=>a+b),m=w.reduce((s,v,i)=>s+v*(i+1),0)/t,s=Math.sqrt(w.reduce((q,v,i)=>q+v*(i+1-m)**2,0)/t),X=v=>16+(v-.5)/9*372,mw=Math.max(...w),sk={};
+  $('ocn').textContent=n;
+  let h=`<text x="16" y="16" class="k">data asal, simpangan baku ${koma(s,1)}</text>`+w.map((v,i)=>`<rect x="${X(i+.5)+2}" y="${134-v/mw*96}" width="37" height="${v/mw*96}" fill="var(--field)"/><text x="${X(i+1)}" y="154" class="m k">${i+1}</text>`).join('')+trk.map(v=>{sk[v]=(sk[v]||0)+1;return`<circle cx="${X(v)}" cy="${128-Math.min(8,sk[v]-1)*12}" r="5.5" fill="var(--sun)" stroke="var(--ink)" stroke-width="2"/>`}).join('')+`<path d="M16 134H388" stroke="var(--ink)" stroke-width="1.5"/>`;
+  /* lebar batang mengikuti nilai yang mungkin, yaitu kelipatan 1/n */
+  const lg=Math.max(1,Math.round(n/6))/n,H={};RT.forEach(v=>{const i=Math.round(v/lg);H[i]=(H[i]||0)+1});
+  const N=RT.length,gb=s/Math.sqrt(n),pk=N*lg*MAT.lonceng(0,0,gb),mx=Math.max(4,pk,...Object.values(H)),Y=v=>370-v/mx*178;
+  h+=`<text x="16" y="186" class="k">rata-rata dari ${ribu(N)} sampel</text>`+Object.entries(H).map(([i,v])=>{const a=Math.max(16,X(i*lg-lg/2)),b=Math.min(388,X(i*lg+lg/2));return`<rect x="${a+.6}" y="${Y(v)}" width="${Math.max(1,b-a-1.2)}" height="${370-Y(v)}" fill="var(--aksen)"/>`}).join('')+(N>=100?`<path d="${Array.from({length:151},(_,i)=>{const x=.5+i*.06;return(i?'L':'M')+X(x).toFixed(1)+' '+Y(N*lg*MAT.lonceng(x,m,gb)).toFixed(1)}).join('')}" fill="none" stroke="var(--red)" stroke-width="3"/>`:'')+`<path d="M16 370H388" stroke="var(--ink)" stroke-width="1.5"/>`+[1,2,3,4,5,6,7,8,9].map(v=>`<text x="${X(v)}" y="390" class="m k">${v}</text>`).join('');
+  $('clt').innerHTML=h;
+  $('ch').textContent=N<2?(N?`Rata-rata sampel ini ${koma(RT[0])}`:'Belum ada sampel'):`Simpangan rata-ratanya ${koma(MAT.sb(RT))}`;
+  $('cs').textContent=N<100?'Titik kuning adalah sampel yang baru diambil. Rata-ratanya masuk ke grafik bawah. Tekan 1.000 sampel untuk melihat bentuknya.':`Menurut rumus: ${koma(s)} ÷ √${n} = ${koma(gb)}. `+(n==1?'Dengan n = 1, bentuknya masih sama dengan data asal.':n<5&&pi?'Bentuknya mulai berubah, tetapi belum menjadi lonceng.':n<12?'Bentuk loncengnya mulai tampak.':'Batangnya mengikuti kurva normal (garis merah), padahal data asalnya tidak berbentuk lonceng.');
+}
+const kosong=()=>{RT=[];trk=[];limit()};
+$('c1').onclick=()=>sampel(1);$('c2').onclick=()=>sampel(100);$('c3').onclick=()=>sampel(1000);$('c0').onclick=kosong;
+$('cn').oninput=()=>{const b=RT.length;RT=[];trk=[];b?sampel(Math.min(b,2000)):limit()};
+pilih('cp',PO.map(p=>p[0]),i=>{pi=i;RT=[];trk=[];sampel(1000)},1);
+
+/* ---------- Selang kepercayaan ---------- */
+const TK=[['80%',1.2816,.8],['95%',1.96,.95],['99%',2.5758,.99]];let ti=1,eb=3,tot=[0,0];
+function selang(baru){
+  const n=+$('en').value,[,z,p]=TK[ti],e=z*6/Math.sqrt(n),R=acakan(eb*991),X=v=>200+(v-165)*21,S=Array.from({length:50},()=>{let t=0;for(let i=0;i<n;i++)t+=165+6*normal(R);return t/n}),ls=S.filter(m=>Math.abs(m-165)>e).length,c=v=>Math.max(4,Math.min(396,X(v)));
+  if(baru)tot=[tot[0]+50,tot[1]+50-ls];else tot=[50,50-ls];
+  $('oen').textContent=n+' orang';
+  $('sel').innerHTML=S.map((m,i)=>{const y=12+i*6.9,sl=Math.abs(m-165)>e;return`<path d="M${c(m-e)} ${y}H${c(m+e)}" stroke="var(--${sl?'red':'aksen'})" stroke-width="${sl?4:2.5}"/><circle cx="${X(m)}" cy="${y}" r="${sl?4:3}" fill="var(--${sl?'red':'aksen'})"/>`}).join('')+`<path d="M200 4V360" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 5"/>`+[159,162,165,168,171].map(v=>`<text x="${X(v)}" y="380" class="m k">${v}</text>`).join('')+`<text x="200" y="400" class="m k">rata-rata tinggi badan (cm)</text>`;
+  $('eh').textContent=ls?`${ls} dari 50 survei meleset`:'Tidak ada survei yang meleset';
+  $('es').textContent=`Rentangnya ± ${koma(e,1)} cm. Dari ${ribu(tot[0])} survei sejauh ini, ${psn(tot[1]/tot[0],1)} memuat nilai sebenarnya. Targetnya ${psn(p)}. `+(ti==2?'Lebih yakin berarti rentangnya lebih lebar.':ti==0?'Rentangnya sempit, tetapi lebih sering salah.':'');
+}
+$('en').oninput=()=>selang();$('eg').onclick=()=>{eb++;selang(true)};pilih('ep',TK.map(t=>t[0]),i=>{ti=i;selang()},1);
+
+/* ---------- Uji acak ---------- */
+let us=1;
+function uji(){
+  const a=+$('ua').value,b=+$('ub').value,d=b-a,K=a+b,R=acakan(us*7+1),H={};let eks=0;
+  $('oua').textContent=`${a} dari 100`;$('oub').textContent=`${b} dari 100`;
+  for(let t=0;t<1000;t++){let sisa=K,x=0;for(let i=0;i<100;i++)if(R()*(200-i)<sisa){sisa--;x++}const s=(K-x)-x;H[s]=(H[s]||0)+1;if(Math.abs(s)>=Math.abs(d))eks++}
+  /* selisih selalu berjarak 2 karena jumlah penekan tetap */
+  const p=eks/1000,L=Math.max(24,Math.abs(d)+4),G=MAT.grafik({x:[-L,L],y:[0,Math.max(10,...Object.values(H))*1.08],L:12,B:256}),lb=Math.max(2,G.X(2)-G.X(0)-2),st=L>36?20:10,xs=[];for(let v=-Math.floor(L/st)*st;v<=L;v+=st)xs.push(v);
+  $('uji').innerHTML=G.sumbu(xs,[],'selisih B dan A (orang)','seberapa sering muncul',v=>(v>0?'+':'')+koma(v,0))+Object.entries(H).map(([s,v])=>`<rect x="${G.X(+s)-lb/2}" y="${G.Y(v)}" width="${lb}" height="${G.B-G.Y(v)}" fill="var(--${Math.abs(s)>=Math.abs(d)?'red':'aksen'})"/>`).join('')+`<path d="M${G.X(d)} ${G.T+6}V${G.B}" stroke="var(--ink)" stroke-width="3" stroke-dasharray="6 5"/><text x="${G.X(d)+(d>L*.4?-8:8)}" y="${G.T+20}" class="b ${d>L*.4?'e':''}" ${MAT.halo}>hasil kita</text>`;
+  $('uh').textContent=`p-value ${p?koma(p,3):'di bawah 0,001'}`;
+  $('us').textContent=!d?'Tidak ada selisih sama sekali, jadi tidak ada yang perlu dijelaskan.':`Selisih ${Math.abs(d)} orang atau lebih muncul ${eks} kali dari 1.000 pengacakan. `+(p<.05?'Kebetulan seperti ini jarang, jadi kita punya alasan untuk menolak hipotesis nol.':p<.15?'Ini belum cukup jarang menurut batas 5%. Buktinya belum meyakinkan, jadi kumpulkan data lagi.':'Kebetulan saja sudah sering menghasilkan selisih sebesar ini.');
+}
+$('ua').oninput=$('ub').oninput=uji;$('ug').onclick=()=>{us++;uji()};uji();
+
+kuis([
+ {q:'Rata-rata berat paket 500 gram dengan simpangan baku 10 gram, dan sebarannya normal. Sekitar berapa persen paket beratnya antara 480 dan 520 gram?',a:['68%','95%','99,7%'],b:1,
+  p:['68% berlaku untuk satu simpangan baku. Hitung lagi jarak 480 ke 500.','','99,7% berlaku untuk tiga simpangan baku. Hitung lagi jarak 480 ke 500.'],
+  k:'Jaraknya 20 gram, yaitu dua simpangan baku ke kiri dan ke kanan.'},
+ {q:'Kamu ingin hasil survei dua kali lebih teliti. Berapa kali lipat respondennya?',a:['Dua kali','Empat kali','Sepuluh kali'],b:1,
+  p:['Ketelitian mengikuti akar dari n, bukan n.','','Sebanyak itu tidak perlu. Ingat pembaginya √n.'],
+  k:'Galat baku dibagi √n. Supaya menjadi setengahnya, n harus empat kali lipat.'},
+ {q:'Sebuah uji menghasilkan p-value 0,40. Apa kesimpulan yang tepat?',a:['Terbukti tidak ada perbedaan','Peluang hipotesis nol benar adalah 40%','Belum cukup bukti untuk menyatakan ada perbedaan'],b:2,
+  p:['Tidak menemukan bukti berbeda dengan membuktikan tidak ada.','P-value dihitung dengan menganggap hipotesis nol benar, jadi ia tidak bisa menyatakan peluang hipotesis itu.',''],
+  k:'Selisih seperti ini sering muncul karena kebetulan. Mungkin memang tidak ada perbedaan, mungkin juga sampelnya terlalu kecil.'}]);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spam classifier</title>
+<meta name="claude:search" content="Proyek penutup NLP berbahasa Indonesia: membangun penyaring pesan spam dengan Naive Bayes. Pembaca mengetik pesan dan melihat kata mana yang mencurigakan, mengubah label data latih, mengatur ambang keputusan, serta membaca confusion matrix, presisi, dan recall. Tampilan putih bersih dengan daftar materi, ilustrasi, dan kuis.">
+<meta name="description" content="Bangun penyaring spam dengan Naive Bayes, atur ambangnya, lalu baca presisi dan recall.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="Simulasi AI">
+<meta property="og:title" content="Spam classifier">
+<meta property="og:description" content="Bangun penyaring spam dengan Naive Bayes, atur ambangnya, lalu baca presisi dan recall.">
+<link rel="icon" href="../aset/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../aset/gaya.css">
+</head>
+<body data-hal="nlp/6-spam-classifier.html">
+<main>
+
+<section class="hero"><div class="in">
+  <h1>Proyek: membangun penyaring spam</h1>
+  <p class="lead">Saatnya merangkai semua yang sudah dipelajari. Model di halaman ini dilatih langsung di perangkatmu dari 24 pesan. Tulis pesan apa saja dan lihat kata mana yang membuatnya curiga.</p>
+  <div class="panel two">
+    <svg id="hp" viewBox="0 0 400 330" role="img" aria-label="Pesan masuk disaring ke kotak masuk atau kotak spam"></svg>
+    <div class="stack">
+      <div><label for="pesan">Pesan masuk</label><textarea id="pesan" rows="3" maxlength="160">Selamat, nomor kamu menang hadiah! Klik link ini sekarang</textarea></div>
+      <div class="row" id="ctp"></div>
+      <p class="hasil" id="vonis"></p>
+      <div class="tiles" id="kontri"></div>
+      <p class="note" id="konk" aria-live="polite"></p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Lima langkah dari pesan ke keputusan</h2>
+  <div id="alur" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:30px 26px;margin-top:28px"></div>
+</div></section>
+
+<section class="band wash"><div class="in wide">
+  <div class="two top">
+    <h2>Data latih: guru yang menentukan segalanya</h2>
+    <div><p>Model tidak pernah diberi aturan seperti "hadiah berarti spam". Ia hanya menerima contoh yang sudah dilabeli. Tekan sebuah pesan untuk membalik labelnya, dan model segera dilatih ulang.</p><p id="datas" style="font-weight:700" aria-live="polite"></p></div>
+  </div>
+  <div class="two top"><div><h3 id="jsp"></h3><div id="dsp" style="display:grid;gap:8px;margin-top:12px"></div></div><div><h3 id="jbi"></h3><div id="dbi" style="display:grid;gap:8px;margin-top:12px"></div></div></div>
+  <div><button id="pulih">Pulihkan semua label</button></div>
+</div></section>
+
+<section class="band"><div class="in two top">
+  <div>
+    <h2>Naive Bayes menimbang bukti per kata</h2>
+    <p>Untuk setiap kata, model menghitung seberapa sering kata itu muncul di pesan spam dibandingkan di pesan biasa. Semua bukti kemudian dikalikan.</p>
+    <p class="rumus">P(kata | spam) = (jumlah + 1) ÷ (total kata spam + kosakata)</p>
+    <p><b>Mengapa ditambah 1?</b> Tanpa tambahan itu, satu kata yang belum pernah muncul akan bernilai 0 dan menghapus semua bukti lain. Teknik ini disebut <i>Laplace smoothing</i>.</p>
+    <p><b>Mengapa "naive"?</b> Karena model menganggap setiap kata berdiri sendiri. Anggapan itu keliru, tetapi untuk menyaring spam hasilnya tetap mengejutkan baik.</p>
+  </div>
+  <div class="stack">
+    <h3>Pilih kata</h3><div id="nbk"></div>
+    <svg id="nbg" viewBox="0 0 440 210" role="img" aria-label="Timbangan bukti kata"></svg>
+    <div class="scroll"><table id="nbt"></table></div>
+    <p class="hasil" id="nbh"></p>
+  </div>
+</div></section>
+
+<section class="band field"><div class="in wide">
+  <div class="two top">
+    <h2>Ambang menentukan jenis kesalahan yang kamu pilih</h2>
+    <p>Model hanya memberi peluang. Kitalah yang menentukan mulai dari berapa persen sebuah pesan disebut spam. Geser ambangnya dan uji pada 12 pesan yang belum pernah dilihat model.</p>
+  </div>
+  <div class="panel stack">
+    <svg id="amg" viewBox="0 0 960 230" role="img" aria-label="Sebaran 12 pesan uji menurut peluang spam"></svg>
+    <div><label for="amb">Ambang spam <output id="oamb"></output></label><input type="range" id="amb" min="1" max="99" value="50"></div>
+    <div class="two top">
+      <table id="cm"></table>
+      <div class="stack"><div class="bars" id="met"></div><p id="mets" aria-live="polite"></p></div>
+    </div>
+    <div><h3>Pesan yang salah dinilai</h3><div id="slh" style="margin-top:8px"></div></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <div>
+    <h2>Akurasi 95% bisa berarti gagal total</h2>
+    <p>Bayangkan 100 pesan, dan hanya 5 di antaranya spam. Sebuah model malas menjawab "bukan spam" untuk semuanya. Akurasinya 95%, tetapi tidak satu pun spam tertangkap.</p>
+    <p>Karena itu, pada data yang timpang, periksa juga:</p>
+    <ul class="isi"><li><b>Presisi</b>: dari yang ditandai spam, berapa yang benar?</li><li><b>Recall</b>: dari semua spam, berapa yang tertangkap?</li><li><b>F1</b>: rata-rata harmonik keduanya, yang rendah bila salah satunya rendah.</li></ul>
+  </div>
+  <div class="stack"><div id="mal"></div><svg id="malg" viewBox="0 0 440 226" role="img" aria-label="Seratus pesan, lima di antaranya spam"></svg><div class="bars" id="malb"></div></div>
+</div></section>
+
+<section class="band wash"><div class="in two top">
+  <div>
+    <h2>Bangun versimu dengan scikit-learn</h2>
+    <p>Kode ini memakai metode yang sama dengan simulasi di halaman ini. Mulailah dengan data kecil, lalu tambahkan pesanmu sendiri.</p>
+    <p>Untuk proyek sungguhan, kumpulkan ribuan pesan, pisahkan data uji sejak awal, dan hapus data pribadi dari setiap pesan.</p>
+    <button data-salin="kode" style="margin-top:18px">Salin kode</button>
+  </div>
+<pre id="kode"><span class="c"># pip install scikit-learn</span>
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.pipeline import make_pipeline
+
+pesan = [
+    "Klik link ini untuk klaim hadiah gratis",
+    "Pinjaman cepat cair tanpa jaminan",
+    "Menang jutaan rupiah daftar sekarang",
+    "Nanti sore jadi rapat di ruang dua ya",
+    "Tolong belikan telur dan roti di warung",
+    "Besok kita berangkat jam tujuh pagi",
+]
+label = ["spam", "spam", "spam", "biasa", "biasa", "biasa"]
+
+model = make_pipeline(CountVectorizer(), MultinomialNB())
+model.fit(pesan, label)
+
+baru = ["Klaim hadiah kamu sekarang", "Rapat besok jam berapa"]
+print(model.predict(baru))
+print(model.classes_, model.predict_proba(baru).round(2))</pre>
+</div></section>
+
+<section class="band"><div class="in two top">
+  <div>
+    <h2>Yang masih bisa mengecoh model ini</h2>
+    <ul class="isi">
+      <li><b>Penyamaran.</b> "Gratis" ditulis "gr4tis", sehingga menjadi kata yang tidak dikenal. Coba tombol "Samaran" di bagian paling atas.</li>
+      <li><b>Gaya yang berubah.</b> Penipu terus mencari kalimat baru. Model perlu dilatih ulang secara berkala.</li>
+      <li><b>Konteks.</b> "Selamat, kamu menang lomba" dari guru dan dari penipu berisi kata yang sama.</li>
+    </ul>
+  </div>
+  <div>
+    <h3>Pilihan model berikutnya</h3>
+    <table class="stackt" style="margin-top:10px">
+      <thead><tr><th>Model</th><th>Kelebihan</th><th style="white-space:nowrap">Dari bab</th></tr></thead>
+      <tbody><tr><td>Naive Bayes</td><td data-l="Kelebihan">Cepat dan cukup dengan sedikit data</td><td data-l="Dari bab" style="white-space:nowrap">2 dan 6</td></tr>
+      <tr><td>TF-IDF + regresi logistik</td><td data-l="Kelebihan">Pembanding awal yang kuat dan mudah dijelaskan</td><td data-l="Dari bab">2</td></tr>
+      <tr><td>LSTM</td><td data-l="Kelebihan">Memperhitungkan urutan kata</td><td data-l="Dari bab" style="white-space:nowrap">3 dan 4</td></tr>
+      <tr><td>IndoBERT</td><td data-l="Kelebihan">Memahami konteks, tetapi lebih berat dijalankan</td><td data-l="Dari bab">5</td></tr></tbody>
+    </table>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in">
+  <h2>Periksa pemahamanmu</h2>
+  <div class="kuis" id="kuis"></div>
+  <p class="tutup">Tantangan akhir: tulis satu pesan spam yang lolos dari model ini, lalu jelaskan mengapa ia lolos.</p>
+</div></section>
+</main>
+
+<script src="../aset/situs.js"></script>
+<script>
+{
+/* ---------- Data contoh. 1 = spam, 0 = biasa ---------- */
+const LATIH=[
+['Selamat nomor anda menang undian hadiah 50 juta rupiah',1],['Klik link ini untuk klaim hadiah gratis anda sekarang',1],['Pinjaman online cair cepat tanpa jaminan hubungi kami',1],['Promo gratis pulsa 100 ribu klik link sekarang juga',1],['Akun anda diblokir segera klik link verifikasi',1],['Dapatkan uang 10 juta tanpa modal daftar sekarang',1],['Anda terpilih sebagai pemenang hadiah mobil hubungi nomor ini',1],['Dana tunai cair hari ini bunga rendah tanpa jaminan',1],['Kesempatan terakhir klaim bonus gratis segera daftar',1],['Investasi untung pasti uang kembali dua kali daftar sekarang',1],['Nomor anda dapat bonus pulsa klik untuk klaim',1],['Menang jutaan rupiah setiap hari daftar gratis',1],
+['Nanti sore jadi rapat di ruang dua ya',0],['Bu tugas matematika dikumpulkan hari apa',0],['Aku sudah sampai rumah terima kasih tumpangannya',0],['Tolong belikan telur dan roti di warung',0],['Selamat ulang tahun semoga sehat selalu',0],['Besok kita berangkat jam tujuh pagi',0],['Kelas hari ini pindah ke ruang lima',0],['Maaf aku terlambat masih di jalan',0],['Sudah makan siang belum kamu',0],['File presentasi sudah aku kirim tadi',0],['Ayah pulang malam jangan lupa kunci pintu',0],['Nomor rumah bu rina berapa ya',0]];
+const UJI=[['Selamat anda menang hadiah motor klik link ini',1],['Pinjaman cepat cair hari ini tanpa jaminan',1],['Klaim pulsa gratis sekarang',1],['Daftar sekarang dan dapat bonus uang',1],['Halo kak mau kerja sampingan dari rumah',1],['Paket kamu tertahan di gudang buka link berikut',1],['Selamat ya kamu menang lomba hadiah apa',0],['Rapat besok pindah ke jam tujuh',0],['Tolong kirim nomor bu rina',0],['Kamu sudah daftar ulang belum hari ini',0],['Aku masih di jalan nanti aku kirim',0],['Terima kasih rotinya enak',0]];
+
+/* ---------- Multinomial Naive Bayes dengan Laplace smoothing ---------- */
+let lab=LATIH.map(d=>d[1]),M;
+function latih(){
+  const c=[new Map(),new Map()],t=[0,0],n=[0,0],V=new Set();
+  LATIH.forEach(([s],i)=>{const y=lab[i];n[y]++;kata(s).forEach(w=>{c[y].set(w,(c[y].get(w)||0)+1);t[y]++;V.add(w)})});
+  M={c,t,n,V};
+}
+const pk=(w,y)=>((M.c[y].get(w)||0)+1)/(M.t[y]+M.V.size);
+const bobot=w=>M.V.has(w)?Math.log(pk(w,1)/pk(w,0)):0;
+const awal=()=>Math.log(M.n[1]/M.n[0]);
+const spam=s=>sig(kata(s).reduce((a,w)=>a+bobot(w),awal()));
+
+/* ---------- Pesan masuk ---------- */
+function periksa(){
+  const s=$('pesan').value,W=kata(s),p=spam(s),y=p>=.5,ada=W.length>0;
+  $('vonis').textContent=!ada?'Belum ada pesan':y?`Spam, peluangnya ${tepi(p)}`:`Pesan biasa, peluang spam ${tepi(p)}`;
+  $('kontri').innerHTML=W.map(w=>{const b=bobot(w),k=Math.min(1,Math.abs(b)/2.2);return `<span class="tile" style="background:color-mix(in srgb,var(--${b>0?'red':'blue'}) ${Math.round(k*42)}%,var(--wash))">${esc(w)}<small style="color:inherit">${M.V.has(w)?(b>0?'+':'')+koma(b,1):'asing'}</small></span>`}).join('');
+  $('konk').textContent=ada?'Angka positif (merah) mendorong ke arah spam, angka negatif (biru) ke arah pesan biasa. Kata "asing" tidak ada di data latih, sehingga diabaikan.':'Ketik pesan atau pilih salah satu contoh.';
+  const potong=(t,n)=>{const o=['','',''];let r=0;for(const w of t.split(/\s+/)){if((o[r]+' '+w).trim().length>n){if(++r>2){o[2]=o[2].slice(0,n-3)+'...';break}}o[r]=(o[r]+' '+w).trim().slice(0,n)}return o};
+  const kot=(x,t,c,on)=>`<path d="M${x-66} 262h132l-10 58h-112z" fill="var(--${c})" opacity="${on?1:.3}"/><path d="M${x-74} 250h148v16h-148z" fill="var(--${c})" opacity="${on?1:.3}"/><text x="${x}" y="300" class="m b" style="font-size:17px;fill:var(--bg)">${t}</text>`;
+  $('hp').innerHTML=panah('hpp')+`<rect x="70" y="4" width="260" height="164" rx="22" fill="var(--ink)"/><rect x="80" y="14" width="240" height="144" rx="14" fill="var(--wash)"/><rect x="172" y="20" width="56" height="7" rx="3.500" fill="var(--ink)"/><path d="M106 46h188a12 12 0 0 1 12 12v72a12 12 0 0 1-12 12H118l-14 12v-12a12 12 0 0 1-10-12V58a12 12 0 0 1 12-12z" fill="var(--bg)"/>`+potong(s,25).map((t,i)=>`<text x="108" y="${74+i*24}" style="font-size:15px">${esc(t)}</text>`).join('')+(ada?`<path d="M200 172Q200 214 ${y?296:104} 240" fill="none" stroke="var(--${y?'red':'blue'})" stroke-width="7" stroke-dasharray="2 13" stroke-linecap="round"/>`:'')+kot(100,'Kotak masuk','blue',ada&&!y)+kot(300,'Spam','red',ada&&y);
+}
+const tepi=p=>p>.995?'lebih dari 99%':p<.005?'kurang dari 1%':pc(p)+'%';
+const CP=[['Hadiah','Selamat, nomor kamu menang hadiah! Klik link ini sekarang'],['Teman','Aku sudah di jalan, nanti rapat di ruang dua ya'],['Samaran','S3lamat, n0mor kamu m3nang had1ah! Kl1k l1nk 1ni s3karang'],['Menang lomba','Selamat ya, kamu menang lomba! Hadiah apa?']];
+$('ctp').innerHTML=CP.map(c=>`<button>${c[0]}</button>`).join('');
+[...$('ctp').children].forEach((b,i)=>b.onclick=()=>{$('pesan').value=CP[i][1];periksa()});$('pesan').oninput=periksa;
+
+/* ---------- Lima langkah ---------- */
+const ik={a:'<path d="M12 14h76v44H42L28 72V58H12z" fill="var(--field)"/><path d="M24 30h52M24 42h34" stroke="var(--ink)" stroke-width="4"/>',b:'<rect x="4" y="28" width="28" height="28" rx="6" fill="var(--field)"/><rect x="36" y="28" width="28" height="28" rx="6" fill="var(--field)"/><rect x="68" y="28" width="28" height="28" rx="6" fill="var(--field)"/><path d="M12 42h12M44 42h12M76 42h12" stroke="var(--ink)" stroke-width="4"/>',c:[2,0,1,3,1].map((h,i)=>`<rect x="${6+i*18}" y="${66-h*17-3}" width="14" height="${h*17+3}" rx="3" fill="var(--${h==3?'red':'ink'})"/>`).join(''),d:'<path d="M50 14v52M26 68h48M18 26h64" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/><path d="M4 46h28q-3 14-14 14T4 46zM68 38h28q-3 14-14 14t-14-14z" fill="var(--red)"/><path d="M18 26L6 46M18 26l12 20M82 26L70 38M82 26l12 12" stroke="var(--ink)" stroke-width="2"/>',e:'<path d="M6 44h88" stroke="var(--line)" stroke-width="14" stroke-linecap="round"/><path d="M6 44h58" stroke="var(--red)" stroke-width="14" stroke-linecap="round"/><path d="M50 18v52" stroke="var(--ink)" stroke-width="5"/>'};
+$('alur').innerHTML=[['a','Terima teks','"Klik link, GRATIS!"','Bab 1'],['b','Bersihkan dan potong','klik, link, gratis','Bab 1'],['c','Hitung kata','klik 1, link 1, gratis 1','Bab 2'],['d','Timbang bukti','Bandingkan spam dan biasa','Bab ini'],['e','Terapkan ambang','Lewat 50% berarti spam','Bab ini']].map(([i,t,d,b])=>`<div><svg viewBox="0 0 100 80" aria-hidden="true" style="max-width:120px">${ik[i]}</svg><h3 style="margin-top:10px">${t}</h3><p style="font-size:16px">${d}</p><p class="note" style="margin-top:4px">${b}</p></div>`).join('');
+
+/* ---------- Data latih ---------- */
+function data(){
+  const b=y=>LATIH.map(([s],i)=>lab[i]==y?`<button data-i="${i}" style="text-align:left;font-weight:500;line-height:1.35;border-width:${lab[i]!=LATIH[i][1]?3:1.5}px;border-color:var(--${y?'red':'blue'})">${s}</button>`:'').join('');
+  $('dsp').innerHTML=b(1);$('dbi').innerHTML=b(0);$('jsp').textContent=`Spam, ${M.n[1]} pesan`;$('jbi').textContent=`Pesan biasa, ${M.n[0]} pesan`;
+  const ub=lab.filter((l,i)=>l!=LATIH[i][1]).length,ok=UJI.filter(([s,y])=>(spam(s)>=.5)==!!y).length;
+  $('datas').textContent=`${ub?ub+' label diubah. ':''}Pada data uji, model benar ${ok} dari 12 pesan.`;
+  document.querySelectorAll('[data-i]').forEach(e=>e.onclick=()=>{const i=+e.dataset.i,y=lab[i];if(M.n[y]<=1)return;lab[i]=1-y;ulang();document.querySelector(`[data-i="${i}"]`)?.focus({preventScroll:true})});
+}
+$('pulih').onclick=()=>{lab=LATIH.map(d=>d[1]);ulang()};
+
+/* ---------- Timbangan Naive Bayes ---------- */
+const NK=['gratis','hadiah','selamat','nomor','hari','rapat'];let nk=0;
+function nb(){
+  const w=NK[nk],s=pk(w,1),h=pk(w,0),b=bobot(w),m=Math.max(-24,Math.min(24,b*12)),r=x=>koma(x*100,2)+'%';
+  const pan=(x,y,t,c,n)=>`<path d="M${x} ${y}l-46 62M${x} ${y}l46 62" stroke="var(--ink)" stroke-width="2.500"/><path d="M${x-54} ${y+62}h108q-10 32-54 32t-54-32z" fill="var(--${c})"/>${Array.from({length:n},(_,k)=>`<circle cx="${x-34+(k%5)*17}" cy="${y+53-Math.floor(k/5)*16}" r="7.500" fill="var(--${c})"/>`).join('')}<text x="${x}" y="${y+83}" class="m b" style="fill:var(--bg)">${t}</text>`;
+  $('nbg').innerHTML=`<path d="M220 40V190M160 194H280" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/><path d="M100 ${46+m}L340 ${46-m}" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/><circle cx="220" cy="44" r="10" fill="var(--ink)"/>`+pan(100,46+m,'spam','red',M.c[1].get(w)||0)+pan(340,46-m,'biasa','blue',M.c[0].get(w)||0);
+  $('nbt').innerHTML=`<thead><tr><th></th><th class="n">Muncul</th><th class="n">Perhitungan</th><th class="n">Peluang</th></tr></thead><tbody>${[[1,'Spam',s],[0,'Biasa',h]].map(([y,t,v])=>`<tr><td><b>${t}</b></td><td class="n">${M.c[y].get(w)||0}</td><td class="n">${(M.c[y].get(w)||0)+1} ÷ ${M.t[y]+M.V.size}</td><td class="n">${r(v)}</td></tr>`).join('')}</tbody>`;
+  $('nbh').textContent=Math.abs(b)<.12?`"${w}" hampir tidak membantu membedakan`:b>0?`"${w}" ${koma(s/h,1)} kali lebih khas spam`:`"${w}" ${koma(h/s,1)} kali lebih khas pesan biasa`;
+}
+
+/* ---------- Ambang dan evaluasi ---------- */
+function ambang(){
+  const a=$('amb').value/100,P=UJI.map(([s,y])=>({s,y,p:spam(s)})),LB=innerWidth<=600?480:960,X=p=>30+p*(LB-60),n=(y,z)=>P.filter(d=>d.y==y&&(d.p>=a)==z).length,TP=n(1,true),FN=n(1,false),FP=n(0,true),TN=n(0,false);
+  $('oamb').textContent=pc(a)+'%';
+  $('amg').setAttribute('viewBox',`0 0 ${LB} 230`);const tit=y=>{const T=[];return P.filter(d=>d.y==y).sort((q,r)=>q.p-r.p).map(d=>{const x=X(d.p);let l=0;while(T.some(t=>t[1]==l&&Math.abs(t[0]-x)<24))l++;T.push([x,l]);return `<circle cx="${x}" cy="${y?90-l*24:132+l*24}" r="11" fill="var(--${y?'red':'blue'})" stroke="var(--bg)" stroke-width="2"/>`}).join('')};
+  $('amg').innerHTML=`<rect x="${X(a)}" y="0" width="${LB-14-X(a)}" height="222" fill="var(--field)" opacity=".5"/><path d="M14 111H${LB-14}" stroke="var(--ink)" stroke-width="4"/>`+tit(1)+tit(0)+`<path d="M${X(a)} 0V222" stroke="var(--ink)" stroke-width="5"/><text x="${X(a)+(a>.6?-14:14)}" y="212" class="b" text-anchor="${a>.6?'end':'start'}" style="font-size:24px">ambang ${pc(a)}%</text>`;
+  const sel=(v,t,c)=>`<td class="n" style="background:color-mix(in srgb,var(--${c}) ${v?14+v*5:0}%,var(--bg));padding:14px 6px"><b style="font-size:30px;line-height:1.1">${v}</b><br><span style="font-size:14px">${t}</span></td>`;
+  $('cm').innerHTML=`<thead><tr><th></th><th class="n">Ditandai spam</th><th class="n">Diloloskan</th></tr></thead><tbody><tr><th>Spam (titik merah)</th>${sel(TP,'tertangkap','leaf')}${sel(FN,'lolos','red')}</tr><tr><th>Biasa (titik biru)</th>${sel(FP,'salah tuduh','red')}${sel(TN,'benar lolos','leaf')}</tr></tbody>`;
+  const pr=TP+FP?TP/(TP+FP):0,rc=TP/(TP+FN),f=pr+rc?2*pr*rc/(pr+rc):0;
+  $('met').innerHTML=batang([['Akurasi',(TP+TN)/12,pc((TP+TN)/12)+'%','ink'],['Presisi',pr,TP+FP?pc(pr)+'%':'tidak ada','blue'],['Recall',rc,pc(rc)+'%','red'],['F1',f,pc(f)+'%','gold']]);
+  $('mets').textContent=FP>FN?'Pesan penting berisiko masuk kotak spam. Untuk email, kesalahan ini biasanya lebih merugikan.':FN>FP?'Tidak banyak orang yang salah dituduh, tetapi lebih banyak spam yang lolos.':FP?'Kedua jenis kesalahan terjadi sama banyak.':'Tidak ada kesalahan pada ambang ini.';
+  const S=P.filter(d=>(d.p>=a)!=!!d.y);
+  $('slh').innerHTML=S.length?S.map(d=>`<p style="margin-top:6px"><b style="color:var(--${d.y?'red':'blue'})">${d.y?'Spam yang lolos':'Salah tuduh'}, ${pc(d.p)}%:</b> ${d.s}</p>`).join(''):'<p>Tidak ada.</p>';
+}
+$('amb').oninput=ambang;
+
+/* ---------- Model malas ---------- */
+const SPM=new Set([13,38,57,71,94]);
+pilih('mal',['Model malas','Model yang belajar'],m=>{
+  const td=m?new Set([13,38,57,71,22,85]):new Set(),tp=[...td].filter(i=>SPM.has(i)).length,ak=(100-(5-tp)-(td.size-tp))/100;
+  $('malg').innerHTML=Array.from({length:100},(_,i)=>{const x=(i%20)*22+2,y=Math.floor(i/20)*44+4,s=SPM.has(i);return `<rect x="${x}" y="${y}" width="18" height="24" rx="4" fill="var(--${s?'red':'line'})"/>${td.has(i)?`<rect x="${x-4}" y="${y-4}" width="26" height="32" rx="6" fill="none" stroke="var(--ink)" stroke-width="4"/>`:''}`}).join('')+`<text x="2" y="224">Merah: spam. Bingkai: ditandai spam oleh model.</text>`;
+  const pr=td.size?tp/td.size:0,rc=tp/5,f=pr+rc?2*pr*rc/(pr+rc):0;
+  $('malb').innerHTML=batang([['Akurasi',ak,pc(ak)+'%','ink'],['Presisi',pr,td.size?pc(pr)+'%':'tidak ada','blue'],['Recall',rc,pc(rc)+'%','red'],['F1',f,pc(f)+'%','gold']]);
+});
+
+function ulang(){latih();periksa();data();nb();ambang()}
+latih();pilih('nbk',NK,i=>{nk=i;nb()});ulang();
+
+kuis([
+ {q:'Model menandai 10 pesan sebagai spam, dan 8 di antaranya memang spam. Berapa presisinya?',a:['20%','80%','Tidak dapat diketahui tanpa jumlah seluruh spam'],b:1,
+  p:['20% adalah bagian yang salah tuduh.','','Jumlah seluruh spam diperlukan untuk recall. Presisi cukup dari pesan yang ditandai.'],
+  k:'Presisi adalah 8 dibagi 10. Jumlah seluruh spam diperlukan untuk menghitung recall.'},
+ {q:'Pesan dari dokter masuk ke kotak spam. Kesalahan apakah ini?',a:['Salah tuduh (false positive)','Spam yang lolos (false negative)','Kurangnya data uji'],b:0,
+  p:['','False negative berarti spam masuk ke kotak utama. Di sini pesannya bukan spam.','Yang ditanyakan adalah jenis kesalahan pada satu pesan ini.'],
+  k:'Pesan biasa dituduh sebagai spam. Menaikkan ambang dapat menguranginya.'},
+ {q:'Mengapa data uji tidak boleh ikut dipakai untuk melatih?',a:['Agar pelatihan lebih cepat','Karena jumlahnya terlalu sedikit','Agar nilainya menggambarkan kemampuan pada pesan baru'],b:2,
+  p:['Alasannya bukan kecepatan. Bayangkan ujian yang soalnya sudah dibocorkan.','Data uji yang banyak pun tetap tidak boleh ikut. Bayangkan ujian yang soalnya sudah dibocorkan.',''],
+  k:'Menguji dengan soal yang sudah dihafal tidak membuktikan apa pun.'}]);
+}
+</script>
+</body>
+</html>

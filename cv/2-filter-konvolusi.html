@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Filter dan konvolusi</title>
+<meta name="claude:search" content="Bab tentang filter gambar dan konvolusi, berbahasa Indonesia. Pembaca mengubah sembilan angka filter pada ilustrasi atau fotonya sendiri, menebak filter dari hasilnya, menghitung satu geseran, mengatur stride dan padding, serta menggabungkan dua arah tepi dengan Sobel. Tampilan putih bersih dengan daftar materi, kode Python, dan kuis.">
+<meta name="description" content="Ubah sembilan angka dan lihat gambar menjadi kabur, tajam, atau tinggal garis tepinya. Bisa memakai fotomu sendiri.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="Simulasi AI">
+<meta property="og:title" content="Filter dan konvolusi">
+<meta property="og:description" content="Ubah sembilan angka dan lihat gambar menjadi kabur, tajam, atau tinggal garis tepinya. Bisa memakai fotomu sendiri.">
+<link rel="icon" href="../aset/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../aset/gaya.css">
+</head>
+<body data-hal="cv/2-filter-konvolusi.html">
+<main>
+
+<section class="hero"><div class="in">
+  <h1>Sembilan angka yang menemukan tepi</h1>
+  <p class="lead">Filter kecil berukuran 3 × 3 digeser ke seluruh gambar. Hanya dengan mengganti sembilan angkanya, gambar yang sama bisa menjadi kabur, lebih tajam, atau tinggal garis tepinya. Coba filter yang tersedia, lalu ubah angkanya sendiri.</p>
+  <div class="panel stack">
+    <div class="row"><div id="gbr"></div><button type="button" id="fo">Pakai foto sendiri</button><input type="file" accept="image/*" hidden></div>
+    <div class="tiga">
+      <div><h3>Gambar asal</h3><canvas id="asal" class="piksel" role="img" aria-label="Gambar sebelum disaring"></canvas></div>
+      <div><h3>Filter</h3><svg id="fil" viewBox="0 0 162 162" aria-label="Sembilan angka filter" role="group" style="max-width:230px"></svg>
+        <div style="margin-top:12px;max-width:230px"><label for="kv">Angka terpilih <output id="okv"></output></label><input type="range" id="kv" min="-9" max="9" value="8"></div></div>
+      <div><h3>Hasil</h3><canvas id="jadi" class="piksel" role="img" aria-label="Gambar setelah disaring"></canvas></div>
+    </div>
+    <div class="row" id="siap"></div>
+    <p id="fis" class="say" aria-live="polite"></p>
+    <p class="note" id="fon">Tekan salah satu angka filter, lalu geser pengaturnya. Fotomu diolah di perangkat ini dan tidak dikirim ke mana pun.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="in wide">
+  <div class="two top">
+    <h2>Satu geseran, satu angka</h2>
+    <p>Di setiap posisi, sembilan angka filter dikalikan dengan sembilan piksel di bawahnya, lalu semuanya dijumlahkan. Hasilnya menjadi satu piksel baru. Proses ini disebut <b>konvolusi</b>. Gambar kecil di bawah ini gelap di kiri dan terang di kanan.</p>
+  </div>
+  <div class="panel stack">
+    <svg id="gsr" viewBox="0 0 640 262" role="img" aria-label="Filter digeser di atas gambar 6 kali 6 dan menghasilkan gambar 4 kali 4"></svg>
+    <p class="rumus" id="gsh"></p>
+    <p id="gss" class="say" aria-live="polite"></p>
+    <div class="row"><button class="main" id="gm">Geser berikutnya</button><button id="gk">Kembali</button><button id="ga">Isi semuanya</button></div>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in two">
+  <div class="stack">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div><h3>Sebelum</h3><canvas id="t0" class="piksel" role="img" aria-label="Gambar sebelum" style="margin-top:8px"></canvas></div>
+      <div><h3>Sesudah</h3><canvas id="t1" class="piksel" role="img" aria-label="Gambar sesudah" style="margin-top:8px"></canvas></div>
+    </div>
+    <p id="ts" class="say" aria-live="polite"></p>
+    <button id="tn">Soal berikutnya</button>
+  </div>
+  <div>
+    <h2>Tebak filternya</h2>
+    <p>Gambar kiri disaring menjadi gambar kanan. Filter mana yang dipakai? Merah berarti positif, biru berarti negatif.</p>
+    <div id="to" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px"></div>
+    <p id="tk" class="note" style="margin-top:14px"></p>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <div>
+    <h2>Stride dan padding mengatur ukuran hasil</h2>
+    <p><b>Stride</b> adalah jauhnya geseran. Stride 2 melompati satu piksel, sehingga hasilnya mengecil sekitar setengah. <b>Padding</b> menambah bingkai kosong di sekeliling gambar, supaya piksel di tepi ikut mendapat giliran penuh.</p>
+    <p class="rumus" id="sph" style="margin-top:18px"></p>
+    <p id="sps" aria-live="polite" class="say"></p>
+  </div>
+  <div class="stack">
+    <svg id="spg" viewBox="0 0 440 250" role="img" aria-label="Ukuran masukan dan keluaran konvolusi"></svg>
+    <div><label for="sn">Sisi gambar <output id="osn"></output></label><input type="range" id="sn" min="5" max="9" value="6"></div>
+    <div><label for="ss">Stride <output id="oss"></output></label><input type="range" id="ss" min="1" max="3" value="1"></div>
+    <div><label for="sp">Padding <output id="osp"></output></label><input type="range" id="sp" min="0" max="2" value="0"></div>
+    <div><p style="font-weight:600;margin-bottom:8px">Ukuran filter</p><div id="sk"></div></div>
+  </div>
+</div></section>
+
+<section class="band field"><div class="in two">
+  <div class="panel stack">
+    <canvas id="sob" class="piksel" role="img" aria-label="Hasil deteksi tepi Sobel" style="max-width:400px"></canvas>
+    <div id="sb"></div>
+    <div><label for="at">Ambang <output id="oat"></output></label><input type="range" id="at" min="0" max="400" step="20" value="0"></div>
+  </div>
+  <div>
+    <h2>Dua arah digabung menjadi garis utuh</h2>
+    <p>Satu filter tepi hanya peka pada satu arah. Filter <b>Sobel</b> memakai dua filter: satu untuk tepi tegak, satu untuk tepi mendatar. Keduanya lalu digabung.</p>
+    <p class="rumus">kekuatan tepi = √(tegak² + mendatar²)</p>
+    <p id="sbs" class="say" aria-live="polite" style="margin-top:14px"></p>
+    <p class="note">Naikkan ambang untuk membuang tepi yang lemah dan menyisakan garis yang tegas.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Filter di sekitar kita</h2>
+  <table class="stackt" style="margin-top:18px">
+    <thead><tr><th>Jenis filter</th><th>Contoh pemakaian</th><th>Yang perlu diwaspadai</th></tr></thead>
+    <tbody>
+    <tr><td>Kabur</td><td data-l="Contoh pemakaian">Menyamarkan latar rapat daring, meredam bintik foto malam</td><td data-l="Waspadai">Rincian penting ikut hilang</td></tr>
+    <tr><td>Tajam</td><td data-l="Contoh pemakaian">Memperjelas hasil pindai dan foto cetak</td><td data-l="Waspadai">Bintik ikut dipertajam</td></tr>
+    <tr><td>Tepi</td><td data-l="Contoh pemakaian">Mencari pinggir kertas pada aplikasi pemindai, mencari garis jalan</td><td data-l="Waspadai">Bayangan bisa terbaca sebagai tepi</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section class="band wash"><div class="in two top">
+  <div>
+    <h2>Konvolusi dari nol dalam Python</h2>
+    <p>Fungsi ini melakukan persis yang kamu lihat pada simulasi: ambil sembilan piksel, kalikan, jumlahkan, lalu geser. Pustaka sungguhan melakukan hal yang sama dengan jauh lebih cepat.</p>
+    <button data-salin="kode" style="margin-top:18px">Salin kode</button>
+  </div>
+<pre id="kode"><span class="c"># pip install pillow numpy</span>
+from PIL import Image
+import numpy as np
+
+def konvolusi(gambar, filter, stride=1, padding=0):
+    g = np.pad(gambar, padding)
+    k = len(filter)
+    tinggi = (g.shape[0] - k) // stride + 1
+    lebar = (g.shape[1] - k) // stride + 1
+    hasil = np.zeros((tinggi, lebar))
+    for y in range(tinggi):
+        for x in range(lebar):
+            potongan = g[y*stride:y*stride+k, x*stride:x*stride+k]
+            hasil[y, x] = (potongan * filter).sum()
+    return hasil
+
+foto = Image.open("foto.jpg").convert("L").resize((200, 200))
+g = np.array(foto, dtype=float)
+
+tegak = np.array([[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]])
+tepi = np.hypot(konvolusi(g, tegak), konvolusi(g, tegak.T))
+print(g.shape, "menjadi", tepi.shape)     <span class="c"># (200, 200) menjadi (198, 198)</span>
+Image.fromarray(tepi.clip(0, 255).astype(np.uint8)).save("tepi.png")</pre>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Periksa pemahamanmu</h2>
+  <div class="kuis" id="kuis"></div>
+  <p class="tutup"><b>Tantangan:</b> pada simulasi pertama, temukan sembilan angka yang menggeser gambar satu piksel ke kanan tanpa mengubahnya. Petunjuk: hanya satu angka yang bukan 0.</p>
+</div></section>
+</main>
+
+<script src="../aset/situs.js"></script>
+<script src="../aset/visi.js"></script>
+<script>
+{
+/* ---------- Laboratorium filter ---------- */
+const TEGAK=[-1,0,1,-1,0,1,-1,0,1],DATAR=[-1,-1,-1,0,0,0,1,1,1],KABUR=Array(9).fill(1),TAJAM=[0,-1,0,-1,5,-1,0,-1,0],TEPI=[-1,-1,-1,-1,8,-1,-1,-1,-1],DIAM=[0,0,0,0,1,0,0,0,0],TIMBUL=[-2,-1,0,-1,1,1,0,1,2];
+const SIAP=[['Semua tepi',TEPI],['Tepi tegak',TEGAK],['Tepi mendatar',DATAR],['Kabur',KABUR],['Tajam',TAJAM],['Timbul',TIMBUL],['Tidak berubah',DIAM]];
+let F=[...TEPI],pl=4,A;
+function lab(){
+  const s=F.reduce((a,b)=>a+b,0),c=$('fil');
+  c.innerHTML=VISI.filter(F)+`<rect x="${pl%3*54-1}" y="${(pl/3|0)*54-1}" width="53" height="53" rx="7" fill="none" stroke="var(--ink)" stroke-width="4" pointer-events="none"/>`;
+  tekan(c,'.sel',i=>{pl=i;$('kv').value=F[i];lab()});
+  $('okv').textContent=koma(F[pl],0);
+  [...$('siap').children].forEach((b,i)=>b.setAttribute('aria-pressed',SIAP[i][1].every((v,k)=>v==F[k])));
+  if(!A)return;
+  VISI.tampil($('asal'),A);VISI.tampil($('jadi'),VISI.saring(A,F));
+  $('fis').textContent=F.every(v=>!v)?'Semua angkanya 0, jadi hasilnya hitam. Ubah salah satu angkanya.':s==0?'Jumlah kesembilan angkanya 0. Di daerah yang rata, hasilnya saling meniadakan menjadi hitam. Yang tersisa hanya tempat yang kecerahannya berubah.':s<0?`Jumlah kesembilan angkanya ${koma(s,0)}. Sebagian besar hasilnya jatuh di bawah 0, sehingga tampak hitam.`:s==1?'Jumlah kesembilan angkanya 1, sehingga kecerahan gambar secara keseluruhan tetap terjaga.':`Jumlah kesembilan angkanya ${s}. Hasilnya dibagi ${s} supaya gambar tidak menjadi terlalu terang.`;
+}
+$('siap').innerHTML=SIAP.map(s=>`<button type="button">${s[0]}</button>`).join('');
+[...$('siap').children].forEach((b,i)=>b.onclick=()=>{F=[...SIAP[i][1]];$('kv').value=F[pl];lab()});
+$('kv').oninput=()=>{F[pl]=+$('kv').value;lab()};
+pilih('gbr',VISI.nama,i=>{A=VISI.abu(VISI.lukis(VISI.nama[i],112));lab()},1);
+VISI.unggah($('fo'),160,I=>{if(!I){$('fon').textContent='Berkas itu tidak bisa dibaca sebagai gambar. Coba foto JPG atau PNG.';return}A=VISI.abu(I);[...$('gbr').children].forEach(b=>b.setAttribute('aria-pressed',false));lab()});
+/* Filter buatan pembaca ikut di dalam tautan berbagi */
+TAMBAHAN.letak={ambil:()=>pl==4?null:pl,pasang:v=>{if(v>=0&&v<9&&Number.isInteger(v))pl=v}};
+F.forEach((_,i)=>TAMBAHAN['f'+i]={ambil:()=>F[i]==TEPI[i]?null:F[i],pasang:v=>{F[i]=Math.max(-9,Math.min(9,Math.round(v)));$('kv').value=F[pl];lab()}});
+
+/* ---------- Satu geseran ---------- */
+const M=[0,0,0,9,9,9, 0,0,0,9,9,9, 0,0,0,9,9,9, 0,0,0,9,9,9, 0,0,0,0,0,0, 0,0,0,0,0,0];
+const HS=Array.from({length:16},(_,q)=>TEGAK.reduce((s,f,k)=>s+f*M[((q/4|0)+(k/3|0))*6+q%4+k%3],0));
+let ps=1;
+function geser(){
+  const x=ps%4,y=ps/4|0,min=v=>String(v).replace('-','−');
+  $('gsr').innerHTML=panah('pgs')+M.map((v,i)=>`<rect x="${i%6*40}" y="${(i/6|0)*40}" width="38" height="38" fill="rgb(${v*28},${v*28},${v*28})" stroke="var(--line)"/><text x="${i%6*40+19}" y="${(i/6|0)*40+26}" class="m b" style="font-size:18px;fill:${v?'#152231':'#fff'}">${v}</text>`).join('')
+  +`<rect x="${x*40-1}" y="${y*40-1}" width="120" height="120" fill="none" stroke="var(--red)" stroke-width="5"/>`
+  +`<g transform="translate(272 58)">${VISI.filter(TEGAK,42)}</g><text x="333" y="206" class="m">filter</text><path d="M408 120H446" stroke="var(--ink)" stroke-width="3" marker-end="url(#pgs)"/>`
+  +HS.map((v,i)=>{const on=i<=ps;return `<rect x="${464+i%4*44}" y="${32+(i/4|0)*44}" width="42" height="42" fill="var(--${on?(v?'red':'field'):'wash'})" stroke="var(--${i==ps?'ink':'line'})" stroke-width="${i==ps?4:1}"/>${on?`<text x="${485+i%4*44}" y="${60+(i/4|0)*44}" class="m b" style="font-size:18px;${v?'fill:var(--bg)':''}">${min(v)}</text>`:''}`}).join('')+'<text x="120" y="258" class="m">gambar 6 × 6</text><text x="552" y="232" class="m">hasil 4 × 4</text>';
+  const px=TEGAK.map((f,k)=>[f,M[(y+(k/3|0))*6+x+k%3]]),ki=px.filter(p=>p[0]<0).map(p=>p[1]),ka=px.filter(p=>p[0]>0).map(p=>p[1]);
+  $('gsh').textContent=`(${ka.join(' + ')}) − (${ki.join(' + ')}) = ${min(HS[ps])}`;
+  $('gss').textContent=HS[ps]?'Kolom kanan lebih terang daripada kolom kiri, jadi filter menyala. Di sinilah letak tepinya.':ka[0]?'Kolom kiri dan kanan sama terangnya, jadi hasilnya 0. Daerah ini terang, tetapi tidak ada tepi.':'Kolom kiri dan kanan sama gelapnya, jadi hasilnya 0. Tidak ada tepi di sini.';
+  $('gm').disabled=ps==15;$('gk').disabled=!ps;
+}
+$('gm').onclick=()=>{ps++;geser()};$('gk').onclick=()=>{ps--;geser()};$('ga').onclick=()=>{ps=15;geser()};geser();
+
+/* ---------- Tebak filter ---------- */
+const SO=[['Kucing',KABUR,[TAJAM,KABUR,TEPI],'Semua angkanya sama, jadi setiap piksel menjadi rata-rata tetangganya.'],['Rumah',DATAR,[TEGAK,KABUR,DATAR],'Baris atas negatif dan baris bawah positif, jadi yang menyala adalah garis mendatar.'],['Papan',TEGAK,[TEGAK,DATAR,TAJAM],'Kolom kiri negatif dan kolom kanan positif, jadi yang menyala adalah garis tegak.'],['Kucing',TAJAM,[KABUR,TAJAM,TEGAK],'Titik tengah diperkuat dan tetangganya dikurangi, jadi perbedaannya makin tegas.'],['Rumah',TEPI,[DATAR,TAJAM,TEPI],'Jumlahnya 0 dan semua arah diperlakukan sama, jadi semua tepi menyala.']];
+let so=0,bnr=0;
+function tebak(){
+  const [g,f,o,k]=SO[so],a=VISI.abu(VISI.lukis(g,80));let coba=0;VISI.tampil($('t0'),a);VISI.tampil($('t1'),VISI.saring(a,f));
+  $('ts').textContent='';$('tn').disabled=true;$('tn').textContent='Soal berikutnya';$('tk').textContent=`Soal ${so+1} dari ${SO.length}. Tepat pada tebakan pertama: ${bnr}.`;
+  $('to').innerHTML=o.map((x,i)=>`<button type="button" aria-label="Filter ${i+1}: ${x.join(', ')}" style="padding:10px"><svg viewBox="0 0 162 162" aria-hidden="true">${VISI.filter(x)}</svg></button>`).join('');
+  [...$('to').children].forEach((b,i)=>b.onclick=()=>{const ok=o[i]==f;if(ok){if(!coba)bnr++;b.setAttribute('aria-pressed',true);[...$('to').children].forEach(z=>z.disabled=z!=b);b.onclick=null;$('tn').disabled=false;$('tn').textContent=so==SO.length-1?'Ulang dari awal':'Soal berikutnya';$('ts').textContent='Tepat. '+k;$('tk').textContent=`Soal ${so+1} dari ${SO.length}. Tepat pada tebakan pertama: ${bnr}.`}else{coba++;b.disabled=true;$('ts').textContent='Belum tepat. '+(o[i]==KABUR?'Filter itu merata-ratakan, sehingga hasilnya kabur.':o[i]==TAJAM?'Jumlah filter itu 1, jadi gambarnya tetap utuh dan hanya lebih tegas.':o[i]==TEGAK?'Filter itu menyalakan garis tegak.':o[i]==DATAR?'Filter itu menyalakan garis mendatar.':'Filter itu menghitamkan semua daerah yang rata.')}});
+}
+$('tn').onclick=()=>{so=(so+1)%SO.length;if(!so)bnr=0;tebak()};tebak();
+
+/* ---------- Stride dan padding ---------- */
+let kk=3;
+function ukuran(){
+  const n=+$('sn').value,s=+$('ss').value,p=+$('sp').value,t=n+2*p,o=Math.floor((n+2*p-kk)/s)+1,u=Math.min(34,240/t),h=Math.min(u,134/o),ya=125-t*u/2,yb=125-o*h/2;
+  $('osn').textContent=`${n} piksel`;$('oss').textContent=s;$('osp').textContent=p;
+  const T=i=>i<p||i>=n+p;
+  $('spg').innerHTML=panah('psp')+Array.from({length:t*t},(_,i)=>{const x=i%t,y=i/t|0,l=T(x)||T(y);return `<rect x="${2+x*u}" y="${ya+1+y*u}" width="${u-2}" height="${u-2}" fill="var(--${l?'bg':'field'})" stroke="var(--${l?'soft':'line'})" ${l?'stroke-dasharray="3 3"':''}/>`}).join('')
+  +Array.from({length:Math.min(o,2)},(_,i)=>`<rect x="${1+i*s*u}" y="${ya}" width="${kk*u}" height="${kk*u}" fill="none" stroke="var(--${i?'gold':'red'})" stroke-width="4"/>`).reverse().join('')
+  +`<path d="M256 125H286" stroke="var(--ink)" stroke-width="3" marker-end="url(#psp)"/>`+Array.from({length:o*o},(_,i)=>`<rect x="${304+i%o*h}" y="${yb+1+(i/o|0)*h}" width="${h-2}" height="${h-2}" fill="var(--${i==0?'red':i==1&&o>1?'gold':'aksen'})"/>`).join('');
+  $('sph').textContent=`(${n} + 2 × ${p} − ${kk}) ÷ ${s} + 1 = ${(n+2*p-kk)%s?koma((n+2*p-kk)/s+1,1)+', dibulatkan menjadi '+o:o}`;
+  const sisa=(n+2*p-kk)%s;
+  $('sps').textContent=`Gambar ${n} × ${n} menghasilkan ${o} × ${o}. ${o==n?'Ukurannya tetap, berkat padding yang pas.':o>n?'Padding-nya berlebih, sehingga hasilnya malah membesar.':'Hasilnya lebih kecil daripada gambar asal.'}${sisa?' Pembagiannya bersisa, jadi dibulatkan ke bawah dan sebagian tepi tidak terbaca.':''}`;
+}
+pilih('sk',['3 × 3','5 × 5'],i=>{kk=i?5:3;ukuran()});for(const i of['sn','ss','sp'])$(i).oninput=ukuran;
+
+/* ---------- Sobel ---------- */
+const RM=VISI.abu(VISI.lukis('Rumah',112)),ST=VISI.konv(RM,[-1,0,1,-2,0,2,-1,0,1]),SD=VISI.konv(RM,[-1,-2,-1,0,0,0,1,2,1]);let sb=2;
+function sobel(){
+  const t=+$('at').value,k=ST.map((v,i)=>sb==0?Math.abs(v):sb==1?Math.abs(SD[i]):Math.hypot(v,SD[i]));
+  VISI.tampil($('sob'),k.map(v=>t?(v>=t?255:0):Math.min(255,v)));$('oat').textContent=t||'tanpa ambang';
+  $('sbs').textContent=['Dinding dan tiang pagar terlihat, tetapi garis lantai dan tepi atas jendela hilang.','Garis mendatar terlihat, tetapi sisi dinding dan tiang pagar hilang.','Garis dari semua arah muncul, termasuk atap yang miring.'][sb]+(t?` Hanya ${pc(k.filter(v=>v>=t).length/k.length)}% piksel yang lolos ambang.`:'');
+}
+pilih('sb',['Tepi tegak','Tepi mendatar','Gabungan'],i=>{sb=i;sobel()},2);$('at').oninput=sobel;
+
+kuis([
+ {q:'Filter dengan angka 8 di tengah dan −1 di sekelilingnya diterapkan pada langit yang warnanya rata. Apa hasilnya?',a:['Langit menjadi lebih terang','Langit tidak berubah','Langit menjadi hitam'],b:2,
+  p:['Jumlahkan kesembilan angkanya, lalu kalikan dengan kecerahan langit.','Itu terjadi bila jumlah angkanya 1. Berapa jumlahnya di sini?',''],
+  k:'Jumlah angkanya 0, sehingga daerah yang rata menghasilkan 0.'},
+ {q:'Gambar 28 × 28 disaring dengan filter 3 × 3, stride 1, tanpa padding. Berapa ukuran hasilnya?',a:['26 × 26','28 × 28','25 × 25'],b:0,
+  p:['','Ukurannya baru tetap bila diberi padding 1.','Jangan lupa menambah 1 di akhir rumus.'],
+  k:'(28 − 3) ÷ 1 + 1 = 26. Filter tidak bisa keluar dari tepi gambar.'},
+ {q:'Filter kabur berisi sembilan angka 1. Apa yang terjadi bila hasilnya tidak dibagi 9?',a:['Gambarnya menjadi lebih tajam','Gambarnya menjadi jauh terlalu terang','Hanya tepinya yang tersisa'],b:1,
+  p:['Menajamkan memerlukan angka negatif di sekeliling titik tengah.','','Menyisakan tepi memerlukan jumlah 0. Di sini jumlahnya 9.'],
+  k:'Nilainya menjadi sekitar sembilan kali lipat, lalu mentok di 255.'}]);
+}
+</script>
+</body>
+</html>

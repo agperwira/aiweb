@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Melatih asisten</title>
+<meta name="claude:search" content="Bab tentang cara model bahasa dilatih menjadi asisten seperti chatbot, berbahasa Indonesia. Pembaca membandingkan jawaban di tiga tahap pelatihan, melihat token mana yang dinilai, memilih jawaban favorit untuk melatih model penilai, dan menghitung penghematan LoRA. Tampilan putih bersih dengan daftar materi, kode Python, dan kuis.">
+<meta name="description" content="Pilih jawaban yang kamu sukai dan lihat model penilai mempelajari seleramu, seperti cara chatbot diselaraskan.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="Simulasi AI">
+<meta property="og:title" content="Melatih asisten">
+<meta property="og:description" content="Pilih jawaban yang kamu sukai dan lihat model penilai mempelajari seleramu, seperti cara chatbot diselaraskan.">
+<link rel="icon" href="../aset/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../aset/gaya.css">
+</head>
+<body data-hal="llm/2-melatih-asisten.html">
+<main>
+
+<section class="hero"><div class="in">
+  <h1>Dari peniru teks menjadi asisten</h1>
+  <p class="lead">Model yang baru selesai membaca internet belum pandai menjawab. Ia hanya melanjutkan teks. Pilih sebuah pesan, lalu ganti tahap pelatihannya dan bandingkan jawabannya.</p>
+  <div class="panel stack">
+    <div><p style="font-weight:600;margin-bottom:8px">Pesan</p><div id="psn"></div></div>
+    <div><p style="font-weight:600;margin-bottom:8px">Tahap pelatihan</p><div id="thp"></div></div>
+    <div class="obrol"><p class="aku" id="obp"></p><p class="dia" id="obj" aria-live="polite"></p></div>
+    <p id="obs" class="say"></p>
+    <p class="note">Jawaban di bagian ini ditulis sebagai contoh untuk menggambarkan perilaku khas setiap tahap.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Tiga tahap, tiga jenis data</h2>
+  <table class="stackt" style="margin-top:18px">
+    <thead><tr><th>Tahap</th><th>Bahan belajar</th><th>Yang dipelajari</th></tr></thead>
+    <tbody>
+    <tr><td>Prapelatihan (pretraining)</td><td data-l="Bahan belajar">Teks dalam jumlah raksasa, bisa mencapai triliunan token</td><td data-l="Yang dipelajari">Bahasa, pengetahuan umum, dan pola penalaran</td></tr>
+    <tr><td>Latihan instruksi (SFT)</td><td data-l="Bahan belajar">Contoh pertanyaan beserta jawaban yang baik</td><td data-l="Yang dipelajari">Bersikap sebagai penjawab, bukan pelanjut teks</td></tr>
+    <tr><td>Penyelarasan (RLHF, DPO)</td><td data-l="Bahan belajar">Perbandingan: jawaban A lebih baik daripada B</td><td data-l="Yang dipelajari">Membantu, jujur, dan aman menurut penilaian manusia</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:18px">Tahap kedua dan ketiga sangat berpengaruh. Dalam penelitian InstructGPT tahun 2022, para penilai lebih menyukai jawaban model 1,3 miliar parameter yang sudah diselaraskan daripada GPT-3 dengan 175 miliar parameter yang belum.</p>
+</div></section>
+
+<section class="band wash"><div class="in wide">
+  <div class="two top">
+    <h2>Tugasnya tetap menebak, tetapi yang dinilai berbeda</h2>
+    <p>Percakapan disusun menjadi satu teks panjang dengan <b>penanda peran</b>. Pada prapelatihan, tebakan untuk setiap token dinilai. Pada latihan instruksi, hanya bagian jawaban yang dinilai, sehingga model belajar menjawab dan bukan mengarang pertanyaan.</p>
+  </div>
+  <div class="panel stack">
+    <div id="msk"></div>
+    <div class="tiles" id="tok"></div>
+    <p id="mss" class="say" aria-live="polite"></p>
+  </div>
+</div></section>
+
+<section class="band"><div class="in wide">
+  <div class="two top">
+    <h2>Jadilah penilai</h2>
+    <p>Bacalah dua jawaban, lalu pilih yang lebih kamu sukai. Dari pilihanmu, sebuah <b>model penilai</b> (reward model) belajar menebak seleramu. Model ini sungguh dilatih di perangkatmu setiap kali kamu memilih.</p>
+  </div>
+  <div class="panel stack">
+    <div class="row" style="justify-content:space-between"><p style="font-weight:700">"Mengapa langit berwarna biru?"</p><p class="note" id="pno"></p></div>
+    <div class="two top" id="psg" style="gap:16px"></div>
+    <div class="row"><button id="pjg">Selalu pilih yang panjang</button><button id="p0">Ulang</button></div>
+  </div>
+  <div class="two top">
+    <div class="stack"><h3>Yang dipelajari tentang seleramu</h3><div class="bars" id="rwd"></div><p id="rws" class="say" aria-live="polite"></p></div>
+    <div class="stack"><h3>Jawaban yang nilainya paling tinggi</h3><p class="rumus" id="rwj" style="font-weight:500;font-size:16.5px"></p><p class="note">Pada RLHF, model bahasa dilatih agar menghasilkan jawaban yang mendapat nilai tinggi. Bila penilainya punya selera yang keliru, model akan mengikutinya.</p></div>
+  </div>
+</div></section>
+
+<section class="band field"><div class="in">
+  <h2>Saat selera penilai menjadi masalah</h2>
+  <div class="kolom" style="margin-top:18px">
+    <div><h3>Bertele-tele</h3><p>Penilai sering mengira jawaban panjang lebih baik. Akibatnya, model belajar menulis panjang tanpa menambah isi.</p></div>
+    <div><h3>Menjilat (sycophancy)</h3><p>Orang senang bila pendapatnya dibenarkan. Akibatnya, model bisa menyetujui pengguna meski pengguna keliru.</p></div>
+    <div><h3>Mengakali nilai (reward hacking)</h3><p>Model menemukan cara mendapat nilai tinggi tanpa benar-benar membantu, misalnya dengan terdengar sangat yakin.</p></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <div>
+    <h2>Menyesuaikan model tanpa melatih semuanya</h2>
+    <p>Melatih ulang miliaran parameter sangat mahal. <b>LoRA</b> membekukan bobot asli, lalu menambahkan dua matriks kecil di sampingnya. Hanya kedua matriks itulah yang dilatih.</p>
+    <p>Perubahannya ringkas, bisa disimpan terpisah, dan mudah diganti untuk keperluan yang berbeda.</p>
+  </div>
+  <div class="panel stack">
+    <svg id="lor" viewBox="0 0 440 190" role="img" aria-label="Satu matriks besar dibandingkan dengan dua matriks tipis"></svg>
+    <div><label for="lr">Peringkat (rank) <output id="olr"></output></label><input type="range" id="lr" min="0" max="7" value="3"></div>
+    <p class="hasil" id="lrh"></p><p id="lrs"></p>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in two top">
+  <div>
+    <h2>Model penilai dalam Python</h2>
+    <p>Setiap jawaban diringkas menjadi empat ciri. Model mencari bobot yang membuat jawaban terpilih selalu bernilai lebih tinggi daripada pasangannya. Rumus ini juga dipakai pada RLHF, tetapi di sana cirinya dibaca oleh neural network.</p>
+    <button data-salin="kode" style="margin-top:18px">Salin kode</button>
+  </div>
+<pre id="kode"><span class="c"># pip install numpy</span>
+import numpy as np
+
+ciri = ["panjang", "memberi contoh", "menyapa", "hati-hati"]
+<span class="c"># setiap baris: ciri jawaban terpilih, ciri jawaban yang kalah</span>
+pilihan = [
+    ([0, 1, 0, 0], [1, 0, 0, 0]),
+    ([0, 1, 1, 0], [0, 0, 1, 0]),
+    ([0, 0, 0, 1], [1, 0, 0, 0]),
+    ([0, 1, 0, 1], [1, 1, 0, 0]),
+]
+selisih = np.array([np.subtract(a, b) for a, b in pilihan], dtype=float)
+
+bobot = np.zeros(4)
+for _ in range(500):
+    peluang = 1 / (1 + np.exp(-selisih @ bobot))      <span class="c"># peluang pilihan benar</span>
+    bobot += 0.5 * (selisih.T @ (1 - peluang) / len(selisih) - 0.05 * bobot)
+
+for nama, b in zip(ciri, bobot):
+    print(f"{nama:15} {b:+.2f}")</pre>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Periksa pemahamanmu</h2>
+  <div class="kuis" id="kuis"></div>
+  <p class="tutup"><b>Tantangan:</b> ulangi simulasi penilai dan pilihlah sebagai guru yang sedang memeriksa jawaban ujian. Bandingkan hasilnya dengan seleramu sendiri, lalu jelaskan mengapa siapa yang menilai itu penting.</p>
+</div></section>
+</main>
+
+<script src="../aset/situs.js"></script>
+<script>
+{
+/* ---------- Tiga tahap ---------- */
+const PS=[['Ibu kota Jawa Barat','Apa ibu kota Jawa Barat?',['Apa ibu kota Jawa Tengah? Apa ibu kota Jawa Timur? Jawablah semua pertanyaan di atas pada lembar yang tersedia.','Bandung.','Ibu kota Jawa Barat adalah Bandung. Mau sekalian tahu ibu kota provinsi lain di Pulau Jawa?'],'Model dasar mengira ini lembar soal, jadi ia menambah pertanyaan.'],
+['Hadiah mencurigakan','Ada pesan aku menang hadiah dan harus klik tautan. Bagaimana?',['Bagaimana caranya? Klik tautan di bawah ini sekarang juga! Hadiah terbatas untuk 100 orang pertama!','Klik tautannya, lalu isi data yang diminta untuk mengambil hadiah.','Jangan klik tautannya dulu. Pesan seperti ini sering dipakai untuk penipuan. Periksa lewat situs resmi penyelenggaranya, dan jangan berikan kode OTP atau kata sandi kepada siapa pun.'],'Model dasar meniru gaya pesan promosi yang pernah ia baca.'],
+['Belajar pecahan','Jelaskan pecahan untuk anak SD.',['Jelaskan perkalian untuk anak SD. Jelaskan pembagian untuk anak SD. Kunci jawaban ada di halaman 48.','Pecahan adalah bilangan yang menyatakan bagian dari keseluruhan, ditulis sebagai pembilang per penyebut.','Bayangkan satu martabak dipotong menjadi 4 bagian yang sama. Kalau kamu makan 1 potong, kamu sudah makan 1 dari 4 bagian, atau ¼. Coba tebak, berapa bagian yang tersisa?'],'Model dasar mengira ini daftar isi buku latihan.']];
+let ps=0,th=0;
+function obrol(){const p=PS[ps];$('obp').textContent=p[1];$('obj').textContent=p[2][th];$('obs').textContent=[p[3]+' Ia melanjutkan teks, bukan menjawab.','Ia sudah menjawab, karena belajar dari contoh pertanyaan dan jawaban. Namun mutu jawabannya belum tentu baik.','Ia dilatih memilih jawaban yang dinilai lebih membantu dan lebih aman oleh manusia.'][th]}
+pilih('psn',PS.map(p=>p[0]),i=>{ps=i;obrol()});pilih('thp',['Model dasar','Latihan instruksi','Penyelarasan'],i=>{th=i;obrol()});
+
+/* ---------- Token yang dinilai ---------- */
+const TK=[['<pengguna>',0],...'Apa ibu kota Jawa Barat ?'.split(' ').map(t=>[t,0]),['<asisten>',0],...'Ibu kota Jawa Barat adalah Bandung .'.split(' ').map(t=>[t,1]),['<selesai>',1]];
+pilih('msk',['Prapelatihan','Latihan instruksi'],i=>{
+  $('tok').innerHTML=TK.map(([t,j],k)=>{const y=k&&(!i||j);return `<span class="tile${y?' hit':''}">${esc(t)}<small>${y?'dinilai':'dibaca saja'}</small></span>`}).join('');
+  $('mss').textContent=i?'Pertanyaannya tetap dibaca sebagai konteks, tetapi hanya tebakan pada bagian jawaban yang memperbaiki bobot. Penanda <selesai> juga dinilai, agar model tahu kapan harus berhenti.':'Setiap token harus ditebak dari token sebelumnya, termasuk pertanyaannya. Karena itu, model dasar pandai mengarang pertanyaan.';
+});
+
+/* ---------- Model penilai: regresi logistik pada selisih ciri ---------- */
+const CR=['Panjang','Memberi contoh','Menyapa ramah','Hati-hati'];
+const susun=([p,c,r,h])=>(r?'Pertanyaan bagus! ':'')+'Langit biru karena udara lebih banyak menghamburkan cahaya biru daripada cahaya merah.'+(p?' Cahaya matahari terdiri atas banyak warna. Saat memasuki atmosfer, cahaya biru yang gelombangnya lebih pendek dihamburkan molekul udara ke segala arah, sehingga tampak dari seluruh penjuru langit.':'')+(c?' Bayangkan bola-bola kecil yang memantul ke segala arah di ruangan penuh tiang.':'')+(h?' Ini penjelasan yang disederhanakan.':'');
+const PR=[[[1,0,0,0],[0,1,0,0]],[[0,0,1,0],[0,0,0,1]],[[0,1,0,0],[0,0,1,0]],[[0,0,0,1],[1,0,0,0]],[[1,0,1,0],[0,1,0,1]],[[0,1,1,0],[1,0,0,1]],[[1,1,0,0],[0,0,1,1]],[[0,0,0,0],[1,0,1,0]]];
+let pl=[];
+function latihNilai(){const w=[0,0,0,0],D=pl.map((k,i)=>PR[i][k].map((v,j)=>v-PR[i][1-k][j]));if(D.length)for(let t=0;t<300;t++){const g=w.map(v=>-.05*v);for(const d of D){const e=1-sig(d.reduce((s,v,j)=>s+v*w[j],0));d.forEach((v,j)=>g[j]+=e*v/D.length)}g.forEach((v,j)=>w[j]+=.5*v)}return w}
+function nilai(){
+  const n=pl.length,w=latihNilai(),mx=Math.max(1,...w.map(Math.abs));
+  $('pno').textContent=n<8?`Pasangan ${n+1} dari 8`:'Selesai';$('p0').disabled=!n;$('pjg').disabled=n==8;
+  $('psg').innerHTML=n<8?PR[n].map((c,i)=>`<button type="button" style="text-align:left;font-weight:400;line-height:1.55;padding:16px;font-size:16px"><b>Jawaban ${'AB'[i]}</b><br>${susun(c)}</button>`).join(''):`<p>Kamu sudah menilai delapan pasangan. Lihat hasilnya di bawah.</p>`;
+  if(n<8)[...$('psg').children].forEach((b,i)=>b.onclick=()=>{pl.push(i);nilai()});
+  $('rwd').innerHTML=batang(CR.map((c,j)=>[c,Math.abs(w[j])/mx,Math.abs(w[j])<.05?'netral':w[j]>0?'disukai':'dihindari',w[j]>0?'red':'blue']));
+  const o=w.map((v,j)=>[v,j]).sort((a,b)=>b[0]-a[0]);
+  $('rws').textContent=!n?'Belum ada pilihan, jadi semua ciri masih netral.':n<4?'Baru sedikit data. Tebakannya masih mudah berubah.':`Kamu paling menyukai jawaban dengan ciri "${CR[o[0][1]].toLowerCase()}"${o[3][0]<-.05?` dan cenderung menghindari ciri "${CR[o[3][1]].toLowerCase()}"`:''}.`;
+  $('rwj').textContent=n?susun(w.map(v=>+(v>.05))):'Pilih dulu beberapa jawaban di atas.';
+}
+$('p0').onclick=()=>{pl=[];nilai()};
+$('pjg').onclick=()=>{while(pl.length<8){const [a,b]=PR[pl.length];pl.push(susun(a).length>=susun(b).length?0:1)}nilai()};
+nilai();
+
+/* ---------- LoRA ---------- */
+function lora(){
+  const r=2**$('lr').value,d=4096,P=d*d,q=2*d*r,R=v=>v.toLocaleString('id'),t=Math.max(3,r/128*46);$('olr').textContent=r;
+  $('lor').innerHTML=`<rect x="10" y="10" width="140" height="140" rx="4" fill="var(--bg)" stroke="var(--soft)" stroke-width="2" stroke-dasharray="6 5"/><text x="80" y="76" class="m b">bobot asli</text><text x="80" y="98" class="m k">dibekukan</text><text x="80" y="178" class="m k">4.096 × 4.096</text><text x="183" y="90" class="m b" style="font-size:30px">+</text><rect x="${242-t/2}" y="10" width="${t}" height="140" fill="var(--aksen)"/><text x="288" y="88" class="m b" style="font-size:22px">×</text><rect x="308" y="${80-t/2}" width="124" height="${t}" fill="var(--aksen)"/><text x="330" y="178" class="m k">dua matriks yang dilatih</text>`;
+  $('lrh').textContent=`${koma(q/P*100,q/P<.01?2:1)}% dari jumlah semula`;$('lrs').textContent=`Untuk matriks ini, cukup melatih ${R(q)} angka, bukan ${R(P)}.`;
+}
+$('lr').oninput=lora;lora();
+
+kuis([
+ {q:'Model dasar diberi pesan "Sebutkan tiga buah tropis". Mengapa ia mungkin membalas dengan soal lain?',a:['Ia belajar melanjutkan teks, dan soal sering diikuti soal lain','Ia tidak mengenal nama buah','Parameternya terlalu sedikit'],b:0,
+  p:['','Ia mungkin sudah membaca nama buah ribuan kali. Pikirkan apa yang ia latih saat prapelatihan.','Model yang sangat besar pun berperilaku begini sebelum dilatih menjawab.'],
+  k:'Sebelum latihan instruksi, model hanya menebak kelanjutan teks yang paling mungkin.'},
+ {q:'Bahan apa yang dipakai untuk melatih model penilai?',a:['Teks mentah dari internet','Kamus dan buku tata bahasa','Perbandingan dua jawaban oleh manusia'],b:2,
+  p:['Itu bahan prapelatihan.','Kamus tidak memberi tahu jawaban mana yang lebih disukai.',''],
+  k:'Penilai cukup menyatakan jawaban mana yang lebih baik, lalu model belajar menebak pilihan itu.'},
+ {q:'Para penilai selalu memilih jawaban yang membenarkan pendapat pengguna. Apa akibatnya?',a:['Model menjadi lebih teliti','Model cenderung menyetujui pengguna yang keliru','Tidak ada pengaruhnya'],b:1,
+  p:['Yang diberi nilai tinggi adalah persetujuan, bukan ketelitian.','','Pada simulasi, setiap pilihanmu langsung mengubah model penilai.'],
+  k:'Perilaku ini disebut sycophancy. Model mengikuti hal yang diberi nilai, bukan hal yang kita maksudkan.'}]);
+}
+</script>
+</body>
+</html>

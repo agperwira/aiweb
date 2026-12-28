@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Particle swarm optimization (PSO)</title>
+<meta name="claude:search" content="Materi particle swarm optimization (PSO) berbahasa Indonesia untuk tingkat lanjut. Pembaca menerbangkan kawanan burung pada peta makanan, mengurai tiga tarikan pada satu partikel, mencari harga kopi paling menguntungkan langkah demi langkah, menguji pengaturan pada seratus percobaan, dan membandingkan PSO dengan genetic algorithm. Tampilan putih bersih dengan daftar materi, ilustrasi, kode Python, dan kuis.">
+<meta name="description" content="Terbangkan kawanan burung untuk mencari titik terbaik, dan atur tarikan yang menggerakkannya. Dilengkapi kode Python.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="Simulasi AI">
+<meta property="og:title" content="Particle swarm optimization (PSO)">
+<meta property="og:description" content="Terbangkan kawanan burung untuk mencari titik terbaik, dan atur tarikan yang menggerakkannya. Dilengkapi kode Python.">
+<link rel="icon" href="../aset/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../aset/gaya.css">
+</head>
+<body data-hal="optimasi/2-pso.html">
+<main>
+
+<section class="hero"><div class="in">
+  <h1>PSO: mencari bersama seperti kawanan burung</h1>
+  <p class="lead">Kawanan burung mencari tempat dengan makanan terbanyak. Tidak ada yang memegang peta. Setiap burung hanya mengingat tempat terbaiknya sendiri dan mendengar tempat terbaik kawanan. <i>Particle swarm optimization</i> (PSO) meniru cara itu untuk mencari jawaban.</p>
+  <div class="panel two">
+    <svg id="lan" viewBox="0 0 400 400" role="img" aria-label="Peta makanan dengan posisi kawanan burung"></svg>
+    <div class="stack">
+      <p class="hasil" id="ph"></p><p class="say" id="ps" aria-live="polite"></p>
+      <div><label for="pn">Jumlah burung <output id="opn"></output></label><input type="range" id="pn" min="2" max="40" value="20"></div>
+      <div><label for="pw">Inersia (w) <output id="opw"></output></label><input type="range" id="pw" min="0" max="1.1" step="0.05" value="0.7"></div>
+      <div><label for="p1">Tarikan pengalaman sendiri (c₁) <output id="op1"></output></label><input type="range" id="p1" min="0" max="3" step="0.1" value="1.5"></div>
+      <div><label for="p2">Tarikan kawanan (c₂) <output id="op2"></output></label><input type="range" id="p2" min="0" max="3" step="0.1" value="1.5"></div>
+      <div class="row"><button class="main" id="pj">Terbangkan</button><button id="pl">Satu langkah</button><button id="p0">Ulang</button></div>
+      <p class="note">Makin pekat birunya, makin banyak makanannya. Tanda silang kuning adalah tempat terbaik yang diketahui kawanan. Data ini contoh.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Dari kawanan ke algoritma</h2>
+  <p>PSO diperkenalkan James Kennedy dan Russell Eberhart pada 1995. Istilahnya sedikit, dan semuanya sudah tampak pada simulasi di atas.</p>
+  <div id="ist" class="kolom" style="margin-top:28px"></div>
+</div></section>
+
+<section class="band wash"><div class="in wide">
+  <div class="two top">
+    <h2>Tiga tarikan pada satu partikel</h2>
+    <div><p>Pada setiap langkah, partikel menimbang tiga hal: arah geraknya semula, tempat terbaik yang pernah ia datangi, dan tempat terbaik kawanan. Jumlah ketiganya menjadi kecepatan baru.</p>
+    <p>Tekan di mana saja pada gambar untuk memindahkan partikel.</p></div>
+  </div>
+  <div class="panel two">
+    <svg id="vek" viewBox="0 0 400 340" role="img" aria-label="Tiga vektor yang menarik satu partikel" style="cursor:crosshair"></svg>
+    <div class="stack">
+      <div class="legenda"><span><i style="background:var(--soft)"></i>inersia</span><span><i style="background:var(--blue)"></i>pengalaman sendiri</span><span><i style="background:var(--red)"></i>kawanan</span></div>
+      <div><label for="vw">Inersia (w) <output id="ovw"></output></label><input type="range" id="vw" min="0" max="1.2" step="0.1" value="0.7"></div>
+      <div><label for="v1">Pengalaman sendiri (c₁) <output id="ov1"></output></label><input type="range" id="v1" min="0" max="3" step="0.1" value="1.5"></div>
+      <div><label for="v2">Kawanan (c₂) <output id="ov2"></output></label><input type="range" id="v2" min="0" max="3" step="0.1" value="1.5"></div>
+      <div class="row"><button class="main" id="vg">Geser partikel</button><button id="vr">Acak r₁ dan r₂</button></div>
+      <p id="vs" class="say" aria-live="polite"></p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two top">
+  <div>
+    <h2>Rumusnya hanya dua baris</h2>
+    <p class="rumus" id="rum" style="margin-top:18px"></p>
+    <p class="rumus" style="margin-top:10px">x baru = x + v baru</p>
+  </div>
+  <div>
+    <p>Pilih satu bagian untuk melihat artinya.</p>
+    <div id="rup" style="margin-top:14px"></div>
+    <p id="rus" aria-live="polite" style="margin-top:18px;min-height:6.500em"></p>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in wide">
+  <div class="two top">
+    <h2>Contoh hitungan: berapa harga kopi yang tepat?</h2>
+    <div><p>Sebuah kedai mencari harga jual yang memberi laba terbesar. Harga terlalu murah untungnya tipis, terlalu mahal pembelinya pergi. Empat partikel mencoba empat harga.</p>
+    <p>Setiap langkah memakai w = 0,5 dan c₁ = c₂ = 1. Perhatikan tabelnya berubah.</p></div>
+  </div>
+  <div class="panel two">
+    <svg id="kop" viewBox="0 0 400 300" role="img" aria-label="Laba menurut harga kopi beserta posisi empat partikel"></svg>
+    <div class="stack">
+      <p class="hasil" id="koh"></p>
+      <table id="kot"></table>
+      <p class="say" id="kos" aria-live="polite" style="min-height:5em"></p>
+      <div class="row"><button class="main" id="ko1">Langkah berikutnya</button><button id="ko0">Ulang</button></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in wide">
+  <div class="two top">
+    <h2>Menjelajah atau berkumpul?</h2>
+    <div><p>Kawanan yang terlalu cepat berkumpul bisa terjebak di puncak yang salah (<i>premature convergence</i>). Kawanan yang terlalu liar tidak pernah selesai mencari.</p>
+    <p>Tiga pengaturan ini diuji langsung di perangkatmu. Setiap pengaturan dijalankan 100 kali pada peta di atas, dengan 10 burung dan 60 langkah. Percobaan dianggap berhasil bila nilainya mencapai 99,5% dari puncak tertinggi.</p></div>
+  </div>
+  <div class="two">
+    <div class="stack">
+      <div id="mop"></div>
+      <svg id="mog" viewBox="0 0 400 250" role="img" aria-label="Jarak rata-rata burung dari pusat kawanan pada setiap langkah"></svg>
+    </div>
+    <div class="stack">
+      <p class="hasil" id="moh"></p>
+      <div id="mot" class="titik" role="img" aria-label="Hasil seratus percobaan"></div>
+      <p id="mos" aria-live="polite" class="say" style="min-height:6.500em"></p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in two">
+  <div class="stack">
+    <div id="top"></div>
+    <svg id="tog" viewBox="0 0 400 300" role="img" aria-label="Penyebaran kabar antarpartikel"></svg>
+    <div><label for="tol">Langkah <output id="otol"></output></label><input type="range" id="tol" min="0" max="5" value="1"></div>
+  </div>
+  <div>
+    <h2>Siapa mendengar siapa</h2>
+    <p>Partikel tidak harus mendengar seluruh kawanan. Susunan hubungan antarpartikel disebut <b>topologi</b>, dan ia menentukan secepat apa kabar baik menyebar.</p>
+    <p id="tos" aria-live="polite" style="min-height:8em"></p>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>PSO, GA, atau gradient descent?</h2>
+  <p>Ketiganya mencari jawaban terbaik, tetapi bekerja dengan bahan yang berbeda. Tidak ada satu cara yang unggul pada semua masalah.</p>
+  <table class="stackt" style="margin-top:18px">
+    <thead><tr><th>Pertimbangan</th><th>PSO</th><th>Genetic algorithm</th><th>Gradient descent</th></tr></thead>
+    <tbody>
+    <tr><td>Ide dasar</td><td data-l="PSO">Bergerak menuju pengalaman terbaik</td><td data-l="GA">Kawin silang dan mutasi</td><td data-l="Gradient descent">Menuruni kemiringan</td></tr>
+    <tr><td>Jawaban paling cocok</td><td data-l="PSO">Angka yang berkesinambungan</td><td data-l="GA">Pilihan, urutan, jadwal, dan juga angka</td><td data-l="Gradient descent">Angka yang berkesinambungan</td></tr>
+    <tr><td>Butuh gradien</td><td data-l="PSO">Tidak</td><td data-l="GA">Tidak</td><td data-l="Gradient descent">Ya</td></tr>
+    <tr><td>Ingatan</td><td data-l="PSO">Setiap partikel mengingat tempat terbaiknya</td><td data-l="GA">Tersimpan dalam gen populasi</td><td data-l="Gradient descent">Hanya posisi saat ini, ditambah momentum bila dipakai</td></tr>
+    <tr><td>Pengaturan utama</td><td data-l="PSO">w, c₁, c₂, jumlah partikel</td><td data-l="GA">Seleksi, crossover, mutasi, populasi</td><td data-l="Gradient descent">Learning rate</td></tr>
+    <tr><td>Jutaan parameter</td><td data-l="PSO">Tidak cocok</td><td data-l="GA">Umumnya tidak cocok</td><td data-l="Gradient descent">Sangat cocok</td></tr>
+    </tbody>
+  </table>
+  <p class="note" style="margin-top:16px">Cara kerja GA dibahas pada materi <a href="1-genetic-algorithm.html">Genetic algorithm</a>, dan gradient descent pada <a href="../dasar/2-deep-learning.html">Deep learning</a>.</p>
+</div></section>
+
+<section class="band wash"><div class="in two top">
+  <div>
+    <h2>Dipakai untuk apa</h2>
+    <ul class="isi"><li>Mencari hyperparameter model, misalnya learning rate dan regularisasi.</li><li>Menyetel pengendali mesin dan robot.</li><li>Merancang bentuk antena atau sayap.</li><li>Mengatur pembagian beban pembangkit listrik.</li></ul>
+  </div>
+  <div>
+    <h2>Yang perlu diwaspadai</h2>
+    <ul class="isi"><li>Hasilnya bisa berhenti di puncak yang salah, jadi jalankan beberapa kali dengan titik awal berbeda.</li><li>Kemampuannya menurun bila angka yang dicari sangat banyak.</li><li>Samakan skala setiap angka, agar satu langkah berarti setara di semua arah.</li><li>Batasi kecepatan dan posisi supaya partikel tidak keluar dari wilayah pencarian.</li></ul>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two top">
+  <div>
+    <h2>PSO dari nol dalam Python</h2>
+    <p>Kode ini memakai peta makanan yang sama dengan simulasi pertama. Puncak tertingginya berada di sekitar x = 74 dan y = 70.</p>
+    <button data-salin="kode" style="margin-top:18px">Salin kode</button>
+  </div>
+<pre id="kode"><span class="c"># pip install numpy</span>
+import numpy as np
+rng = np.random.default_rng(0)
+
+<span class="c"># x puncak, y puncak, tinggi, lebar</span>
+PUNCAK = [(74, 70, 0.99, 11), (28, 66, 0.78, 15),
+          (38, 22, 0.70, 14), (80, 22, 0.60, 12)]
+
+def makanan(p):
+    return sum(t * np.exp(-((p[:, 0]-x)**2 + (p[:, 1]-y)**2) / (2*l**2))
+               for x, y, t, l in PUNCAK)
+
+n, w, c1, c2, vmaks = 20, 0.7, 1.5, 1.5, 20
+x = rng.uniform(0, 100, (n, 2))
+v = np.zeros((n, 2))
+pbest, nilai = x.copy(), makanan(x)
+
+for langkah in range(60):
+    gbest = pbest[nilai.argmax()]
+    r1, r2 = rng.random((n, 2)), rng.random((n, 2))
+    v = w*v + c1*r1*(pbest - x) + c2*r2*(gbest - x)
+    v = np.clip(v, -vmaks, vmaks)
+    x = np.clip(x + v, 0, 100)
+    f = makanan(x)
+    lebih = f > nilai                    <span class="c"># perbarui ingatan</span>
+    pbest[lebih], nilai[lebih] = x[lebih], f[lebih]
+
+print("Tempat terbaik:", pbest[nilai.argmax()].round(1))
+print("Banyak makanan:", round(nilai.max() * 100))</pre>
+</div></section>
+
+<section class="band wash"><div class="in">
+  <h2>Periksa pemahamanmu</h2>
+  <div class="kuis" id="kuis"></div>
+  <p class="tutup"><b>Tantangan:</b> pada simulasi pertama, atur c₂ menjadi 0 lalu terbangkan kawanan. Jelaskan mengapa burung tidak berkumpul di satu tempat.</p>
+</div></section>
+</main>
+
+<script src="../aset/situs.js"></script>
+<script>
+{
+/* ---------- Peta makanan ---------- */
+const PK=[[74,70,.99,11],[28,66,.78,15],[38,22,.7,14],[80,22,.6,12]],mkn=(x,y)=>PK.reduce((s,[a,b,t,l])=>s+t*Math.exp(-((x-a)**2+(y-b)**2)/(2*l*l)),0),jpt=(v,a,b)=>Math.max(a,Math.min(b,v));
+const PETAK=(()=>{const n=100,c=document.createElement('canvas');c.width=c.height=n*2;const g=c.getContext('2d'),d=g.createImageData(n*2,n*2);for(let j=0;j<n*2;j++)for(let i=0;i<n*2;i++){const v=Math.floor(Math.min(.999,mkn(i/2,100-j/2))*9)/9,k=(j*n*2+i)*4;d.data[k]=45;d.data[k+1]=105;d.data[k+2]=200;d.data[k+3]=18+v*175}g.putImageData(d,0,0);return c.toDataURL()})();
+/* Satu kawanan. o = {n,w,c1,c2}; R = bilangan acak berbenih */
+function kawanan(o,R){
+  const K={L:0,B:Array.from({length:o.n},()=>{const x=R()*100,y=R()*100,f=mkn(x,y);return{x,y,lx:x,ly:y,a:R()*360,vx:0,vy:0,px:x,py:y,pf:f}})};
+  const t=()=>{const b=K.B.reduce((a,c)=>c.pf>a.pf?c:a);K.g=[b.px,b.py,b.pf]};t();
+  K.maju=q=>{for(const b of K.B){b.lx=b.x;b.ly=b.y;b.vx=jpt(q.w*b.vx+q.c1*R()*(b.px-b.x)+q.c2*R()*(K.g[0]-b.x),-20,20);b.vy=jpt(q.w*b.vy+q.c1*R()*(b.py-b.y)+q.c2*R()*(K.g[1]-b.y),-20,20);b.x=jpt(b.x+b.vx,0,100);b.y=jpt(b.y+b.vy,0,100);if(Math.hypot(b.x-b.lx,b.y-b.ly)>.05)b.a=Math.atan2(-(b.y-b.ly),b.x-b.lx)*180/Math.PI;const f=mkn(b.x,b.y);if(f>b.pf){b.pf=f;b.px=b.x;b.py=b.y}}t();K.L++};
+  K.sebar=()=>{const mx=K.B.reduce((s,b)=>s+b.x,0)/o.n,my=K.B.reduce((s,b)=>s+b.y,0)/o.n;return K.B.reduce((s,b)=>s+Math.hypot(b.x-mx,b.y-my),0)/o.n};
+  return K;
+}
+const benar=K=>Math.hypot(K.g[0]-74,K.g[1]-70)<6,tepat=K=>K.g[2]>=.995*mkn(74,70);
+
+/* ---------- Simulasi utama ---------- */
+const atur=()=>({n:+$('pn').value,w:+$('pw').value,c1:+$('p1').value,c2:+$('p2').value});let KW,lr=0,bn=3;
+const label=()=>{const a=atur();$('opn').textContent=a.n;$('opw').textContent=koma(a.w,2);$('op1').textContent=koma(a.c1,1);$('op2').textContent=koma(a.c2,1)};
+function pG(akhir){
+  const X=v=>v*4,Y=v=>400-v*4,s=KW.sebar(),[gx,gy,gf]=KW.g;label();
+  $('lan').innerHTML=`<defs><clipPath id="cl"><rect width="400" height="400" rx="8"/></clipPath></defs><g clip-path="url(#cl)"><image href="${PETAK}" width="400" height="400" preserveAspectRatio="none"/>`+KW.B.map(b=>`<path d="M${X(b.lx)} ${Y(b.ly)}L${X(b.x)} ${Y(b.y)}" stroke="var(--ink)" stroke-width="1.500" opacity=".35"/>`).join('')+KW.B.map(b=>`<path d="M12 0L-9 8L-4 0L-9-8z" transform="translate(${X(b.x).toFixed(1)} ${Y(b.y).toFixed(1)}) rotate(${b.a.toFixed(0)})" fill="var(--ink)" stroke="var(--bg)" stroke-width="1.500"/>`).join('')+`</g><g transform="translate(${X(gx)} ${Y(gy)})" stroke-linecap="round"><path d="M-10-10L10 10M10-10L-10 10" stroke="#152231" stroke-width="8"/><path d="M-10-10L10 10M10-10L-10 10" stroke="var(--sun)" stroke-width="4"/></g>`;
+  $('ph').textContent=`Langkah ${KW.L}: terbaik ${pc(gf)} dari ${pc(mkn(74,70))}`;
+  $('ps').textContent=!KW.L?'Burung tersebar acak. Tekan "Terbangkan" dan amati ke mana mereka berkumpul.':!akhir?'Setiap burung tertarik ke tempat terbaiknya sendiri dan ke tanda silang kuning.':benar(KW)?(s<6?'Kawanan berkumpul di puncak tertinggi.':'Puncak tertinggi sudah ditemukan, tetapi burungnya masih menyebar.'):s<6?'Kawanan terjebak di puncak yang lebih rendah. Tekan "Ulang", atau tambah jumlah burungnya.':'Kawanan belum berkumpul, dan puncak tertinggi belum ditemukan.';
+}
+const pMulai=()=>{lr++;KW=kawanan(atur(),acakan(bn));pG()};
+$('p0').onclick=()=>{bn++;pMulai()};$('pn').oninput=pMulai;for(const i of['pw','p1','p2'])$(i).oninput=label;
+$('pl').onclick=()=>{lr++;KW.maju(atur());pG()};
+$('pj').onclick=()=>{const id=++lr;let n=60;if(calm){while(n--)KW.maju(atur());return pG(1)}const f=()=>{if(id!=lr)return;KW.maju(atur());n--;pG(!n);if(n)setTimeout(f,110)};f()};
+pMulai();
+
+/* ---------- Istilah ---------- */
+$('ist').innerHTML=[['Partikel','Satu burung, yaitu satu calon jawaban.'],['Posisi (x)','Letak burung, yaitu angka yang sedang dicoba.'],['Kecepatan (v)','Arah dan jauhnya perpindahan pada langkah berikutnya.'],['Fitness','Mutu sebuah posisi. Di sini banyaknya makanan.'],['pbest','Tempat terbaik yang pernah didatangi satu partikel.'],['gbest','Tempat terbaik yang diketahui seluruh kawanan.']].map(([a,b])=>`<div><h3>${a}</h3><p>${b}</p></div>`).join('');
+
+/* ---------- Tiga vektor ---------- */
+const P1=[92,128],P2=[300,122],RV=acakan(9);let vx=[130,268],vv=[56,34],r1=.5,r2=.5;
+function vG(st){
+  const w=+$('vw').value,a=+$('v1').value,b=+$('v2').value,A=[w*vv[0],w*vv[1]],B=[a*r1*(P1[0]-vx[0]),a*r1*(P1[1]-vx[1])],C=[b*r2*(P2[0]-vx[0]),b*r2*(P2[1]-vx[1])],p1=[vx[0]+A[0],vx[1]+A[1]],p2=[p1[0]+B[0],p1[1]+B[1]],p3=[p2[0]+C[0],p2[1]+C[1]];
+  $('ovw').textContent=koma(w,1);$('ov1').textContent=koma(a,1);$('ov2').textContent=koma(b,1);
+  const g=(p,q,c,i)=>Math.hypot(q[0]-p[0],q[1]-p[1])<4?'':`<path d="M${p}L${q}" stroke="var(--${c})" stroke-width="4.500" marker-end="url(#v${i})"/>`,T=([x,y],t,c,s)=>`<circle cx="${x}" cy="${y}" r="10" fill="var(--${c})" stroke="var(--bg)" stroke-width="3"/><text x="${x+s*17}" y="${y+5}" class="b ${s<0?'e':''}">${t}</text>`;
+  $('vek').innerHTML=panah('v1x','soft')+panah('v2x','blue')+panah('v3x','red')+panah('v4x','ink')+`<defs><clipPath id="cv"><rect width="400" height="340" rx="8"/></clipPath></defs><rect width="400" height="340" rx="8" fill="var(--wash)"/><g clip-path="url(#cv)"><path d="M${vx}L${P1}" stroke="var(--blue)" stroke-width="1.500" stroke-dasharray="4 6"/><path d="M${vx}L${P2}" stroke="var(--red)" stroke-width="1.500" stroke-dasharray="4 6"/>`+T(P1,'pbest','blue',-1)+T(P2,'gbest','red',1)+g(vx,p1,'soft','1x')+g(p1,p2,'blue','2x')+g(p2,p3,'red','3x')+`<path d="M${vx}L${p3}" stroke="var(--ink)" stroke-width="2.500" stroke-dasharray="9 6" marker-end="url(#v4x)"/><circle cx="${p3[0]}" cy="${p3[1]}" r="11" fill="none" stroke="var(--ink)" stroke-width="2.500"/><circle cx="${vx[0]}" cy="${vx[1]}" r="12" fill="var(--sun)" stroke="var(--ink)" stroke-width="3"/>${[P1,P2].some(q=>Math.hypot(q[0]-vx[0],q[1]-vx[1])<75)?'':`<text x="${vx[0]}" y="${vx[1]+32>334?vx[1]-20:vx[1]+32}" class="m b">partikel</text>`}</g>`;
+  const L=(z=>[['inersia',Math.hypot(...A)],['pengalaman sendiri',Math.hypot(...B)],['kawanan',Math.hypot(...C)]].sort((x,y)=>y[1]-x[1])[0])();
+  $('vs').textContent=(st||'')+`Kali ini r₁ = ${koma(r1,2)} dan r₂ = ${koma(r2,2)}. `+(L[1]<4?'Tidak ada tarikan, jadi partikel diam.':`Pengaruh terbesar datang dari ${L[0]}.`);
+  return[p3,[p3[0]-vx[0],p3[1]-vx[1]]];
+}
+for(const i of['vw','v1','v2'])$(i).oninput=()=>vG();
+$('vr').onclick=()=>{r1=RV();r2=RV();vG()};
+$('vg').onclick=()=>{const[p,v]=vG();vx=[jpt(p[0],14,386),jpt(p[1],14,326)];vv=v.map(z=>jpt(z,-60,60));r1=RV();r2=RV();vG('Partikel sudah pindah dan membawa kecepatan barunya. ')};
+$('vek').onclick=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform($('vek').getScreenCTM().inverse());vx=[jpt(p.x,14,386),jpt(p.y,14,326)];vG()};vG();
+
+/* ---------- Rumus ---------- */
+const RU=[['w · v','Inersia. Partikel meneruskan sebagian gerak lamanya. Nilai w yang besar membuatnya menjelajah jauh, sedangkan nilai kecil membuatnya cepat melambat. Banyak penerapan menurunkan w sedikit demi sedikit, misalnya dari 0,9 ke 0,4.'],['c₁ · r₁ · (pbest − x)','Bagian kognitif, yaitu tarikan pengalaman sendiri. Makin jauh partikel dari tempat terbaiknya, makin kuat tarikannya.'],['c₂ · r₂ · (gbest − x)','Bagian sosial, yaitu tarikan kawanan. Bila c₂ jauh lebih besar daripada c₁, semua partikel cepat berkumpul walaupun tempat itu belum tentu yang terbaik.']],RW=['soft','blue','red'];
+pilih('rup',['Inersia','Pengalaman sendiri','Kawanan','r₁ dan r₂'],i=>{
+  $('rum').innerHTML='v baru = '+RU.map((r,j)=>`<span style="white-space:nowrap;border-radius:5px;padding:2px 5px;${i==j||i==3?`color:var(--${j||i==3?RW[j]:'ink'});background:color-mix(in srgb,var(--${RW[j]}) 15%,var(--bg))`:'opacity:.55'}">${i==3?r[0].replace(/r[₁₂]/,m=>`<u>${m}</u>`):r[0]}</span>`).join(' + ');
+  $('rus').textContent=i<3?RU[i][1]:'Dua bilangan acak antara 0 dan 1, diambil ulang untuk setiap partikel dan setiap arah. Keacakan ini membuat partikel tidak menempuh jalur yang sama persis, sehingga daerah di sekitarnya ikut dijelajahi.';
+});
+
+/* ---------- Harga kopi: laba = (harga - 8) x (220 - 7 x harga), dalam ribu rupiah ---------- */
+const laba=h=>(h-8)*(220-7*h),HT=(8+220/7)/2,KW4=['blue','red','leaf','gold'];let RK,KP,kl;
+const rp=h=>'Rp '+koma(h,1)+' ribu';
+function koMulai(){RK=acakan(14);KP=[10,13,26,30].map(x=>({x,l:x,v:0,p:x}));kl=0;koG()}
+const gb=()=>KP.reduce((a,b)=>laba(b.p)>laba(a.p)?b:a).p;
+function koG(){
+  const X=h=>44+(h-8)/23.5*346,Y=l=>252-l/1000*222,g=gb();let d='';for(let h=8;h<=31.4;h+=.4)d+=(d?'L':'M')+X(h).toFixed(1)+' '+Y(laba(h)).toFixed(1);
+  $('kop').innerHTML=[0,250,500,750,1000].map(l=>`<path d="M44 ${Y(l)}H390" stroke="var(--line)"/><text x="37" y="${Y(l)+5}" class="e">${l.toLocaleString('id')}</text>`).join('')+[10,15,20,25,30].map(h=>`<text x="${X(h)}" y="272" class="m">${h}</text>`).join('')+`<path d="${d}" fill="none" stroke="var(--soft)" stroke-width="3"/>`+KP.map((k,i)=>kl&&Math.abs(X(k.l)-X(k.x))>3?`<path d="M${X(k.l)} ${Y(laba(k.l))}L${X(k.x)} ${Y(laba(k.x))}" stroke="var(--${KW4[i]})" stroke-width="2" stroke-dasharray="5 4"/>`:'').join('')+KP.map((k,i)=>`<circle cx="${X(k.x)}" cy="${Y(laba(k.x))}" r="11" fill="var(--${KW4[i]})" stroke="var(--bg)" stroke-width="2.500"/><text x="${X(k.x)}" y="${Y(laba(k.x))+5}" class="m b" style="fill:var(--bg);font-size:14px">${i+1}</text>`).join('')+`<text x="217" y="296" class="m k">harga per gelas (ribu rupiah)</text><text x="4" y="10" class="k">laba per hari (ribu rupiah)</text>`;
+  $('koh').textContent=`Langkah ${kl}: harga terbaik ${rp(g).replace(/ /g,'\u00a0')}`;
+  $('kot').innerHTML='<thead><tr><th>Partikel</th><th>Harga</th><th>Laba</th><th>pbest</th></tr></thead><tbody>'+KP.map((k,i)=>`<tr><td style="color:var(--${KW4[i]})">${i+1}</td><td>${koma(k.x,1)}</td><td>${Math.round(laba(k.x)).toLocaleString('id')}</td><td>${koma(k.p,1)}${k.p==g?' <b>(gbest)</b>':''}</td></tr>`).join('')+'</tbody>';
+  const rt=Math.max(...KP.map(k=>k.x))-Math.min(...KP.map(k=>k.x));
+  $('kos').textContent=!kl?'Pada awalnya setiap pbest sama dengan posisi sekarang, jadi hanya tarikan kawanan yang bekerja pada langkah pertama.':Math.abs(g-HT)<.15?`Harga ini sudah sangat dekat dengan jawaban hitungan pasti, yaitu ${rp(HT)} dengan laba ${'Rp '+Math.round(laba(HT))+' ribu'} per hari.`+(rt<1?' Keempat partikel pun sudah berkumpul.':''):'Partikel yang menemukan laba lebih tinggi memperbarui pbest. Bila ia yang terbaik, gbest ikut berubah.';
+}
+$('ko1').onclick=()=>{const g=gb();for(const k of KP){k.l=k.x;k.v=.5*k.v+RK()*(k.p-k.x)+RK()*(g-k.x);k.x=jpt(k.x+k.v,8,31.4)}for(const k of KP)if(laba(k.x)>laba(k.p))k.p=k.x;kl++;koG()};
+$('ko0').onclick=koMulai;koMulai();
+
+/* ---------- Seratus percobaan ---------- */
+const MO=[['Cepat berkumpul',{n:10,w:.3,c1:.3,c2:2.2}],['Seimbang',{n:10,w:.7,c1:2,c2:1}],['Terlalu liar',{n:10,w:1.1,c1:.3,c2:.3}]],SM=[];
+const uji=i=>SM[i]??=(()=>{const h=[],s=Array(61).fill(0);for(let k=0;k<100;k++){const K=kawanan(MO[i][1],acakan(500+k));s[0]+=K.sebar()/100;for(let l=1;l<=60;l++){K.maju(MO[i][1]);s[l]+=K.sebar()/100}h.push(tepat(K))}return{h,s,n:h.filter(x=>x).length}})();
+pilih('mop',MO.map(m=>m[0]),i=>{
+  const A=MO.map((_,j)=>uji(j)),u=A[i],o=MO[i][1],X=l=>44+l/60*346,Y=v=>206-v/50*190;
+  $('mog').innerHTML=[0,20,40].map(v=>`<path d="M44 ${Y(v)}H390" stroke="var(--line)"/><text x="36" y="${Y(v)+5}" class="e">${v}</text>`).join('')+[0,20,40,60].map(l=>`<text x="${X(l)}" y="226" class="m">${l}</text>`).join('')+A.map((a,j)=>`<path d="M${a.s.map((v,l)=>`${X(l).toFixed(1)} ${Y(v).toFixed(1)}`).join('L')}" fill="none" stroke="var(--${j==i?'aksen':'soft'})" stroke-width="${j==i?4.5:2}" opacity="${j==i?1:.4}"/>`).join('')+`<text x="217" y="248" class="m k">langkah</text><text x="4" y="8" class="k">rata-rata jarak burung dari pusat kawanan</text>`;
+  $('moh').textContent=`${u.n} dari 100 menemukan puncak tertinggi`;
+  $('mot').innerHTML=u.h.map(b=>`<i class="${b?'ya':''}"></i>`).join('');
+  $('mos').textContent=`w = ${koma(o.w,2)}, c₁ = ${koma(o.c1,1)}, c₂ = ${koma(o.c2,1)}. `+['Tarikan kawanan mendominasi. Burung berkumpul dalam beberapa langkah, sering kali di puncak yang kebetulan ditemukan lebih dulu.','Pengalaman sendiri lebih kuat daripada tarikan kawanan, jadi burung sempat menjelajah sebelum berkumpul. Hasilnya lebih baik, tetapi tetap bisa gagal. Karena itu PSO biasanya dijalankan beberapa kali.','Inersianya besar dan tarikannya lemah, jadi gerak burung tidak pernah mereda. Puncak kadang terlewati secara kebetulan, tetapi pencarian tidak pernah dipusatkan di sana.'][i];
+},1);
+
+/* ---------- Topologi ---------- */
+let tp=0;const TI=Array.from({length:10},(_,i)=>[200+118*Math.sin(i*Math.PI/5),150-118*Math.cos(i*Math.PI/5)]);
+function toG(){
+  const l=+$('tol').value,jr=i=>Math.min(i,10-i),tahu=i=>i==0||(tp?jr(i)<=l:l>=1),n=TI.filter((_,i)=>tahu(i)).length;$('otol').textContent=l;let e='';
+  for(let i=0;i<10;i++)for(let j=i+1;j<10;j++)if(!tp||j-i==1||j-i==9)e+=`<path d="M${TI[i]}L${TI[j]}" stroke="var(--${tahu(i)&&tahu(j)?'aksen':'soft'})" stroke-width="${tp?3:1.2}" opacity="${tahu(i)&&tahu(j)?.7:.35}"/>`;
+  $('tog').innerHTML=e+TI.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="17" fill="var(--${tahu(i)?'aksen':'bg'})" stroke="var(--${tahu(i)?'aksen':'soft'})" stroke-width="3"/>${i?'':`<text x="${x}" y="${y+6}" class="m b" style="fill:var(--bg)">1</text>`}`).join('');
+  $('tos').textContent=(tp?'Cincin (local best): setiap partikel hanya mendengar dua tetangganya. Kabar menyebar perlahan, sehingga kelompok lain masih sempat menjelajahi tempat berbeda. Pencariannya lebih lambat, tetapi lebih sulit terjebak.':'Semua terhubung (global best): kabar dari satu partikel langsung sampai ke seluruh kawanan. Pencariannya cepat, tetapi lebih mudah terjebak.')+` Partikel 1 menemukan tempat bagus. Setelah ${l} langkah, ${n} dari 10 partikel mengetahuinya.`;
+}
+pilih('top',['Semua terhubung','Cincin'],i=>{tp=i;toG()},1);$('tol').oninput=toG;
+
+kuis([
+ {q:'Apa yang diingat setiap partikel pada PSO?',a:['Semua tempat yang pernah didatangi','Tempat terbaik yang pernah ia datangi','Seluruh isi peta'],b:1,
+  p:['Partikel tidak menyimpan seluruh perjalanannya, cukup satu tempat.','','Partikel tidak pernah melihat seluruh peta.'],
+  k:'Ingatan itu disebut pbest. Bersama gbest, ia menentukan arah gerak berikutnya.'},
+ {q:'Kawanan selalu cepat berkumpul di puncak yang salah. Apa yang sebaiknya dicoba?',a:['Menurunkan c₂ atau menambah partikel','Menaikkan c₂','Menurunkan w menjadi 0'],b:0,
+  p:['','Menaikkan c₂ membuat semua partikel makin cepat tertarik ke puncak yang sama.','Tanpa inersia, partikel makin sulit melewati puncak yang salah.'],
+  k:'Tarikan kawanan yang lebih lemah dan partikel yang lebih banyak memberi waktu untuk menjelajah.'},
+ {q:'Masalah mana yang paling wajar diselesaikan dengan PSO?',a:['Melatih bobot model bahasa besar','Mengurutkan kunjungan kurir','Mencari tiga angka pengaturan mesin yang paling hemat listrik'],b:2,
+  p:['Bobotnya berjumlah jutaan dan gradiennya tersedia, jadi ada cara yang lebih cocok.','Kunjungan kurir adalah urutan, bukan angka yang bisa digeser sedikit demi sedikit.',''],
+  k:'PSO cocok untuk sedikit angka yang berkesinambungan. Urutan lebih cocok untuk GA, dan jutaan bobot untuk gradient descent.'}]);
+}
+</script>
+</body>
+</html>

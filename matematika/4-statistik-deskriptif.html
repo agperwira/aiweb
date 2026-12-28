@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Statistik deskriptif</title>
+<meta name="claude:search" content="Materi statistik deskriptif berbahasa Indonesia untuk pemula AI. Pembaca melihat satu gaji besar menarik rata-rata, menyusun simpangan baku langkah demi langkah, mengatur histogram dan diagram kotak, menambah titik untuk mengubah korelasi, dan membandingkan dua nilai ujian dengan skor z. Tampilan putih bersih dengan daftar materi, ilustrasi, kode Python, dan kuis.">
+<meta name="description" content="Lihat satu gaji besar menarik rata-rata, susun simpangan baku, lalu ubah korelasi dengan menambah titik sendiri.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="Simulasi AI">
+<meta property="og:title" content="Statistik deskriptif">
+<meta property="og:description" content="Lihat satu gaji besar menarik rata-rata, susun simpangan baku, lalu ubah korelasi dengan menambah titik sendiri.">
+<link rel="icon" href="../aset/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../aset/gaya.css">
+</head>
+<body data-hal="matematika/4-statistik-deskriptif.html">
+<main>
+
+<section class="hero"><div class="in">
+  <h1>Statistik: meringkas banyak angka dengan jujur</h1>
+  <p class="lead">Sembilan orang bekerja di sebuah toko. Naikkan gaji pemiliknya, lalu perhatikan: siapa yang sebenarnya diwakili oleh "gaji rata-rata"?</p>
+  <div class="panel two">
+    <svg id="gaj" viewBox="0 0 400 300" role="img" aria-label="Sebaran gaji sembilan orang dengan rata-rata dan median"></svg>
+    <div class="stack">
+      <p class="hasil" id="gh"></p><p class="say" id="gs" aria-live="polite"></p>
+      <div><label for="gx">Gaji pemilik toko <output id="ogx"></output></label><input type="range" id="gx" min="4" max="30" value="7"></div>
+      <div class="legenda"><span><i class="bl" style="background:var(--red)"></i>rata-rata</span><span><i class="bl" style="background:var(--aksen)"></i>median</span><span><i class="bl" style="background:var(--sun)"></i>pemilik toko</span></div>
+      <p class="note"><b>Rata-rata</b> (<i>mean</i>) adalah jumlah semua nilai dibagi banyaknya data. <b>Median</b> adalah nilai yang berada tepat di tengah setelah data diurutkan. Data ini contoh.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in wide">
+  <div class="two top">
+    <h2>Simpangan baku: seberapa menyebar datanya</h2>
+    <div><p>Dua kelas bisa punya rata-rata sama, tetapi sangat berbeda. Kelas pertama nilainya seragam, sedangkan kelas kedua ada yang sangat tinggi dan sangat rendah. <b>Simpangan baku</b> mengukur perbedaan itu.</p>
+    <p>Ikuti keempat langkahnya, lalu ubah sebarannya.</p></div>
+  </div>
+  <div class="panel two">
+    <svg id="sim" viewBox="0 0 400 350" role="img" aria-label="Jarak lima nilai dari rata-rata, kuadratnya, dan simpangan baku"></svg>
+    <div class="stack">
+      <div id="sp"></div>
+      <p class="hasil" id="sh"></p><p class="say" id="ss" aria-live="polite"></p>
+      <div><label for="sx">Sebaran nilai <output id="osx"></output></label><input type="range" id="sx" min="0" max="10" value="6"></div>
+      <p class="note">Rata-rata kuadrat selisih disebut <b>varians</b>. Bila datanya hanya sampel, pembaginya biasanya n − 1, bukan n, supaya taksirannya tidak terlalu kecil.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in two">
+  <div class="stack">
+    <svg id="his" viewBox="0 0 400 350" role="img" aria-label="Histogram dan diagram kotak lama menunggu"></svg>
+    <div><label for="hx">Lebar batang <output id="ohx"></output></label><input type="range" id="hx" min="0" max="6" value="4"></div>
+  </div>
+  <div class="stack">
+    <h2>Lihat bentuknya sebelum menghitung</h2>
+    <p>Ini lama menunggu 200 pesanan makanan. <b>Histogram</b> mengelompokkan data ke dalam batang. Bila batangnya terlalu sempit, gambarnya penuh gangguan. Bila terlalu lebar, bentuknya hilang.</p>
+    <p><b>Diagram kotak</b> di bawahnya meringkas data dengan lima angka. Kotaknya memuat separuh data yang berada di tengah, dan garis di dalamnya adalah median.</p>
+    <p class="hasil" id="hh"></p><p id="hs" aria-live="polite"></p>
+  </div>
+</div></section>
+
+<section class="band"><div class="in wide">
+  <div class="two top">
+    <h2>Korelasi: dua hal yang bergerak bersama</h2>
+    <div><p><b>Korelasi</b> (r) bernilai dari −1 sampai 1. Mendekati 1 berarti keduanya naik bersama, mendekati −1 berarti berlawanan, dan 0 berarti tidak ada hubungan <b>lurus</b>.</p>
+    <p>Tekan grafik untuk menambah titik. Buat r mendekati 0,9, lalu coba hancurkan dengan satu titik saja.</p></div>
+  </div>
+  <div class="panel two">
+    <svg id="kor" viewBox="0 0 400 340" role="img" aria-label="Sebaran titik dengan garis kecenderungan"></svg>
+    <div class="stack">
+      <div id="kp"></div>
+      <p class="hasil" id="kh"></p><p class="say" id="ks" aria-live="polite"></p>
+      <div class="row"><button id="k0">Hapus titik terakhir</button><button id="k1">Kosongkan</button></div>
+      <p class="note"><b>Korelasi bukan sebab akibat.</b> Penjualan es krim dan jumlah orang tenggelam bisa naik bersama, tetapi es krim tidak menenggelamkan siapa pun. Keduanya naik karena cuaca panas membuat orang membeli es krim dan berenang.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in two">
+  <div class="stack">
+    <h2>Skor z: membandingkan dua hal yang berbeda ukuran</h2>
+    <p>Mana yang lebih hebat, nilai Matematika atau Bahasa? Bergantung pada teman sekelasnya. <b>Skor z</b> menghitung berapa simpangan baku sebuah nilai berada di atas atau di bawah rata-rata.</p>
+    <p class="rumus">z = (nilai − rata-rata) ÷ simpangan baku</p>
+    <div><label for="z1">Nilai Matematika <output id="oz1"></output></label><input type="range" id="z1" min="40" max="100" value="75"></div>
+    <div><label for="z2">Nilai Bahasa <output id="oz2"></output></label><input type="range" id="z2" min="40" max="100" value="85"></div>
+    <p>Banyak algoritma ML, terutama yang memakai jarak, memerlukan langkah ini. Tanpanya, fitur berangka besar seperti gaji akan menenggelamkan fitur berangka kecil seperti usia.</p>
+  </div>
+  <div class="panel stack">
+    <p class="hasil" id="zh"></p>
+    <svg id="zet" viewBox="0 0 400 330" role="img" aria-label="Sebaran nilai dua mata pelajaran"></svg>
+    <p id="zs" aria-live="polite"></p>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Memilih ringkasan yang tepat</h2>
+  <table class="stackt" style="margin-top:18px">
+    <thead><tr><th>Ukuran</th><th>Menjawab pertanyaan</th><th>Perlu diperhatikan</th></tr></thead>
+    <tbody>
+    <tr><td>Rata-rata</td><td data-l="Menjawab">Berapa bagian tiap orang bila semuanya dibagi rata?</td><td data-l="Perlu diperhatikan">Mudah tertarik oleh nilai ekstrem</td></tr>
+    <tr><td>Median</td><td data-l="Menjawab">Berapa nilai orang yang berada di tengah?</td><td data-l="Perlu diperhatikan">Tidak bisa dipakai untuk menghitung total</td></tr>
+    <tr><td>Simpangan baku</td><td data-l="Menjawab">Seberapa jauh data biasanya dari rata-rata?</td><td data-l="Perlu diperhatikan">Membesar karena satu nilai ekstrem</td></tr>
+    <tr><td>Jangkauan antarkuartil</td><td data-l="Menjawab">Seberapa lebar separuh data yang di tengah?</td><td data-l="Perlu diperhatikan">Mengabaikan ujung data</td></tr>
+    <tr><td>Korelasi</td><td data-l="Menjawab">Apakah dua hal bergerak bersama secara lurus?</td><td data-l="Perlu diperhatikan">Tidak menangkap lengkungan, tidak membuktikan sebab</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section class="band wash"><div class="in two top">
+  <div>
+    <h2>Ringkasan yang sama dalam Python</h2>
+    <p>Data gaji di sini sama dengan simulasi paling atas saat gaji pemilik Rp 30 juta.</p>
+    <button data-salin="kode" style="margin-top:18px">Salin kode</button>
+  </div>
+<pre id="kode"><span class="c"># pip install numpy</span>
+import numpy as np
+
+gaji = np.array([3, 3, 4, 4, 4, 5, 5, 6, 30])
+print("Rata-rata:", round(gaji.mean(), 2))
+print("Median:", np.median(gaji))
+
+nilai = np.array([58, 64, 70, 76, 82])
+print("Varians:", nilai.var())
+print("Simpangan baku:", round(nilai.std(), 2))
+print("Dari sampel (n - 1):", round(nilai.std(ddof=1), 2))
+
+<span class="c"># Skor z: Matematika lalu Bahasa</span>
+print("Skor z:", (75 - 60) / 10, (85 - 80) / 8)
+
+<span class="c"># Korelasi jam belajar dan nilai</span>
+jam = [1, 2, 3, 4, 5]
+print("Korelasi:", np.corrcoef(jam, nilai)[0, 1].round(2))</pre>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Periksa pemahamanmu</h2>
+  <div class="kuis" id="kuis"></div>
+  <p class="tutup"><b>Tantangan:</b> catat lama perjalananmu selama lima hari. Hitung rata-rata, median, dan simpangan bakunya, lalu jelaskan perjalananmu hanya dengan ketiga angka itu.</p>
+</div></section>
+</main>
+
+<script src="../aset/situs.js"></script>
+<script src="../aset/matematika.js"></script>
+<script>
+{
+const jt=(v,d=1)=>`Rp ${koma(v,Number.isInteger(v)?0:d)} juta`;
+/* ---------- Gaji ---------- */
+const GJ=[3,3,4,4,4,5,5,6];
+function gaji(){
+  const p=+$('gx').value,D=[...GJ,p],m=MAT.rata(D),md=MAT.kuantil(D,.5),bw=D.filter(v=>v<m).length,G=MAT.grafik({x:[2,31],y:[0,1],L:14,R:392,T:30,B:214}),n={};
+  $('ogx').textContent=jt(p);
+  $('gaj').innerHTML=G.sumbu([],[])+[5,10,15,20,25,30].map(v=>`<text x="${G.X(v)}" y="286" class="m k">${v}</text>`).join('')+`<text x="203" y="20" class="m k">gaji per bulan (juta rupiah)</text><path d="M${G.X(md)} 62V214" stroke="var(--aksen)" stroke-width="3"/><path d="M${G.X(m)} 62V214" stroke="var(--red)" stroke-width="3" stroke-dasharray="7 5"/>`+D.map((v,i)=>{n[v]=(n[v]||0)+1;return`<circle cx="${G.X(v)}" cy="${212-n[v]*15+6}" r="6.5" fill="var(--${i==8?'sun':'ink'})" stroke="var(--${i==8?'ink':'bg'})" stroke-width="2"/>`}).join('')+`<path d="M${G.X(m)} 218l15 26h-30z" fill="var(--red)"/><path d="M${G.X(md)} 218l9 13l-9 13l-9-13z" fill="var(--aksen)"/>`;
+  $('gh').innerHTML=`<span style="color:var(--red)">Rata-rata ${jt(m)}</span><br><span style="color:var(--aksen)">Median ${jt(md)}</span>`;
+  $('gs').textContent=bw==8?'Delapan dari sembilan orang bergaji di bawah rata-rata! Median tetap menggambarkan karyawan pada umumnya.':m-md>.8?`Rata-rata mulai terseret oleh satu orang. Sudah ${bw} dari 9 orang bergaji di bawahnya, sedangkan median tidak bergerak.`:'Rata-rata dan median masih berdekatan. Terus naikkan gaji pemilik toko.';
+}
+$('gx').oninput=gaji;gaji();
+
+/* ---------- Simpangan baku ---------- */
+let si=0;
+function simpang(){
+  const s=+$('sx').value,dv=[-2,-1,0,1,2].map(k=>k*s),D=dv.map(v=>70+v),vr=MAT.rata(dv.map(v=>v*v)),sb=Math.sqrt(vr),X=v=>200+(v-70)*7,k=3.1;
+  $('osx').textContent=s?`nilai ${D[0]} sampai ${D[4]}`:'semua 70';
+  let h=`<text x="200" y="16" class="m k">rata-rata 70</text><path d="M200 24V176" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 5"/>`+(si==3?`<rect x="${X(70-sb)}" y="24" width="${sb*14}" height="152" fill="var(--sun)" opacity=".45"/>`:'');
+  D.forEach((v,i)=>{const y=40+i*30,l=dv[i];h+=`<path d="M200 ${y}H${X(v)}" stroke="var(--red)" stroke-width="5"/><circle cx="${X(v)}" cy="${y}" r="9" fill="var(--aksen)" stroke="var(--bg)" stroke-width="2"/>`+(l?`<text x="${(l<0?X(v)-16:X(v)+16)}" y="${y+5}" class="${l<0?'e':''} b">${l>0?'+':''}${koma(l,0)}</text>`:'')});
+  if(!si)h+='<text x="200" y="262" class="m k">kuadratnya muncul di langkah 2</text>';
+  if(si>0){let x=6;const by=300;const L=dv.map(v=>Math.abs(v)*k);h+=`<text x="6" y="212" class="k">kuadrat selisih</text>`;L.forEach((w,i)=>{const lb=Math.max(w,24);h+=w?`<rect x="${x+(lb-w)/2}" y="${by-w}" width="${w}" height="${w}" fill="var(--red)" opacity="${si>1?.35:.85}"/>`:`<circle cx="${x+12}" cy="${by-3}" r="3" fill="var(--red)"/>`;h+=`<text x="${x+lb/2}" y="${by+22}" class="m k">${dv[i]**2}</text>`;x+=lb+9});
+    if(si>1){const w=sb*k,cx=346;h+=`<rect x="${cx-w/2}" y="${by-w}" width="${w}" height="${w}" fill="var(--aksen)"/><text x="${cx}" y="${by+22}" class="m b">${koma(vr,0)}</text><text x="${cx}" y="${by+44}" class="m k">varians</text>`+(si==3&&w>14?`<path d="M${cx-w/2} ${by-w-7}H${cx+w/2}" stroke="var(--gold)" stroke-width="5"/><text x="${cx}" y="${by-w-15}" class="m b">${koma(sb,1)}</text>`:'')}}
+  $('sim').innerHTML=h;
+  $('sh').textContent=['Hitung selisih dari rata-rata','Kuadratkan setiap selisih',`Rata-ratakan: varians ${koma(vr,0)}`,`Akarkan: simpangan baku ${koma(sb,1)}`][si];
+  $('ss').textContent=!s?'Semua nilai sama, jadi tidak ada yang menyimpang dari rata-rata.':[`Bila dijumlahkan langsung, selisihnya saling menghapus menjadi nol: ${dv.map((v,i)=>i&&v>=0?'+ '+v:i?'− '+-v:koma(v,0)).join(' ')} = 0.`,'Setelah dikuadratkan, semuanya positif. Setiap kuadrat digambar sebagai persegi, jadi selisih besar terasa jauh lebih berat.',`(${dv.map(v=>v*v).join(' + ')}) ÷ 5 = ${koma(vr,0)}. Satuannya masih kuadrat, jadi sulit dibayangkan.`,`Akar mengembalikan satuannya menjadi nilai ujian. Daerah kuning menunjukkan satu simpangan baku di kiri dan kanan rata-rata.`][si];
+}
+$('sx').oninput=simpang;pilih('sp',['1. Selisih','2. Kuadratkan','3. Rata-ratakan','4. Akarkan'],i=>{si=i;simpang()});
+
+/* ---------- Histogram ---------- */
+const RH=acakan(12),TG=Array.from({length:200},()=>Math.max(3,Math.min(59.9,Math.exp(2.85+normal(RH)*.48)))),LB=[1,2,3,4,5,10,20];
+function histo(){
+  const w=LB[$('hx').value],n=Math.ceil(60/w),H=Array(n).fill(0);TG.forEach(v=>H[Math.floor(v/w)]++);const mx=Math.max(...H),G=MAT.grafik({x:[0,60],y:[0,mx*1.06],L:40,B:220}),[a,b,c]=[.25,.5,.75].map(q=>MAT.kuantil(TG,q)),bts=c+1.5*(c-a),ek=TG.filter(v=>v<=bts),lu=TG.filter(v=>v>bts),lo=Math.min(...TG),hi=Math.max(...ek),y=290,st=mx>60?50:mx>25?20:mx>10?10:5;
+  $('ohx').textContent=w+' menit';
+  $('his').innerHTML=G.sumbu([0,10,20,30,40,50,60],Array.from({length:Math.floor(mx/st)+1},(_,i)=>i*st),'','jumlah pesanan')+H.map((v,i)=>v?`<rect x="${G.X(i*w)+.7}" y="${G.Y(v)}" width="${Math.max(1,G.X(Math.min(60,i*w+w))-G.X(i*w)-1.4)}" height="${G.B-G.Y(v)}" fill="var(--aksen)"/>`:'').join('')+
+  `<path d="M${G.X(lo)} ${y}H${G.X(a)}M${G.X(c)} ${y}H${G.X(hi)}M${G.X(lo)} ${y-10}v20M${G.X(hi)} ${y-10}v20" stroke="var(--ink)" stroke-width="2.5"/><rect x="${G.X(a)}" y="${y-20}" width="${G.X(c)-G.X(a)}" height="40" fill="var(--field)" stroke="var(--ink)" stroke-width="2.5"/><path d="M${G.X(b)} ${y-20}v40" stroke="var(--red)" stroke-width="4"/>`+lu.map(v=>`<circle cx="${G.X(v)}" cy="${y}" r="4.5" fill="none" stroke="var(--ink)" stroke-width="2"/>`).join('')+`<text x="${(G.L+G.R)/2}" y="340" class="m k">lama menunggu (menit)</text>`;
+  $('hh').textContent=w<=1?'Terlalu sempit':w>=20?'Terlalu lebar':'Miring ke kanan';
+  $('hs').textContent=(w<=1?'Batangnya naik turun tidak beraturan, padahal itu hanya kebetulan. ':w>=20?'Hampir semua data masuk ke satu batang, jadi bentuknya hilang. ':'Kebanyakan pesanan cepat datang, tetapi ada ekor panjang di kanan. ')+`Separuh pesanan tiba dalam ${koma(a,0)} sampai ${koma(c,0)} menit, dengan median ${koma(b,0)} menit. Ada ${lu.length} pesanan yang jauh lebih lama, digambar sebagai lingkaran.`;
+}
+$('hx').oninput=histo;histo();
+
+/* ---------- Korelasi ---------- */
+const buat=(n,s,f)=>{const R=acakan(s);return Array.from({length:n},(_,i)=>f(R,i).map(v=>Math.max(3,Math.min(97,v))))},KR=[['Naik bersama',()=>buat(24,3,R=>{const x=10+R()*80;return[x,x*.8+10+normal(R)*9]})],['Berlawanan',()=>buat(24,9,R=>{const x=10+R()*80;return[x,88-x*.75+normal(R)*10]})],['Melengkung',()=>buat(25,4,(R,i)=>{const x=6+i*3.67;return[x,12+(x-50)**2/28+normal(R)*3]})],['Satu pencilan',()=>[...buat(14,21,R=>[22+normal(R)*7,24+normal(R)*7]),[93,92]]]];let KT=[],ub=0,kw=0;
+function korel(){
+  const G=MAT.grafik({x:[0,100],y:[0,100],L:16,R:394,T:10,B:320}),n=KT.length,mx=n?MAT.rata(KT.map(p=>p[0])):0,my=n?MAT.rata(KT.map(p=>p[1])):0;let a=0,b=0,c=0;KT.forEach(([x,y])=>{a+=(x-mx)*(y-my);b+=(x-mx)**2;c+=(y-my)**2});
+  const ada=n>1&&b>1e-9&&c>1e-9,r=ada?a/Math.sqrt(b*c):0,m=a/b,A=Math.abs(r);
+  $('kor').innerHTML=`<rect x="16" y="10" width="378" height="310" rx="6" fill="var(--wash)"/>`+(ada?G.kurva(x=>my+m*(x-mx),'ink',2.5,'stroke-dasharray="8 6"'):'')+KT.map(([x,y],i)=>`<circle cx="${G.X(x).toFixed(1)}" cy="${G.Y(y).toFixed(1)}" r="7" fill="var(--${i>=n-ub||(kw==3&&i==14)?'red':'aksen'})" stroke="var(--bg)" stroke-width="2"/>`).join('')+(n?'':'<text x="205" y="170" class="m k">tekan untuk menambah titik</text>');
+  $('kh').textContent=ada?`r = ${koma(r)}`:'Belum cukup titik';
+  $('ks').textContent=!ada?'Korelasi memerlukan sedikitnya dua titik yang berbeda letak.':!ub&&kw==2?'Hampir nol, padahal polanya jelas sekali! Korelasi hanya melihat hubungan lurus. Karena itu, selalu gambar datanya.':!ub&&kw==3?'Tampak kuat, padahal hanya karena satu titik merah di pojok. Kelompok lainnya hampir tidak berpola.':A>.8?`Hubungan lurus yang kuat, ${r>0?'keduanya naik bersama':'yang satu naik saat yang lain turun'}.`:A>.4?'Ada kecenderungan, tetapi titiknya cukup menyebar.':'Hubungan lurusnya lemah atau tidak ada.';
+  $('k0').disabled=$('k1').disabled=!n;
+}
+pilih('kp',KR.map(k=>k[0]),i=>{KT=KR[i][1]();ub=0;kw=i;korel()});
+MAT.klik($('kor'),(x,y)=>{KT.push([Math.max(1,Math.min(99,(x-16)/3.78)),Math.max(1,Math.min(99,(320-y)/3.1))]);ub++;korel()});
+$('k0').onclick=()=>{KT.pop();if(ub)ub--;else kw=-1;korel()};$('k1').onclick=()=>{KT=[];ub=0;kw=-1;korel()};
+
+/* ---------- Skor z ---------- */
+function skor(){
+  const a=+$('z1').value,b=+$('z2').value,za=(a-60)/10,zb=(b-80)/8;$('oz1').textContent=a;$('oz2').textContent=b;
+  const g=(T,B,m,s,v,w,n)=>{const G=MAT.grafik({x:[30,105],y:[0,.055],L:10,R:390,T,B}),f=x=>MAT.lonceng(x,m,s);return G.kurva(f,w,3)+`<path d="M${G.L} ${B}H${G.R}" stroke="var(--ink)" stroke-width="1.5"/><path d="M${G.X(m)} ${B}V${G.Y(f(m))}" stroke="var(--soft)" stroke-dasharray="4 5"/>${[n,'rata-rata '+m,'simpangan '+s].map((t,i)=>`<text x="${m<70?390:12}" y="${T+20+i*20}" class="${m<70?'e':''} ${i?'k':'b'}" ${i?'':`style="fill:var(--${w})"`}>${t}</text>`).join('')}`+[40,60,80,100].map(t=>`<text x="${G.X(t)}" y="${B+20}" class="m k">${t}</text>`).join('')+`<path d="M${G.X(v)} ${B}V${B-52}" stroke="var(--ink)" stroke-width="3"/><circle cx="${G.X(v)}" cy="${B-58}" r="9" fill="var(--sun)" stroke="var(--ink)" stroke-width="3"/>`};
+  $('zet').innerHTML=g(4,136,60,10,a,'aksen','Matematika')+g(172,304,80,8,b,'red','Bahasa');
+  const s=Math.abs(za-zb)<.05;
+  $('zh').textContent=s?'Keduanya sama istimewanya':`${za>zb?'Matematika':'Bahasa'} lebih istimewa`;
+  $('zs').textContent=`Matematika: z = (${a} − 60) ÷ 10 = ${koma(za)}. Bahasa: z = (${b} − 80) ÷ 8 = ${koma(zb)}. `+(!s&&(za>zb)!=(a>b)&&a!=b?`Nilai ${za>zb?'Matematika':'Bahasa'} memang lebih kecil, tetapi posisinya lebih tinggi dibandingkan teman sekelas.`:'');
+}
+$('z1').oninput=$('z2').oninput=skor;skor();
+
+kuis([
+ {q:'Harga rumah di sebuah kompleks: empat rumah Rp 500 juta dan satu rumah Rp 10 miliar. Ukuran mana yang lebih menggambarkan rumah pada umumnya?',a:['Rata-rata','Median','Simpangan baku'],b:1,
+  p:['Rata-ratanya Rp 2,4 miliar. Adakah rumah yang harganya mendekati itu?','','Simpangan baku mengukur sebaran, bukan harga yang khas.'],
+  k:'Mediannya Rp 500 juta, sama dengan kebanyakan rumah. Satu rumah mewah menarik rata-rata menjadi Rp 2,4 miliar.'},
+ {q:'Korelasi antara dua hal bernilai 0,02. Apa kesimpulan yang aman?',a:['Keduanya pasti tidak berhubungan','Salah satunya menyebabkan yang lain','Tidak ada hubungan lurus yang berarti'],b:2,
+  p:['Ingat pola melengkung pada simulasi: r hampir nol, tetapi hubungannya jelas.','Korelasi sebesar apa pun tidak membuktikan sebab akibat.',''],
+  k:'Bisa jadi ada hubungan melengkung. Gambar datanya sebelum menyimpulkan.'},
+ {q:'Skor z sebuah nilai adalah −2. Artinya?',a:['Nilainya dua simpangan baku di bawah rata-rata','Nilainya minus dua','Nilainya dua poin di bawah rata-rata'],b:0,
+  p:['','Skor z adalah posisi terhadap rata-rata, bukan nilai aslinya.','Satuannya bukan poin. Ingat pembagi pada rumusnya.'],
+  k:'Pembaginya adalah simpangan baku, jadi z = −2 berarti dua simpangan baku di bawah rata-rata.'}]);
+}
+</script>
+</body>
+</html>

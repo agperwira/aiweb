@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Proyek: penyortir buah</title>
+<meta name="claude:search" content="Bab proyek computer vision berbahasa Indonesia. Pembaca melabeli foto tomat, melatih penyortir buah matang, lalu mengujinya di alas dan cahaya berbeda untuk melihat model yang menghafal warna alasnya, memperbaikinya, dan menghitung biaya kesalahannya. Tampilan putih bersih dengan daftar materi, kode Python, dan kuis.">
+<meta name="description" content="Labeli foto tomat, latih penyortirnya, lalu temukan mengapa ia gagal begitu alas fotonya diganti.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="Simulasi AI">
+<meta property="og:title" content="Proyek: penyortir buah">
+<meta property="og:description" content="Labeli foto tomat, latih penyortirnya, lalu temukan mengapa ia gagal begitu alas fotonya diganti.">
+<link rel="icon" href="../aset/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../aset/gaya.css">
+</head>
+<body data-hal="cv/6-proyek-penyortir.html">
+<main>
+
+<section class="hero"><div class="in">
+  <h1>Proyek: menyortir tomat matang</h1>
+  <p class="lead">Ini dua belas foto tomat untuk melatih penyortir otomatis. Tekan setiap foto untuk memberi label, lalu latih modelnya. Setelah itu, kita uji di tempat lain.</p>
+  <div class="panel two top">
+    <div class="stack">
+      <div id="ft" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"></div>
+      <div class="row"><button id="fi">Labeli sisanya</button><button id="fh">Hapus label</button></div>
+    </div>
+    <div class="stack">
+      <p class="hasil" id="fj"></p>
+      <button class="main" id="fl">Latih model</button>
+      <div class="bars" id="fb"></div>
+      <p id="fs" class="say" aria-live="polite"></p>
+      <p class="note">Fotonya gambar buatan berukuran 16 × 16 titik. Modelnya sungguh dilatih di perangkatmu, lalu diuji pada 100 foto baru untuk setiap keadaan.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <div>
+    <h2>Model mengambil jalan pintas</h2>
+    <p>Semua tomat matang difoto di atas kain biru, dan semua tomat mentah di atas kain putih. Bagi model, membedakan warna kain lebih mudah daripada memperhatikan buahnya. Jawabannya tetap benar, sampai kainnya diganti.</p>
+    <p>Masalah ini juga terjadi pada proyek sungguhan. Model bisa belajar dari tanda air, jenis kamera, atau rumah sakit asal foto, bukan dari hal yang ingin kita kenali. Peristiwa ini disebut <b>shortcut learning</b>.</p>
+  </div>
+  <div class="stack">
+    <div class="tiga"><div><h3>Rata-rata foto matang</h3><canvas class="piksel" id="r1"></canvas></div><div><h3>Rata-rata foto mentah</h3><canvas class="piksel" id="r0"></canvas></div></div>
+    <p>Bila semua foto latihan ditumpuk, perbedaan yang paling luas adalah kainnya.</p>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in wide">
+  <div class="two top"><h2>Perbaiki datanya, bukan hanya modelnya</h2><p>Modelnya tetap sama. Yang kamu ubah hanya cara mengumpulkan dan menyiapkan foto. Cari susunan yang baik di semua keadaan.</p></div>
+  <div class="panel two top">
+    <div class="stack">
+      <div><h3 style="margin-bottom:8px">Alas foto</h3><div id="lc"></div></div>
+      <div><h3 style="margin-bottom:8px">Cahaya saat latihan</h3><div id="lh"></div></div>
+      <div><h3 style="margin-bottom:8px">Bagian yang dipakai</h3><div id="lp"></div></div>
+      <div><label for="ln">Jumlah foto latihan <output id="oln"></output></label><input type="range" id="ln" min="1" max="10" value="2"></div>
+      <h3>Contoh foto latihan</h3>
+      <div id="lf" style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px"></div>
+    </div>
+    <div class="stack">
+      <div class="bars" id="lb"></div>
+      <p id="ls" class="say" aria-live="polite"></p>
+      <div class="two" style="grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:18px"><canvas class="piksel" id="lw" role="img" aria-label="Peta bagian gambar yang paling berpengaruh"></canvas><p id="lws"></p></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <div>
+    <h2>Kapan sebaiknya bertanya kepada manusia?</h2>
+    <p>Sebagian tomat memang setengah matang. Daripada memaksa model menebak, buah yang meragukan bisa diserahkan kepada petugas. Pemeriksaan memerlukan biaya, begitu juga kesalahan.</p>
+    <p>Di simulasi ini, satu salah sortir merugikan Rp2.000. Cari batas keyakinan dengan biaya terendah.</p>
+    <p class="hasil" id="mh" style="margin-top:18px"></p>
+    <p id="ms" class="say" aria-live="polite"></p>
+  </div>
+  <div class="panel stack">
+    <div><label for="mk">Batas keyakinan model <output id="omk"></output></label><input type="range" id="mk" min="50" max="99" value="50"></div>
+    <div><label for="mb">Biaya memeriksa satu buah <output id="omb"></output></label><input type="range" id="mb" min="100" max="1500" step="100" value="300"></div>
+    <div class="bars" id="mr"></div>
+    <svg id="mg" viewBox="0 0 440 170" role="img" aria-label="Biaya menurut batas keyakinan"></svg>
+  </div>
+</div></section>
+
+<section class="band field"><div class="in">
+  <h2>Membuatnya dengan foto sungguhan</h2>
+  <table class="stackt" style="margin-top:18px">
+    <thead><tr><th>Tahap</th><th>Yang dikerjakan</th><th>Jebakannya</th></tr></thead>
+    <tbody>
+    <tr><td>Tentukan tujuan</td><td data-l="Kerjakan">Tulis arti "matang" dengan contoh foto</td><td data-l="Jebakan">Dua orang memberi label berbeda pada buah yang sama</td></tr>
+    <tr><td>Kumpulkan foto</td><td data-l="Kerjakan">Ubah alas, jam, sudut, dan kamera untuk setiap kelas</td><td data-l="Jebakan">Satu kelas selalu difoto di tempat yang sama</td></tr>
+    <tr><td>Pisahkan data uji</td><td data-l="Kerjakan">Pisahkan menurut hari atau tempat, bukan secara acak</td><td data-l="Jebakan">Foto buah yang sama ada di latihan dan di ujian</td></tr>
+    <tr><td>Latih</td><td data-l="Kerjakan">Mulai dari model yang sudah terlatih, lalu sesuaikan (<i>transfer learning</i>)</td><td data-l="Jebakan">Melatih dari nol dengan sedikit foto</td></tr>
+    <tr><td>Periksa kesalahan</td><td data-l="Kerjakan">Lihat satu per satu foto yang salah ditebak</td><td data-l="Jebakan">Hanya melihat angka akurasinya</td></tr>
+    <tr><td>Pakai dan pantau</td><td data-l="Kerjakan">Simpan contoh yang meragukan untuk latihan berikutnya</td><td data-l="Jebakan">Menganggap pekerjaannya sudah selesai</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:18px">Cara membaca precision, recall, dan jenis kesalahan lainnya ada di <a href="../dasar/3-evaluasi-model.html">Evaluasi model</a>.</p>
+</div></section>
+
+<section class="band wash"><div class="in two top">
+  <div>
+    <h2>Membuktikan jalan pintas dalam Python</h2>
+    <p>Kode ini mengulang percobaannya dengan foto tiruan. Untuk memakai foto sendiri, ganti fungsi <b>foto</b> dengan pembacaan gambar dari foldermu, dan pertahankan ketiga pengujiannya.</p>
+    <button data-salin="kode" style="margin-top:18px">Salin kode</button>
+  </div>
+<pre id="kode"># pip install numpy
+import numpy as np
+
+acak = np.random.default_rng(3)
+kain = {"biru": (74, 118, 186), "putih": (234, 234, 228),
+        "kayu": (168, 122, 80), "abu": (128, 132, 138)}
+y, x = np.mgrid[:16, :16]
+
+def foto(matang, alas):
+    gambar = np.ones((16, 16, 3)) * kain[alas]
+    cx, cy = acak.uniform(6.5, 9.5, 2)
+    buah = (x - cx) ** 2 + (y - cy) ** 2 &lt;= 4.2 ** 2
+    gambar[buah] = (195, 75, 48) if matang else (130, 150, 60)
+    return ((gambar + acak.normal(0, 10, gambar.shape)) / 255 - 0.5).ravel()
+
+def data(n, alas):
+    label = np.arange(n) % 2
+    return np.array([foto(m, alas(m)) for m in label]), label
+
+def latih(X, t, langkah=600, laju=0.02):
+    w, b = np.zeros(X.shape[1]), 0.0
+    for _ in range(langkah):
+        beda = 1 / (1 + np.exp(-(X @ w + b))) - t
+        w -= laju * (X.T @ beda / len(t) + 0.01 * w)
+        b -= laju * beda.mean()
+    return w, b
+
+terpisah = lambda m: "biru" if m else "putih"
+tertukar = lambda m: "putih" if m else "biru"
+campur = lambda m: acak.choice(["biru", "putih", "abu"])
+
+for nama, alas in [("alas terpisah", terpisah), ("alas dicampur", campur)]:
+    w, b = latih(*data(200, alas))
+    for uji, a in [("sama", terpisah), ("ditukar", tertukar), ("kayu", lambda m: "kayu")]:
+        X, t = data(200, a)
+        print(f"{nama}, uji {uji}: {((X @ w + b &gt; 0) == t).mean():.0%}")</pre>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Periksa pemahamanmu</h2>
+  <div class="kuis" id="kuis"></div>
+  <p class="tutup"><b>Tantangan akhir:</b> pilih dua benda di rumahmu dan ambil 20 foto untuk masing-masing. Tulis dulu tiga jalan pintas yang mungkin dipakai model, lalu atur cara memotretmu supaya jalan pintas itu tertutup.</p>
+</div></section>
+</main>
+
+<script src="../aset/situs.js"></script>
+<script src="../aset/visi.js"></script>
+<script>
+{
+/* ---------- Foto tomat buatan, 16 × 16 titik berwarna ---------- */
+const N=16,LT={biru:[74,118,186],putih:[234,234,228],kayu:[168,122,80],hijau:[86,142,92],abu:[128,132,138],kuning:[232,196,96]},LN=Object.keys(LT);
+/* m: tingkat matang 0 (hijau) sampai 1 (merah). terang: pengali cahaya */
+function potret(R,m,latar,terang=1,kuning=0){
+  const x=8+(R()-.5)*3,y=8+(R()-.5)*3,r=3.7+R()*1.1,L=LT[latar],px=new Float32Array(N*N*3),c=[122+(204-122)*m,160+(62-160)*m,62+(46-62)*m],g=(R()-.5)*22;
+  for(let i=0;i<N*N;i++){const a=i%N+.5-x,b=(i/N|0)+.5-y,d=Math.hypot(a,b),k=d<=r?1-.28*d/r+.3*Math.exp(-((a+1.2)**2+(b+1.4)**2)):1,w=d<=r?(b<-r+1.5&&Math.abs(a)<1.1?[70,110,50]:c):L,n=normal(R)*8+(d>r?g:0);
+    for(let j=0;j<3;j++)px[i*3+j]=Math.max(0,Math.min(255,(w[j]*k+n)*terang*[1+.35*kuning,1-.05*kuning,1-.5*kuning][j]))}
+  return px;
+}
+const fitur=(px,potong)=>Array.from(px,(v,i)=>{const p=i/3|0,x=p%N,y=p/N|0;return potong&&(x<5||x>10||y<5||y>10)?0:v/255-.5});
+/* Buah mentah bernilai 0 sampai 0,4 dan buah matang 0,6 sampai 1 */
+const tk=(R,y)=>y?1-R()*.4:R()*.4;
+const UJI=[['Seperti saat latihan',(R,y)=>potret(R,tk(R,y),y?'biru':'putih')],['Alas ditukar',(R,y)=>potret(R,tk(R,y),y?'putih':'biru')],['Alas kayu',(R,y)=>potret(R,tk(R,y),'kayu')],['Kayu, cahaya redup',(R,y)=>potret(R,tk(R,y),'kayu',.45)],['Kayu, lampu kuning',(R,y)=>potret(R,tk(R,y),'kayu',.9,1)]];
+const FU=UJI.map(([,f],j)=>{const R=acakan(900+j);return Array.from({length:100},(_,i)=>({y:i%2,px:f(R,i%2)}))});
+const nilai=(md,potong)=>FU.map(F=>F.filter(f=>(md.p(fitur(f.px,potong))>.5)==!!f.y).length/F.length);
+function kumpul(n,campur,cahaya,seed=5){const R=acakan(seed);return Array.from({length:n},(_,i)=>{const m=i%2,l=campur?LN[[0,1,3,4,5][R()*5|0]]:m?'biru':'putih';return{y:m,px:potret(R,tk(R,m),l,cahaya?.4+R()*.85:.95+R()*.1,cahaya?R():0)}})}
+const latih=(D,potong)=>VISI.belajar(D.map(d=>fitur(d.px,potong)),D.map(d=>d.y),{langkah:150,laju:.02,l2:.01});
+const muat=(e,px)=>VISI.warnai(e,N,N,i=>[px[i*3],px[i*3+1],px[i*3+2]]);
+const hasil=(a,n=5)=>batang(a.slice(0,n).map((v,i)=>[UJI[i][0],v,pc(v)+'%',v>=.9?'leaf':v>=.7?'gold':'red']));
+
+/* ---------- Melabeli sendiri. Alasnya terpisah menurut kelas ---------- */
+const D12=(()=>{const D=kumpul(12,0,0,5),R=acakan(8);for(let i=11;i;i--){const j=R()*(i+1)|0;[D[i],D[j]]=[D[j],D[i]]}return D})();
+let lbl=Array(12).fill(null),sudah=null;
+$('ft').innerHTML=D12.map((_,i)=>`<button type="button" style="padding:6px;display:grid;gap:4px;font-size:14px"><canvas class="piksel"></canvas><span></span></button>`).join('');
+[...$('ft').children].forEach((b,i)=>{muat(b.firstChild,D12[i].px);b.onclick=()=>{lbl[i]=lbl[i]==1?0:1;sudah=null;label()}});
+function label(){
+  [...$('ft').children].forEach((b,i)=>{const l=lbl[i];b.lastChild.textContent=l==null?'?':l?'Matang':'Mentah';b.setAttribute('aria-label',`Foto ${i+1}, label: ${l==null?'belum ada':l?'matang':'mentah'}`);b.style.borderColor=l==null?'':l?'var(--red)':'var(--leaf)'});
+  const n=lbl.filter(l=>l!=null).length,dua=lbl.includes(0)&&lbl.includes(1);$('fl').disabled=n<12||!dua;$('fi').disabled=n==12;$('fh').disabled=!n;
+  $('fj').textContent=n<12?`${n} dari 12 foto sudah dilabeli`:dua?'Siap dilatih':'Model perlu contoh dari kedua kelas';
+  $('fb').innerHTML=sudah?hasil(sudah,3):'';const s=D12.filter((d,i)=>lbl[i]!=d.y).length;
+  $('fs').textContent=!sudah?'Tekan sekali untuk Matang, dan sekali lagi untuk Mentah.':s==12?'Semua labelmu terbalik, dan model menirunya dengan patuh.':s>2?`Ada ${s} label yang berbeda dari kunci. Model belajar dari label apa adanya, termasuk yang keliru.`:sudah[0]>.9&&sudah[1]<.5?'Hebat di tempat latihan, tetapi hampir selalu salah saat alasnya ditukar. Perhatikan lagi foto latihannya. Apa yang sama pada semua tomat matang?':'Bandingkan ketiga keadaan itu. Apa yang berubah selain buahnya?';
+}
+$('fi').onclick=()=>{lbl=lbl.map((l,i)=>l??D12[i].y);sudah=null;label()};$('fh').onclick=()=>{lbl.fill(null);sudah=null;label()};
+$('fl').onclick=()=>{sudah=nilai(latih(D12.map((d,i)=>({px:d.px,y:lbl[i]})),false),false);label()};label();
+for(const k of [0,1]){const D=D12.filter(d=>d.y==k),s=new Float32Array(N*N*3);D.forEach(d=>d.px.forEach((v,i)=>s[i]+=v/D.length));muat($('r'+k),s)}
+
+/* ---------- Memperbaiki data ---------- */
+let lc=0,lh=0,lp=0,siap=false;
+function lab(){
+  if(!siap)return;const n=$('ln').value*10,D=kumpul(n,lc,lh),m=latih(D,lp),a=nilai(m,lp),r=Math.min(...a);$('oln').textContent=n;
+  $('lf').innerHTML='<canvas class="piksel"></canvas>'.repeat(6);[...$('lf').children].forEach((c,i)=>{const p=D[i].px;muat(c,lp?p.map((v,q)=>{const t=q/3|0,x=t%N,y=t/N|0;return x<5||x>10||y<5||y>10?128:v}):p)});
+  $('lb').innerHTML=hasil(a);
+  $('ls').textContent=r>=.9?'Berhasil. Model bekerja baik di semua keadaan, walaupun alas kayunya tidak pernah dilihat saat latihan.':!lc&&!lp?'Alasnya masih membocorkan jawaban. Menambah foto dengan cara yang sama tidak menolong.':n<50?'Sudah lebih baik, tetapi fotonya masih sedikit. Coba tambah jumlahnya.':!lh?'Alasnya sudah teratasi. Sekarang perhatikan hasil pada cahaya yang berbeda.':'Hampir. Coba tambah foto atau ubah satu pilihan lagi.';
+  const w=Array.from({length:N*N},(_,i)=>Math.hypot(m.w[i*3],m.w[i*3+1],m.w[i*3+2])),mx=Math.max(...w),t=w.reduce((x,y)=>x+y),d=w.reduce((s,v,i)=>s+(Math.hypot(i%N-7.5,(i/N|0)-7.5)<4.6?v:0),0)/t;
+  VISI.warnai($('lw'),N,N,i=>{const v=w[i]/mx;return[21+v*226,34+v*181,49+v*67]});
+  $('lws').textContent=`Kuning berarti sangat berpengaruh. Sekitar ${pc(d)}% pengaruhnya berasal dari daerah tempat buah biasanya berada.`;
+}
+pilih('lc',['Terpisah per kelas','Dicampur'],i=>{lc=i;lab()});pilih('lh',['Selalu sama','Diubah-ubah'],i=>{lh=i;lab()});pilih('lp',['Seluruh foto','Hanya bagian buah'],i=>{lp=i;lab()});$('ln').oninput=lab;siap=true;lab();
+
+/* ---------- Menyerahkan yang meragukan ---------- */
+const MD=latih(kumpul(100,1,1),1),BU=(()=>{const R=acakan(41);return Array.from({length:500},()=>{const t=R(),p=MD.p(fitur(potret(R,t,LN[R()*5|0],.6+R()*.6,R()*.6),1));return{y:t>.5,p,k:Math.max(p,1-p)}})})();
+const hitung=(t,b)=>{let s=0,o=0;for(const u of BU){if(u.k<t)o++;else s+=(u.p>.5)!=u.y}return{s:s/5,o:o/5,b:(s*2000+o*b)/5}};
+function serah(){
+  const t=$('mk').value/100,b=+$('mb').value,h=hitung(t,b),A=Array.from({length:50},(_,i)=>hitung(.5+i/100,b).b),mn=Math.min(...A),im=A.indexOf(mn),mx=Math.max(...A)*1.05,X=i=>12+i*8.5,Y=v=>138-v/mx*122,rp=v=>'Rp'+Math.round(v/100).toLocaleString('id')+(Math.round(v/100)?'00':'');
+  $('omk').textContent=pc(t)+'%';$('omb').textContent='Rp'+b.toLocaleString('id');$('mr').innerHTML=batang([['Diputuskan sendiri',(100-h.o)/100,Math.round(100-h.o)+'%','aksen'],['Diperiksa manusia',h.o/100,Math.round(h.o)+'%','gold'],['Salah sortir',h.s/100,koma(h.s,1)+'%','red']]);
+  $('mg').innerHTML=`<path d="M12 138H430" stroke="var(--line)" stroke-width="2"/><path d="${A.map((v,i)=>`${i?'L':'M'}${X(i)} ${Y(v)}`).join('')}" fill="none" stroke="var(--aksen)" stroke-width="3.500"/><circle cx="${X(Math.round(t*100)-50)}" cy="${Y(h.b)}" r="8" fill="var(--red)"/><text x="12" y="162" class="k">50%</text><text x="428" y="162" class="e k">99%</text><text x="220" y="162" class="m k">batas keyakinan</text>`;
+  $('mh').textContent=`Biaya Rp${(Math.round(h.b/100)*100).toLocaleString('id')} per 100 buah`;
+  $('ms').textContent=h.b<=mn*1.03?(im<2?'Ini sudah yang termurah. Memeriksa terlalu mahal, jadi biarkan model memutuskan sendiri.':'Ini sudah mendekati biaya terendah. Buah yang jelas diputuskan model, dan yang meragukan diperiksa manusia.'):t*100-50<im?'Masih terlalu banyak salah sortir. Naikkan batasnya.':'Terlalu banyak buah yang diperiksa manusia. Turunkan batasnya.';
+}
+$('mk').oninput=$('mb').oninput=serah;serah();
+
+kuis([
+ {q:'Penyortirmu mencapai 100% pada foto latihan, lalu gagal saat alasnya diganti. Apa penyebab yang paling mungkin?',a:['Fotonya terlalu tajam','Model belajar mengenali alas, bukan buahnya','Tomatnya berubah warna'],b:1,
+  p:['Ketajaman tidak berubah di antara kedua pengujian itu. Apa yang berubah?','','Buahnya berasal dari jenis yang sama. Yang diganti hanya alasnya.'],
+  k:'Alasnya selalu sejalan dengan label, sehingga menjadi petunjuk yang paling mudah.'},
+ {q:'Kamu memotret setiap tomat lima kali. Bagaimana cara membagi data uji yang jujur?',a:['Mengacak semua foto, lalu mengambil 20%','Memakai foto latihan yang paling jelas','Semua foto dari satu tomat masuk ke kelompok yang sama'],b:2,
+  p:['Foto tomat yang sama bisa muncul di latihan dan di ujian. Apa akibatnya?','Menguji dengan foto latihan sama seperti memberikan bocoran soal.',''],
+  k:'Dengan begitu, model diuji pada tomat yang benar-benar belum pernah dilihatnya.'},
+ {q:'Biaya pemeriksaan manusia naik mendekati kerugian akibat salah sortir. Apa yang sebaiknya dilakukan pada batas keyakinan?',a:['Diturunkan, supaya lebih sedikit yang diperiksa','Dinaikkan sampai 99%','Tidak ada pengaruhnya'],b:0,
+  p:['','Batas 99% membuat hampir semua buah diperiksa, padahal biayanya sedang mahal.','Coba geser biayanya pada simulasi, lalu lihat letak titik terendahnya.'],
+  k:'Bila memeriksa hampir semahal kesalahannya, pemeriksaan hanya layak untuk buah yang sangat meragukan.'}]);
+}
+</script>
+</body>
+</html>

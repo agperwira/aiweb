@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vektor dan matriks</title>
+<meta name="claude:search" content="Materi vektor dan matriks (aljabar linear dasar) berbahasa Indonesia untuk pemula AI. Pembaca mengantar paket dengan dua vektor, mencari minuman yang cocok lewat perkalian titik, membandingkan dua cara mengukur jarak, mengubah bentuk huruf dengan matriks, dan mengalikan matriks sel demi sel. Tampilan putih bersih dengan daftar materi, ilustrasi, kode Python, dan kuis.">
+<meta name="description" content="Antar paket dengan dua vektor, cari minuman yang cocok lewat perkalian titik, lalu ubah bentuk gambar dengan matriks.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="Simulasi AI">
+<meta property="og:title" content="Vektor dan matriks">
+<meta property="og:description" content="Antar paket dengan dua vektor, cari minuman yang cocok lewat perkalian titik, lalu ubah bentuk gambar dengan matriks.">
+<link rel="icon" href="../aset/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../aset/gaya.css">
+</head>
+<body data-hal="matematika/1-vektor-matriks.html">
+<main>
+
+<section class="hero"><div class="in">
+  <h1>Vektor: sederet angka yang menjadi arah</h1>
+  <p class="lead">Kurir ini hanya mengenal dua gerakan, <b>a</b> dan <b>b</b>. Tentukan berapa kali tiap gerakan dilakukan supaya paketnya sampai di rumah tujuan. Angka minus berarti bergerak mundur.</p>
+  <div class="panel two">
+    <svg id="kur" viewBox="0 0 400 400" role="img" aria-label="Peta kurir dengan dua vektor gerakan"></svg>
+    <div class="stack">
+      <div id="tuj"></div>
+      <p class="hasil" id="kuh"></p><p class="say" id="kus" aria-live="polite"></p>
+      <div><label for="ka">Gerakan a <output id="oka"></output></label><input type="range" id="ka" min="-3" max="3" value="1"></div>
+      <div><label for="kb">Gerakan b <output id="okb"></output></label><input type="range" id="kb" min="-3" max="3" value="0"></div>
+      <p class="rumus" id="kur2"></p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <div>
+    <h2>Apa pun bisa ditulis sebagai vektor</h2>
+    <p><b>Vektor</b> adalah deretan angka yang urutannya bermakna. Vektor (3, 4) bisa berarti "3 langkah ke kanan, 4 langkah ke atas". Bisa juga berarti hal lain, asalkan kita sepakat arti tiap posisinya.</p>
+    <p>Di tabel ini, setiap minuman ditulis sebagai tiga angka dari 0 sampai 5: manis, pahit, dan asam. Bagi AI, kata, gambar, dan pelanggan juga menjadi deretan angka seperti ini, hanya jauh lebih panjang.</p>
+  </div>
+  <div class="scroll"><table id="min"></table></div>
+</div></section>
+
+<section class="band wash"><div class="in wide">
+  <div class="two top">
+    <h2>Perkalian titik: mengukur kecocokan</h2>
+    <div><p>Seleramu juga sebuah vektor. Untuk menilai kecocokan, kalikan angka yang posisinya sama, lalu jumlahkan. Inilah <b>perkalian titik</b> (<i>dot product</i>).</p>
+    <p>Makin besar hasilnya, makin searah seleramu dengan minuman itu. Angka minus berarti kamu tidak suka rasa tersebut.</p></div>
+  </div>
+  <div class="panel two">
+    <div class="stack">
+      <div><label for="s1">Suka manis <output id="os1"></output></label><input type="range" id="s1" min="-5" max="5" value="2"></div>
+      <div><label for="s2">Suka pahit <output id="os2"></output></label><input type="range" id="s2" min="-5" max="5" value="-3"></div>
+      <div><label for="s3">Suka asam <output id="os3"></output></label><input type="range" id="s3" min="-5" max="5" value="4"></div>
+    </div>
+    <div class="stack">
+      <p class="hasil" id="sh"></p>
+      <div class="bars" id="sb"></div>
+      <p class="rumus" id="sr"></p>
+      <p class="note">Data ini contoh. Satu neuron menghitung hal yang sama: masukan dikali bobot, lalu dijumlahkan.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <svg id="jar" viewBox="0 0 400 300" role="img" aria-label="Jarak lurus dan jarak lewat jalan"></svg>
+  <div class="stack">
+    <h2>Jarak: seberapa berbeda dua hal</h2>
+    <p>Jarak <b>Euclidean</b> adalah garis lurus, seperti burung terbang. Rumusnya berasal dari Pythagoras. Jarak <b>Manhattan</b> mengikuti jalan yang berbelok siku, seperti ojek di kompleks perumahan.</p>
+    <div><label for="jx">Ke timur <output id="ojx"></output></label><input type="range" id="jx" min="0" max="8" value="4"></div>
+    <div><label for="jy">Ke utara <output id="ojy"></output></label><input type="range" id="jy" min="0" max="6" value="3"></div>
+    <p class="hasil" id="jh"></p><p id="js" aria-live="polite"></p>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in wide">
+  <div class="two top">
+    <h2>Matriks: mesin yang mengubah bentuk</h2>
+    <div><p><b>Matriks</b> adalah tabel angka. Bila dikalikan dengan vektor, ia memindahkan setiap titik ke tempat baru. Kolom pertama menunjukkan ke mana panah merah pergi, dan kolom kedua untuk panah biru.</p>
+    <p>Pilih satu perubahan, lalu geser angkanya sendiri.</p></div>
+  </div>
+  <div class="panel two">
+    <svg id="mtx" viewBox="0 0 400 400" role="img" aria-label="Huruf F sebelum dan sesudah diubah oleh matriks"></svg>
+    <div class="stack">
+      <div id="mp"></div>
+      <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap"><div id="mm" style="display:grid;grid-template-columns:repeat(2,3.2em);gap:4px 6px;text-align:center;font-weight:700;font-size:19px;border:solid var(--ink);border-width:0 2px;border-radius:8px;padding:8px 6px"></div><p class="hasil" id="mh" style="flex:1 1 180px"></p></div>
+      <p class="say" id="ms" aria-live="polite"></p>
+      <div class="kolom" style="grid-template-columns:1fr 1fr;gap:4px 24px">
+        <div><label for="ma">Kiri atas <output id="oma"></output></label><input type="range" id="ma" min="-20" max="20" value="10"></div>
+        <div><label for="mb">Kanan atas <output id="omb"></output></label><input type="range" id="mb" min="-20" max="20" value="0"></div>
+        <div><label for="mc">Kiri bawah <output id="omc"></output></label><input type="range" id="mc" min="-20" max="20" value="0"></div>
+        <div><label for="md">Kanan bawah <output id="omd"></output></label><input type="range" id="md" min="-20" max="20" value="10"></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in wide">
+  <div class="two top">
+    <h2>Mengalikan dua matriks: baris bertemu kolom</h2>
+    <div><p>Ani dan Budi mau memesan makanan. Di warung mana masing-masing lebih murah? Setiap angka pada hasil adalah perkalian titik antara satu <b>baris</b> pesanan dan satu <b>kolom</b> harga.</p>
+    <p>Tekan angka pada tabel Total untuk melihat asalnya.</p></div>
+  </div>
+  <div class="panel stack">
+    <div id="kal" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:24px;align-items:start"></div>
+    <p class="hasil" id="kah"></p><p id="kas" aria-live="polite"></p>
+    <p class="note">Syaratnya, jumlah kolom matriks pertama harus sama dengan jumlah baris matriks kedua: (2 × 3) dikali (3 × 2) menghasilkan (2 × 2). Harga dalam ribu rupiah. Data ini contoh.</p>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in">
+  <h2>Di mana ini dipakai dalam AI</h2>
+  <table class="stackt" style="margin-top:18px">
+    <thead><tr><th>Konsep</th><th>Dipakai untuk</th><th>Lihat simulasinya</th></tr></thead>
+    <tbody>
+    <tr><td>Vektor</td><td data-l="Dipakai untuk">Menyimpan makna kata sebagai deretan angka</td><td data-l="Simulasi"><a href="../nlp/3-word2vec.html">Word2vec</a></td></tr>
+    <tr><td>Perkalian titik</td><td data-l="Dipakai untuk">Menghitung keluaran neuron dan skor <i>attention</i></td><td data-l="Simulasi"><a href="../dasar/2-deep-learning.html">Deep learning</a>, <a href="../nlp/5-transformer.html">Transformer</a></td></tr>
+    <tr><td>Jarak</td><td data-l="Dipakai untuk">Mencari contoh yang paling mirip</td><td data-l="Simulasi"><a href="../dasar/1-machine-learning.html">Machine learning (kNN)</a></td></tr>
+    <tr><td>Perkalian matriks</td><td data-l="Dipakai untuk">Menjalankan satu lapisan jaringan untuk banyak data sekaligus</td><td data-l="Simulasi"><a href="../dasar/2-deep-learning.html">Deep learning</a></td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section class="band"><div class="in two top">
+  <div>
+    <h2>Hitungan yang sama dalam Python</h2>
+    <p>NumPy memakai tanda <b>@</b> untuk perkalian titik dan perkalian matriks. Cocokkan hasilnya dengan simulasi di halaman ini.</p>
+    <button data-salin="kode" style="margin-top:18px">Salin kode</button>
+  </div>
+<pre id="kode"><span class="c"># pip install numpy</span>
+import numpy as np
+
+<span class="c"># Kurir: 2 kali gerakan a, 1 kali gerakan b</span>
+a, b = np.array([2, 1]), np.array([-1, 2])
+print("Posisi:", 2 * a + 1 * b)
+
+<span class="c"># Kecocokan selera dengan es jeruk</span>
+selera, es_jeruk = np.array([2, -3, 4]), np.array([4, 1, 4])
+print("Kecocokan:", selera @ es_jeruk)
+
+<span class="c"># Jarak dari (0, 0) ke (4, 3)</span>
+print("Jarak lurus:", np.linalg.norm([4, 3]))
+
+<span class="c"># Total belanja: baris = orang, kolom = warung</span>
+pesanan = np.array([[2, 1, 0], [1, 0, 3]])
+harga = np.array([[15, 13], [4, 5], [2, 3]])
+print(pesanan @ harga)</pre>
+</div></section>
+
+<section class="band wash"><div class="in">
+  <h2>Periksa pemahamanmu</h2>
+  <div class="kuis" id="kuis"></div>
+  <p class="tutup"><b>Tantangan:</b> tuliskan dirimu sebagai vektor berisi empat angka, misalnya kesukaan pada olahraga, musik, film, dan kuliner. Minta temanmu melakukan hal yang sama, lalu hitung jarak kalian.</p>
+</div></section>
+</main>
+
+<script src="../aset/situs.js"></script>
+<script src="../aset/matematika.js"></script>
+<script>
+{
+const vt=v=>`(${v.map(x=>koma(x,Number.isInteger(x)?0:1)).join(', ')})`;
+/* ---------- Kurir: kombinasi dua vektor ---------- */
+const TJ=[[[2,1],[-1,2],[3,4]],[[2,1],[-1,2],[-3,1]],[[2,1],[-1,-.5],[1,4]]];let tj=0;
+const kisi=(s,r,c)=>{let h='';for(let i=-r;i<=r;i++)h+=`<path d="M${200+i*s} ${200-r*s}V${200+r*s}M${200-r*s} ${200+i*s}H${200+r*s}" stroke="var(--line)" stroke-width="${i?1:2}" ${c||''}/>`;return h};
+function kur(){
+  const m=+$('ka').value,n=+$('kb').value,[a,b,t]=TJ[tj],X=v=>200+v*21,Y=v=>200-v*21,p=[a[0]*m,a[1]*m],q=[p[0]+b[0]*n,p[1]+b[1]*n],ok=q[0]==t[0]&&q[1]==t[1],
+  gr=(u,v,w)=>u[0]==v[0]&&u[1]==v[1]?'':`<path d="M${X(u[0])} ${Y(u[1])}L${X(v[0])} ${Y(v[1])}" stroke="var(--${w})" stroke-width="5" marker-end="url(#k${w})"/>`,
+  tg=(u,v)=>[X((u[0]+v[0])/2),Y((u[1]+v[1])/2)-10];
+  $('oka').textContent=m+' kali';$('okb').textContent=n+' kali';
+  const A=tg([0,0],p),B=tg(p,q);
+  $('kur').innerHTML=panah('kaksen','aksen')+panah('kred','red')+kisi(21,9)+(tj==2?`<path d="M${X(-9)} ${Y(-4.5)}L${X(9)} ${Y(4.5)}" stroke="var(--soft)" stroke-width="2" stroke-dasharray="7 6"/>`:'')+
+  `<g transform="translate(${X(t[0])} ${Y(t[1])})"><path d="M-17-1L0-17L17-1V15H-17z" fill="var(--sun)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/><path d="M-4 15V3h8v12" fill="var(--ink)"/></g>`+gr([0,0],p,'aksen')+gr(p,q,'red')+`<circle cx="200" cy="200" r="6" fill="var(--ink)"/><circle cx="${X(q[0])}" cy="${Y(q[1])}" r="9" fill="var(--${ok?'leaf':'ink'})" stroke="var(--bg)" stroke-width="3"/>`+(m?`<text x="${A[0]}" y="${A[1]}" class="m b" ${MAT.halo}>${m==1?'':koma(m,0)}a</text>`:'')+(n?`<text x="${B[0]}" y="${B[1]}" class="m b" ${MAT.halo}>${n==1?'':koma(n,0)}b</text>`:'');
+  $('kuh').textContent=ok?'Paket sampai!':`Kurir di ${vt(q)}, rumah di ${vt(t)}`;
+  $('kus').textContent=ok?(tj?'Gerakan mundur ternyata berguna. Dengan a dan b, kurir bisa mencapai titik mana pun di peta ini.':'Kamu baru saja menghitung kombinasi linear: setiap vektor dikali sebuah angka, lalu dijumlahkan.'):tj==2?'Kedua gerakan terletak pada satu garis yang sama, jadi kurir terkurung di garis putus-putus. Rumah ini tidak akan pernah tercapai.':'Coba ubah satu pengatur dulu, lalu perhatikan ke mana kurir berpindah.';
+  $('kur2').innerHTML=`${koma(m,0)} × ${vt(a)} + ${koma(n,0)} × ${vt(b)} = ${vt(q)}`;
+}
+$('ka').oninput=$('kb').oninput=()=>kur();
+pilih('tuj',['Rumah 1','Rumah 2','Rumah 3'],i=>{tj=i;kur()});
+
+/* ---------- Minuman dan selera ---------- */
+const MN=[['Kopi tubruk',[1,5,2]],['Es teh manis',[5,1,0]],['Es jeruk',[4,1,4]],['Beras kencur',[3,2,1]]];
+$('min').innerHTML='<thead><tr><th>Minuman</th><th class="n">Manis</th><th class="n">Pahit</th><th class="n">Asam</th></tr></thead><tbody>'+MN.map(([n,v])=>`<tr><th>${n}</th>${v.map(x=>`<td class="n" style="font-weight:400;background:color-mix(in srgb,var(--field) ${x*20}%,transparent)">${x}</td>`).join('')}</tr>`).join('')+'</tbody>';
+function selera(){
+  const s=[1,2,3].map(i=>+$('s'+i).value);s.forEach((v,i)=>$('os'+(i+1)).textContent=koma(v,0));
+  const h=MN.map(([n,v])=>[n,v,v.reduce((t,x,i)=>t+x*s[i],0)]).sort((a,b)=>b[2]-a[2]),mx=Math.max(1,...h.map(k=>Math.abs(k[2]))),[n,v,t]=h[0],seri=h[1][2]==t;
+  $('sh').textContent=s.every(x=>!x)?'Seleramu masih kosong':seri?'Ada yang seri di puncak':t<=0?`Tidak ada yang cocok, ${n} paling mendekati`:`Paling cocok: ${n}`;
+  $('sb').innerHTML=batang(h.map(([n,,t])=>[n,Math.abs(t)/mx,koma(t,0),t<0?'red':'aksen']));
+  $('sr').textContent=`${n}: `+v.map((x,i)=>`${x} × ${s[i]<0?`(${koma(s[i],0)})`:s[i]}`).join(' + ')+` = ${koma(t,0)}`;
+}
+for(const i of[1,2,3])$('s'+i).oninput=selera;selera();
+
+/* ---------- Jarak ---------- */
+function jarak(){
+  const x=+$('jx').value,y=+$('jy').value,X=v=>30+v*42,Y=v=>280-v*42,d=Math.hypot(x,y);$('ojx').textContent=x;$('ojy').textContent=y;
+  let g='';for(let i=0;i<8;i++)for(let j=0;j<6;j++)g+=`<rect x="${X(i)+5}" y="${Y(j+1)+5}" width="32" height="32" rx="4" fill="var(--wash)"/>`;
+  $('jar').innerHTML=g+`<path d="M${X(0)} ${Y(0)}H${X(x)}V${Y(y)}" fill="none" stroke="var(--red)" stroke-width="5" stroke-linejoin="round"/><path d="M${X(0)} ${Y(0)}L${X(x)} ${Y(y)}" stroke="var(--aksen)" stroke-width="5"/><circle cx="${X(0)}" cy="${Y(0)}" r="9" fill="var(--ink)" stroke="var(--bg)" stroke-width="3"/><circle cx="${X(x)}" cy="${Y(y)}" r="9" fill="var(--sun)" stroke="var(--ink)" stroke-width="3"/>`;
+  $('jh').innerHTML=`<span style="color:var(--aksen)">Lurus ${koma(d)}</span>, <span style="color:var(--red)">lewat jalan ${x+y}</span>`;
+  $('js').textContent=`Lurus: √(${x}² + ${y}²) = √${x*x+y*y} = ${koma(d)}. Lewat jalan: ${x} + ${y} = ${x+y}.`+(x&&y?'':' Keduanya sama karena tidak perlu berbelok.');
+}
+$('jx').oninput=$('jy').oninput=jarak;jarak();
+
+/* ---------- Matriks sebagai perubahan bentuk ---------- */
+const HF=[[0,0],[0,3],[2,3],[2,2.3],[.7,2.3],[.7,1.8],[1.6,1.8],[1.6,1.1],[.7,1.1],[.7,0]],UB=[['Tetap',10,0,0,10],['Perbesar',16,0,0,16],['Putar',0,-10,10,0],['Cermin',-10,0,0,10],['Miring',10,10,0,10],['Gepeng',10,10,5,5]],mi=['ma','mb','mc','md'];
+function mtx(){
+  const [a,b,c,d]=mi.map(i=>+$(i).value/10),det=a*d-b*c,S=30,P=([x,y])=>[200+(a*x+b*y)*S,200-(c*x+d*y)*S],jd=t=>t.map((p,i)=>(i?'L':'M')+p.map(v=>v.toFixed(1)).join(' ')).join('')+'z';
+  mi.forEach((i,j)=>$('o'+i).textContent=koma([a,b,c,d][j],1));
+  $('mm').innerHTML=[a,b,c,d].map((v,i)=>`<span style="color:var(--${i%2?'aksen':'red'})">${koma(v,1)}</span>`).join('');
+  let g='';for(let i=-4;i<=4;i++){const p=P([i,-4]),q=P([i,4]),r=P([-4,i]),s=P([4,i]);g+=`<path d="M${p}L${q}M${r}L${s}" stroke="var(--aksen)" stroke-width="${i?1:2}" opacity=".35"/>`}
+  const e1=P([1,0]),e2=P([0,1]),ar=(e,w)=>Math.hypot(e[0]-200,e[1]-200)<3?'':`<path d="M200 200L${e}" stroke="var(--${w})" stroke-width="5" marker-end="url(#m${w})"/>`;
+  $('mtx').innerHTML=panah('mred','red')+panah('maksen','aksen')+`<defs><clipPath id="mk"><rect width="400" height="400" rx="6"/></clipPath></defs><g clip-path="url(#mk)"><rect width="400" height="400" fill="var(--wash)"/>${kisi(30,7)}${g}<path d="${jd(HF.map(([x,y])=>[200+x*S,200-y*S]))}" fill="none" stroke="var(--soft)" stroke-width="2" stroke-dasharray="6 5"/><path d="${jd(HF.map(P))}" fill="var(--sun)" fill-opacity=".85" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>${ar(e1,'red')}${ar(e2,'aksen')}</g>`;
+  const nol=Math.abs(det)<.005;
+  $('mh').textContent=nol?'Luasnya menjadi nol':Math.abs(Math.abs(det)-1)<.005?'Luasnya tetap':`Luasnya menjadi ${koma(Math.abs(det))} kali`;
+  $('ms').textContent=nol?'Semua titik jatuh ke satu garis. Bentuk aslinya hilang dan tidak bisa dikembalikan, jadi matriks ini tidak punya kebalikan (invers).':(det<0?'Hurufnya terbalik seperti di cermin, karena determinannya negatif. ':'Garis putus-putus adalah bentuk semula. ')+`Determinan = ${koma(a,1)} × ${koma(d,1)} − ${koma(b,1)} × ${koma(c,1)} = ${koma(det)}.`;
+}
+mi.forEach(i=>$(i).oninput=()=>{[...$('mp').children].forEach(b=>b.setAttribute('aria-pressed',false));mtx()});
+pilih('mp',UB.map(u=>u[0]),i=>{mi.forEach((k,j)=>$(k).value=UB[i][j+1]);mtx()},4);
+
+/* ---------- Perkalian matriks ---------- */
+const PS=[[2,1,0],[1,0,3]],HG=[[15,13],[4,5],[2,3]],OR=['Ani','Budi'],BR=['Nasi goreng','Es teh','Bakwan'],WG=['Warung A','Warung B'];
+function kali(r,c){
+  const T=PS.map(p=>WG.map((_,j)=>p.reduce((s,v,k)=>s+v*HG[k][j],0))),on='background:var(--field);font-weight:700',of='font-weight:400';
+  $('kal').innerHTML=`<div><h3>Pesanan</h3><table><thead><tr><th></th><th class="n">Nasi</th><th class="n">Teh</th><th class="n">Bakwan</th></tr></thead><tbody>${PS.map((p,i)=>`<tr><th>${OR[i]}</th>${p.map(v=>`<td class="n" style="${i==r?on:of}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div><div><h3>Harga</h3><table><thead><tr><th></th>${WG.map(w=>`<th class="n">${w}</th>`).join('')}</tr></thead><tbody>${HG.map((h,i)=>`<tr><th>${BR[i]}</th>${h.map((v,j)=>`<td class="n" style="${j==c?on:of}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div><div><h3>Total</h3><table><thead><tr><th></th>${WG.map(w=>`<th class="n">${w}</th>`).join('')}</tr></thead><tbody>${T.map((t,i)=>`<tr><th>${OR[i]}</th>${t.map((v,j)=>`<td class="n"><button aria-pressed="${i==r&&j==c}" aria-label="${OR[i]}, ${WG[j]}: ${v}">${v}</button></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const bs=[...$('kal').querySelectorAll('button')];bs.forEach((b,i)=>b.onclick=()=>{kali(i>>1,i%2);$('kal').querySelectorAll('button')[i].focus()});
+  $('kah').textContent=PS[r].map((v,k)=>`${v} × ${HG[k][c]}`).join(' + ')+` = ${T[r][c]}`;
+  $('kas').textContent=`${OR[r]} membayar Rp ${T[r][c]} ribu di ${WG[c]}. ${T[r][c]<T[r][1-c]?'Ini pilihan yang lebih murah baginya.':'Baginya, '+WG[1-c]+' lebih murah.'}`;
+}
+kali(0,0);
+
+kuis([
+ {q:'Berapa hasil perkalian titik (2, 3) dan (4, 1)?',a:['11','(8, 3)','10'],b:0,
+  p:['','Perkalian titik belum selesai sampai di sini. Kedua hasil kali masih harus dijumlahkan.','Kamu menjumlahkan semua angkanya. Kalikan dulu yang posisinya sama.'],
+  k:'2 × 4 = 8 dan 3 × 1 = 3, lalu 8 + 3 = 11. Hasilnya satu angka, bukan vektor.'},
+ {q:'Kurir punya gerakan (1, 2) dan (2, 4). Bisakah ia mencapai semua titik di peta?',a:['Bisa, karena ada dua gerakan','Tidak, karena keduanya searah','Bisa, asal boleh mundur'],b:1,
+  p:['Jumlah gerakan saja tidak cukup. Bandingkan arah keduanya.','','Mundur hanya memindahkannya di garis yang sama.'],
+  k:'(2, 4) adalah dua kali (1, 2). Kurir hanya bisa bergerak di satu garis, sama seperti Rumah 3.'},
+ {q:'Matriks berukuran (5 × 3) dapat dikalikan dengan matriks berukuran berapa?',a:['(5 × 3)','(2 × 5)','(3 × 2)'],b:2,
+  p:['Matriks pertama punya 3 kolom. Matriks kedua harus punya jumlah baris yang sama dengan itu.','Yang harus sama adalah kolom matriks pertama dan baris matriks kedua.',''],
+  k:'Kolom matriks pertama (3) sama dengan baris matriks kedua (3). Hasilnya berukuran (5 × 2).'}]);
+}
+</script>
+</body>
+</html>

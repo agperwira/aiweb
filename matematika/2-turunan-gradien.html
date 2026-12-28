@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turunan dan gradien</title>
+<meta name="claude:search" content="Materi turunan dan gradien (kalkulus dasar) berbahasa Indonesia untuk pemula AI. Pembaca menyusuri jalan berbukit sambil melihat kemiringannya, mengecilkan selisih sampai menjadi turunan, memeriksa rumus turunan lima fungsi, mengikuti aturan rantai, dan menuruni lembah dua arah dengan gradien. Tampilan putih bersih dengan daftar materi, ilustrasi, kode Python, dan kuis.">
+<meta name="description" content="Susuri jalan berbukit untuk mengenal turunan, ikuti aturan rantai, lalu turuni lembah dengan gradien.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="Simulasi AI">
+<meta property="og:title" content="Turunan dan gradien">
+<meta property="og:description" content="Susuri jalan berbukit untuk mengenal turunan, ikuti aturan rantai, lalu turuni lembah dengan gradien.">
+<link rel="icon" href="../aset/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../aset/gaya.css">
+</head>
+<body data-hal="matematika/2-turunan-gradien.html">
+<main>
+
+<section class="hero"><div class="in">
+  <h1>Turunan: seberapa cepat sesuatu berubah</h1>
+  <p class="lead">Naik motor di jalan berbukit, kamu bisa merasakan kapan jalan menanjak dan kapan menurun. <b>Turunan</b> mengubah rasa itu menjadi angka. Geser motornya, lalu cari tempat yang turunannya nol.</p>
+  <div class="panel two">
+    <svg id="bkt" viewBox="0 0 400 410" role="img" aria-label="Grafik ketinggian jalan dan grafik kemiringannya"></svg>
+    <div class="stack">
+      <p class="hasil" id="bh"></p><p class="say" id="bs" aria-live="polite"></p>
+      <div><label for="bx">Posisi motor <output id="obx"></output></label><input type="range" id="bx" min="0" max="200" value="20"></div>
+      <div class="legenda"><span><i style="background:var(--aksen)"></i>ketinggian</span><span><i style="background:var(--red)"></i>kemiringan (turunan)</span></div>
+      <p class="note">Grafik bawah menggambar kemiringan di setiap titik grafik atas. Di atas garis nol berarti menanjak, di bawahnya berarti menurun. Data ini contoh.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <div class="stack">
+    <h2>Dari dua titik menjadi satu titik</h2>
+    <p>Kemiringan antara dua titik mudah dihitung: selisih tinggi dibagi selisih jarak. Untuk mendapat kemiringan tepat <b>di satu titik</b>, dekatkan titik kedua sampai jaraknya hampir nol.</p>
+    <p>Contoh ini memakai fungsi f(x) = x² di x = 1. Kecilkan jaraknya, lalu amati angka kemiringannya menuju berapa.</p>
+    <div><label for="sh">Jarak kedua titik (h) <output id="osh"></output></label><input type="range" id="sh" min="0" max="6" value="0"></div>
+    <p class="hasil" id="shh"></p><p id="shs" aria-live="polite"></p>
+  </div>
+  <svg id="sek" viewBox="0 0 400 310" role="img" aria-label="Garis yang melalui dua titik pada kurva x kuadrat"></svg>
+</div></section>
+
+<section class="band wash"><div class="in wide">
+  <div class="two top">
+    <h2>Rumus turunan yang sering dipakai</h2>
+    <div><p>Menghitung dengan mengecilkan h berulang kali melelahkan. Untungnya, fungsi yang umum sudah punya rumus turunannya. Pilih satu fungsi, lalu geser x. Halaman ini memeriksa rumusnya dengan selisih kecil.</p></div>
+  </div>
+  <div class="panel two">
+    <svg id="fun" viewBox="0 0 400 310" role="img" aria-label="Grafik fungsi dan turunannya"></svg>
+    <div class="stack">
+      <div id="fp"></div>
+      <p class="rumus" id="fr"></p>
+      <div><label for="fx">Nilai x <output id="ofx"></output></label><input type="range" id="fx" min="-20" max="20" value="10"></div>
+      <p id="fs" aria-live="polite"></p>
+      <div class="legenda"><span><i style="background:var(--aksen)"></i>fungsi</span><span><i style="background:var(--red)"></i>turunannya</span></div>
+    </div>
+  </div>
+  <ul class="isi"><li><b>Aturan pangkat:</b> turunan xⁿ adalah n · xⁿ⁻¹. Pangkatnya turun ke depan, lalu berkurang satu.</li><li><b>Aturan jumlah:</b> turunan dari penjumlahan adalah jumlah turunannya.</li><li><b>Konstanta:</b> angka yang tidak berubah punya turunan nol.</li></ul>
+</div></section>
+
+<section class="band"><div class="in wide">
+  <div class="two top">
+    <h2>Aturan rantai: pengaruh yang merambat</h2>
+    <div><p>Suhu memengaruhi jumlah es teh yang terjual, dan penjualan memengaruhi untung. Seberapa besar pengaruh suhu terhadap untung? <b>Kalikan</b> pengaruh di setiap sambungan.</p>
+    <p>Neural network belajar dengan cara ini. <i>Backpropagation</i> adalah aturan rantai yang dijalankan mundur, dari kesalahan sampai ke setiap bobot.</p></div>
+  </div>
+  <div class="panel stack">
+    <div class="scroll lebar"><svg id="ran" viewBox="0 0 900 190" role="img" aria-label="Suhu memengaruhi penjualan, penjualan memengaruhi untung"></svg></div>
+    <p class="note geser">Geser gambar ke samping untuk melihat seluruhnya.</p>
+    <div class="kolom" style="gap:4px 32px">
+      <div><label for="r1">Suhu naik <output id="or1"></output></label><input type="range" id="r1" min="-5" max="5" value="2"></div>
+      <div><label for="r2">Gelas per 1 °C <output id="or2"></output></label><input type="range" id="r2" min="0" max="10" value="4"></div>
+      <div><label for="r3">Untung per gelas <output id="or3"></output></label><input type="range" id="r3" min="0" max="5" value="3"></div>
+    </div>
+    <p class="hasil" id="rh"></p><p id="rs" aria-live="polite"></p>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in wide">
+  <div class="two top">
+    <h2>Gradien: turunan untuk banyak arah</h2>
+    <div><p>Bila masukannya lebih dari satu, setiap masukan punya turunannya sendiri. Kumpulan turunan itu disebut <b>gradien</b>, sebuah vektor yang menunjuk ke arah <b>paling menanjak</b>.</p>
+    <p>Untuk mencari titik terendah, melangkahlah ke arah sebaliknya. Tekan di mana saja pada peta untuk memilih titik awal.</p></div>
+  </div>
+  <div class="panel two">
+    <svg id="gra" viewBox="0 0 400 320" role="img" aria-label="Peta ketinggian lembah dengan jejak langkah"></svg>
+    <div class="stack">
+      <p class="rumus">f(x, y) = x² + 3y²<br>gradien = (2x, 6y)</p>
+      <p class="hasil" id="gh"></p><p class="say" id="gs" aria-live="polite"></p>
+      <div><label for="gl">Ukuran langkah <output id="ogl"></output></label><input type="range" id="gl" min="2" max="36" value="10"></div>
+      <div class="row"><button class="main" id="g1">Satu langkah</button><button id="g10">Sepuluh langkah</button></div>
+      <div><p style="font-weight:600;margin-bottom:8px">Titik awal</p><div id="ga"></div></div>
+      <div class="legenda"><span><i style="background:var(--red)"></i>gradien, arah naik</span><span><i style="background:var(--aksen)"></i>arah langkah, turun</span></div>
+    </div>
+  </div>
+  <p>Coba ukuran langkah 0,30, lalu 0,35. Lembah ini lebih curam ke atas dan ke bawah daripada ke samping, sehingga langkah yang terlalu besar membuatnya melompat bolak-balik, bahkan terlempar keluar. Pada <a href="../dasar/2-deep-learning.html">Deep learning</a>, ukuran langkah ini bernama <i>learning rate</i>.</p>
+</div></section>
+
+<section class="band"><div class="in two top">
+  <div>
+    <h2>Menuruni lembah dengan Python</h2>
+    <p>Kode ini menghitung turunan x² dengan selisih kecil, lalu menuruni lembah yang sama dari titik (−4, 2) dengan ukuran langkah 0,1.</p>
+    <button data-salin="kode" style="margin-top:18px">Salin kode</button>
+  </div>
+<pre id="kode"><span class="c"># Tanpa pustaka tambahan</span>
+def turunan(f, x, h=1e-5):
+    return (f(x + h) - f(x - h)) / (2 * h)
+
+print("Turunan x^2 di x = 1:", round(turunan(lambda x: x**2, 1), 4))
+
+<span class="c"># Gradient descent pada f(x, y) = x^2 + 3y^2</span>
+x, y, langkah = -4.0, 2.0, 0.1
+for i in range(1, 11):
+    gx, gy = 2 * x, 6 * y        <span class="c"># gradien</span>
+    x -= langkah * gx            <span class="c"># melangkah turun</span>
+    y -= langkah * gy
+    print(i, round(x, 3), round(y, 3), round(x**2 + 3 * y**2, 3))</pre>
+</div></section>
+
+<section class="band wash"><div class="in">
+  <h2>Periksa pemahamanmu</h2>
+  <div class="kuis" id="kuis"></div>
+  <p class="tutup"><b>Tantangan:</b> sebutkan satu rantai pengaruh di sekitarmu, misalnya harga cabai, harga sambal, dan jumlah pembeli. Perkirakan angka di setiap sambungan, lalu kalikan.</p>
+</div></section>
+</main>
+
+<script src="../aset/situs.js"></script>
+<script src="../aset/matematika.js"></script>
+<script>
+{
+/* ---------- Jalan berbukit ---------- */
+const tg=x=>70+30*Math.sin(.9*x)+3*x,km=x=>27*Math.cos(.9*x)+3;
+function bukit(){
+  const x=+$('bx').value/20,s=km(x),A=MAT.grafik({x:[0,10],y:[30,130],T:26,B:200}),C=MAT.grafik({x:[0,10],y:[-30,36],T:246,B:366}),d=.9,nol=Math.abs(s)<.8;
+  $('obx').textContent=`km ${koma(x,1)}`;
+  $('bkt').innerHTML=A.sumbu([],[40,80,120],'','ketinggian (m)')+`<path d="M${A.L} ${A.B}`+Array.from({length:81},(_,i)=>`L${A.X(i/8).toFixed(1)} ${A.Y(tg(i/8)).toFixed(1)}`).join('')+`V${A.B}z" fill="var(--field)" opacity=".6"/>`+A.kurva(tg)+`<path d="M${A.X(x-d)} ${A.Y(tg(x)-s*d)}L${A.X(x+d)} ${A.Y(tg(x)+s*d)}" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path d="M${A.X(x)} ${A.Y(tg(x))}V${C.Y(s)}" stroke="var(--soft)" stroke-dasharray="4 5"/>`+
+  `<g transform="translate(${A.X(x)} ${A.Y(tg(x))}) rotate(${-Math.atan2(A.Y(tg(x)-s)-A.Y(tg(x)),A.X(1)-A.X(0))*180/Math.PI})"><circle cx="-11" cy="-9" r="7" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/><circle cx="11" cy="-9" r="7" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/><path d="M-15-18H4L11-26H15" fill="none" stroke="var(--red)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-4-20L-1-34L8-26" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-1" cy="-41" r="6" fill="var(--ink)"/></g>`+
+  C.sumbu([0,2,4,6,8,10],[-20,0,20],'jarak (km)','kemiringan (m tiap km)')+`<path d="M${C.L} ${C.Y(0)}H${C.R}" stroke="var(--ink)" stroke-width="1.5"/>`+C.kurva(km,'red')+`<circle cx="${C.X(x)}" cy="${C.Y(s)}" r="8" fill="var(--red)" stroke="var(--bg)" stroke-width="3"/>`;
+  $('bh').textContent=nol?'Kemiringan nol':`Kemiringan ${s>0?'+':''}${koma(s,0)} m tiap km`;
+  $('bs').textContent=nol?(Math.sin(.9*x)>0?'Kamu di puncak. Tepat di sini, jalan tidak naik dan tidak turun.':'Kamu di dasar lembah. Inilah tempat yang dicari AI saat mengecilkan kesalahan.'):s>0?(s>20?'Tanjakan tajam. Garis hitam menunjuk ke atas, turunannya besar dan positif.':'Jalan menanjak. Turunannya positif.'):(s<-16?'Turunan tajam. Garis hitam menukik, angkanya besar dan negatif.':'Jalan menurun. Turunannya negatif.');
+}
+$('bx').oninput=bukit;bukit();
+
+/* ---------- Dua titik menjadi satu ---------- */
+const HS=[2,1.5,1,.5,.2,.1,.01];
+function sekan(){
+  const h=HS[$('sh').value],G=MAT.grafik({x:[0,3.2],y:[-1,10]}),m=2+h,f=x=>x*x,y=x=>1+m*(x-1),b=1+h,ds=h==.01?2:Number.isInteger(h)?0:1;
+  $('osh').textContent=koma(h,ds);
+  $('sek').innerHTML=G.sumbu([0,1,2,3],[0,3,6,9],'x','f(x) = x²')+G.kurva(f)+G.kurva(y,'ink',3)+(h>.15?`<path d="M${G.X(1)} ${G.Y(1)}H${G.X(b)}V${G.Y(b*b)}" fill="none" stroke="var(--red)" stroke-width="2.5" stroke-dasharray="6 5"/>`:'')+(h>.4?`<text x="${G.X(1+h/2)}" y="${G.Y(1)+20}" class="m b" ${MAT.halo}>h</text>`:'')+[1,b].map((x,i)=>`<circle cx="${G.X(x)}" cy="${G.Y(x*x)}" r="8" fill="var(--${i?'red':'ink'})" stroke="var(--bg)" stroke-width="3"/>`).reverse().join('');
+  $('shh').textContent=`Kemiringan ${koma(m,ds)}`;
+  $('shs').textContent=`(${koma(b,ds)}² − 1²) ÷ ${koma(h,ds)} = ${koma(m,ds)}. `+(h<.05?'Bila h terus mengecil, kemiringannya menuju 2. Itulah turunan x² di x = 1.':h<=.2?'Kedua titik hampir menyatu, dan garisnya hampir hanya menyinggung kurva.':'Titik merah masih jauh, jadi garisnya memotong kurva.');
+}
+$('sh').oninput=sekan;sekan();
+
+/* ---------- Rumus turunan ---------- */
+const FN=[['2x + 1','2',x=>2*x+1,()=>2,'Garis lurus punya kemiringan yang sama di mana-mana.'],['x²','2x',x=>x*x,x=>2*x,'Makin jauh dari nol, makin curam.'],['x³','3x²',x=>x**3,x=>3*x*x,'Turunannya tidak pernah negatif, jadi fungsinya tidak pernah menurun.'],['eˣ','eˣ',Math.exp,Math.exp,'Istimewa: turunannya sama persis dengan fungsinya, jadi kedua garis berimpit.'],['sigmoid','s · (1 − s)',sig,x=>sig(x)*(1-sig(x)),'Paling curam di tengah dan hampir datar di ujung. Karena itu neuron sigmoid yang terlalu yakin belajar sangat lambat.']];let fi=0;
+function fungsi(){
+  const x=+$('fx').value/10,[n,r,f,t,c]=FN[fi],k=fi==4,G=MAT.grafik(k?{x:[-6,6],y:[-.2,1.2]}:{x:[-3,3],y:[-5,9]}),X=k?x*3:x,h=1e-4,num=(f(X+h)-f(X-h))/(2*h),in_=v=>v>=(k?-.2:-5)&&v<=(k?1.2:9),pt=(v,w)=>in_(v)?`<circle cx="${G.X(X)}" cy="${G.Y(v)}" r="8" fill="var(--${w})" stroke="var(--bg)" stroke-width="3"/>`:'';
+  $('ofx').textContent=koma(X,1);
+  $('fun').innerHTML=G.sumbu(k?[-6,-3,0,3,6]:[-3,-2,-1,0,1,2,3],k?[0,.5,1]:[-4,0,4,8],'x','',undefined,k?v=>koma(v,1):undefined)+`<path d="M${G.L} ${G.Y(0)}H${G.R}" stroke="var(--soft)"/>`+G.kurva(f,'aksen',fi==3?7:3.5)+G.kurva(t,'red',3)+`<path d="M${G.X(X)} ${G.T}V${G.B}" stroke="var(--soft)" stroke-dasharray="4 5"/>`+pt(f(X),'aksen')+pt(t(X),'red');
+  $('fr').textContent=fi==4?'s = 1 ÷ (1 + e⁻ˣ), turunannya s · (1 − s)':`f(x) = ${n}, turunannya ${r}`;
+  $('fs').textContent=`Di x = ${koma(X,1)}, rumus memberi ${koma(t(X),3)} dan selisih kecil memberi ${koma(num,3)}. ${c}`;
+}
+$('fx').oninput=fungsi;pilih('fp',FN.map(f=>f[0]),i=>{fi=i;fungsi()},1);
+
+/* ---------- Aturan rantai ---------- */
+function rantai(){
+  const d=+$('r1').value,a=+$('r2').value,b=+$('r3').value,pl=v=>(v>0?'+':'')+koma(v,0);
+  $('or1').textContent=pl(d)+' °C';$('or2').textContent=a+' gelas';$('or3').textContent=`Rp ${b} ribu`;
+  const kt=(x,t,v,w)=>`<rect x="${x}" y="46" width="180" height="104" rx="12" fill="var(--${w})"/><text x="${x+90}" y="82" class="m" style="font-size:18px;${w=='field'?'':'fill:var(--bg)'}">${t}</text><text x="${x+90}" y="122" class="m b" style="font-size:26px;${w=='field'?'':'fill:var(--bg)'}">${v}</text>`,sb=(x,t)=>`<path d="M${x} 98H${x+150}" stroke="var(--ink)" stroke-width="3" marker-end="url(#pr)"/><text x="${x+75}" y="82" class="m b" style="font-size:22px">× ${t}</text>`;
+  $('ran').innerHTML=panah('pr')+kt(5,'Suhu',pl(d)+' °C','field')+sb(195,a)+kt(360,'Es teh terjual',pl(d*a)+' gelas','field')+sb(550,b)+kt(715,'Untung',pl(d*a*b)+' ribu','aksen');
+  $('rh').textContent=`Setiap 1 °C mengubah untung sebesar ${a} × ${b} = Rp ${a*b} ribu`;
+  $('rs').textContent=a*b==0?'Satu sambungan bernilai nol, jadi pengaruhnya terputus di sana. Pada jaringan yang dalam, gejala serupa disebut vanishing gradient.':d?`Suhu berubah ${pl(d)} °C, jadi untung berubah ${pl(d*a*b)} ribu rupiah.`:'Suhu tidak berubah, jadi untung juga tetap. Namun kepekaannya tetap sama.';
+}
+for(const i of['r1','r2','r3'])$(i).oninput=rantai;rantai();
+
+/* ---------- Gradien dua arah ---------- */
+const GX=v=>200+v*38,GY=v=>160-v*46,AW=[[-4,2],[4.5,.4],[-1,-3]];let J=[AW[0]];
+const gf=([x,y])=>x*x+3*y*y;
+function grad(){
+  const l=+$('gl').value/100,p=J.at(-1),g=[2*p[0],6*p[1]],n=Math.hypot(...g),v=gf(p),luar=Math.abs(p[0])>5.2||Math.abs(p[1])>3.4,ar=(s,w)=>{const L=34+Math.min(n,26)*1.3,a=g[0]/n*s*38,b=g[1]/n*s*46,q=L/Math.hypot(a,b);return`<path d="M${GX(p[0])} ${GY(p[1])}L${GX(p[0])+a*q} ${GY(p[1])-b*q}" stroke="var(--${w})" stroke-width="5" marker-end="url(#g${w})"/>`};
+  $('ogl').textContent=koma(l);
+  $('gra').innerHTML=panah('gred','red')+panah('gaksen','aksen')+`<defs><clipPath id="gc"><rect width="400" height="320" rx="6"/></clipPath></defs><g clip-path="url(#gc)"><rect width="400" height="320" fill="var(--wash)"/>`+[48,36,26,18,11,6,2.5,.6].map((c,i)=>`<ellipse cx="200" cy="160" rx="${Math.sqrt(c)*38}" ry="${Math.sqrt(c/3)*46}" fill="var(--aksen)" fill-opacity=".09" stroke="var(--aksen)" stroke-opacity=".35"/>`).join('')+`<path d="M193 160h14M200 153v14" stroke="var(--ink)" stroke-width="2.5"/><path d="M${J.map(q=>q.map((v,i)=>i?GY(v).toFixed(1):GX(v).toFixed(1)).join(' ')).join('L')}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`+J.map((q,i)=>`<circle cx="${GX(q[0]).toFixed(1)}" cy="${GY(q[1]).toFixed(1)}" r="${i==J.length-1?9:4.5}" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"/>`).join('')+(n>.4&&!luar?ar(1,'red')+ar(-1,'aksen'):'')+'</g>';
+  $('gh').textContent=luar?'Terlempar keluar peta':`Tinggi ${koma(v)} setelah ${J.length-1} langkah`;
+  $('gs').textContent=luar?'Langkahnya terlalu besar. Setiap lompatan mendarat lebih tinggi daripada sebelumnya. Kecilkan ukurannya, lalu pilih titik awal lagi.':v<.01?'Sampai di dasar. Gradiennya hampir nol, jadi langkahnya ikut mengecil dengan sendirinya.':`Di titik (${koma(p[0],1)}, ${koma(p[1],1)}), gradiennya (${koma(g[0],1)}, ${koma(g[1],1)}).`;
+  $('g1').disabled=$('g10').disabled=luar;
+}
+const maju=n=>{const l=+$('gl').value/100;while(n--){const p=J.at(-1);if(Math.abs(p[0])>5.2||Math.abs(p[1])>3.4)break;J.push([p[0]-l*2*p[0],p[1]-l*6*p[1]])}grad()};
+$('g1').onclick=()=>maju(1);$('g10').onclick=()=>maju(10);$('gl').oninput=grad;
+pilih('ga',['Kiri atas','Kanan','Bawah'],i=>{J=[AW[i]];grad()});
+MAT.klik($('gra'),(x,y)=>{J=[[Math.max(-5,Math.min(5,(x-200)/38)),Math.max(-3.3,Math.min(3.3,(160-y)/46))]];[...$('ga').children].forEach(b=>b.setAttribute('aria-pressed',false));grad()});
+
+kuis([
+ {q:'Turunan sebuah fungsi di suatu titik bernilai −3. Apa artinya?',a:['Nilai fungsinya −3','Fungsinya sedang menurun di titik itu','Fungsinya sedang berada di titik terendah'],b:1,
+  p:['Turunan bercerita tentang perubahan, bukan tentang nilainya.','','Di titik terendah, jalannya datar. Berapa turunannya di sana?'],
+  k:'Tanda minus berarti menurun, dan angka 3 menunjukkan seberapa curam.'},
+ {q:'Berapa turunan x³ di x = 2?',a:['8','6','12'],b:2,
+  p:['Itu nilai x³, bukan turunannya.','Kamu mengalikan 3 dengan 2. Ingat, x-nya masih berpangkat 2.',''],
+  k:'Turunannya 3x². Di x = 2, hasilnya 3 × 4 = 12.'},
+ {q:'Gradien menunjuk ke arah paling menanjak. Untuk mengecilkan kesalahan, AI sebaiknya bergerak ke mana?',a:['Berlawanan dengan gradien','Searah gradien','Tegak lurus gradien'],b:0,
+  p:['','Arah itu justru membuat kesalahannya membesar paling cepat.','Bergerak tegak lurus membuat tingginya hampir tidak berubah.'],
+  k:'Bergerak melawan gradien berarti turun paling curam. Cara ini bernama gradient descent.'}]);
+}
+</script>
+</body>
+</html>

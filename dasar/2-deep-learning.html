@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pengenalan deep learning</title>
+<meta name="claude:search" content="Materi pengenalan deep learning berbahasa Indonesia. Pembaca melatih neural network kecil untuk mengenali suhu ruangan yang nyaman, mengatur bobot satu neuron, membandingkan fungsi aktivasi, menggambar dan menyaring tepi gambar, serta mencoba learning rate. Mirip neural network playground versi sederhana. Tampilan putih bersih dengan daftar materi dan kuis.">
+<meta name="description" content="Latih neural network kecil, atur bobot neuron, dan lihat mengapa lapisan serta fungsi aktivasi dibutuhkan.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="Simulasi AI">
+<meta property="og:title" content="Pengenalan deep learning">
+<meta property="og:description" content="Latih neural network kecil, atur bobot neuron, dan lihat mengapa lapisan serta fungsi aktivasi dibutuhkan.">
+<link rel="icon" href="../aset/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../aset/gaya.css">
+</head>
+<body data-hal="dasar/2-deep-learning.html">
+<main>
+
+<section class="hero"><div class="in">
+  <h1>Deep learning: neuron yang disusun berlapis</h1>
+  <p class="lead">Satu neuron hanya mampu menarik satu garis lurus. Bila banyak neuron bekerja sama, batas yang rumit pun dapat dipelajari. Latih jaringan ini untuk mengenali kapan sebuah ruangan terasa nyaman, yaitu saat suhu dan kelembapannya sedang.</p>
+  <div class="panel two">
+    <div style="position:relative">
+      <canvas id="peta" width="48" height="48" style="position:absolute;left:9.130%;top:2.200%;width:86.960%;height:86.960%;border-radius:6px" aria-hidden="true"></canvas>
+      <svg id="titik" viewBox="0 0 460 460" role="img" aria-label="Sebaran ruangan nyaman dan tidak nyaman beserta batas keputusan jaringan" style="position:relative"></svg>
+    </div>
+    <div class="stack">
+      <p class="hasil" id="mh"></p><p class="say" id="ms" aria-live="polite"></p>
+      <svg id="jar" viewBox="0 0 400 170" role="img" aria-label="Susunan jaringan"></svg>
+      <div><label for="mn">Neuron di lapisan tersembunyi <output id="omn"></output></label><input type="range" id="mn" min="1" max="8" value="2"></div>
+      <div><p style="font-weight:600;margin-bottom:8px">Fungsi aktivasi</p><div id="akt"></div></div>
+      <div class="row"><button class="main" id="mgo">Latih</button><button id="m0">Ulang dari acak</button></div>
+      <p class="note">Titik biru adalah ruangan nyaman, titik merah tidak nyaman. Warna latar menunjukkan jawaban jaringan. Data ini contoh.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <svg id="ling" viewBox="0 0 460 330" role="img" aria-label="AI mencakup machine learning, yang mencakup deep learning, yang menjadi dasar AI generatif"></svg>
+  <div>
+    <h2>Letak deep learning di dalam AI</h2>
+    <p>Istilah-istilah ini sering tertukar, padahal hubungannya bertingkat. Tekan salah satu lingkaran.</p>
+    <p class="hasil" id="lih" style="margin-top:20px"></p><p id="lis" aria-live="polite"></p>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in wide">
+  <div class="two top">
+    <h2>Satu neuron menimbang, lalu memutuskan</h2>
+    <p>Neuron mengalikan setiap masukan dengan <b>bobot</b>, menjumlahkannya bersama <b>bias</b>, lalu melewatkan hasilnya ke <b>fungsi aktivasi</b>. Bobot menyatakan seberapa penting suatu masukan, sedangkan bias menggeser kecenderungan awalnya.</p>
+  </div>
+  <div class="panel stack">
+    <div class="scroll lebar"><svg id="neu" viewBox="0 -8 900 272" role="img" aria-label="Perhitungan di dalam satu neuron"></svg></div>
+    <p class="note geser">Geser gambar ke samping untuk melihat seluruhnya.</p>
+    <div class="kolom" style="gap:4px 32px">
+      <div><label for="n1">Awan <output id="on1"></output></label><input type="range" id="n1" min="0" max="100" value="80"></div>
+      <div><label for="n2">Kelembapan <output id="on2"></output></label><input type="range" id="n2" min="0" max="100" value="60"></div>
+      <div><label for="n3">Bobot awan <output id="on3"></output></label><input type="range" id="n3" min="-50" max="50" value="30"></div>
+      <div><label for="n4">Bobot kelembapan <output id="on4"></output></label><input type="range" id="n4" min="-50" max="50" value="20"></div>
+      <div><label for="n5">Bias <output id="on5"></output></label><input type="range" id="n5" min="-50" max="50" value="-25"></div>
+    </div>
+    <p id="ns" aria-live="polite"></p>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <div>
+    <h2>Mengapa perlu fungsi aktivasi</h2>
+    <p>Penjumlahan berbobot hanya menghasilkan hubungan lurus. Menumpuk seratus lapisan lurus tetap menghasilkan satu garis lurus. Fungsi aktivasi memberi lekukan, dan dari gabungan lekukan itulah bentuk rumit tersusun.</p>
+    <div id="fa" style="margin-top:18px"></div>
+    <p id="fas" style="margin-top:18px" aria-live="polite"></p>
+    <p>Buktikan pada simulasi paling atas: pilih "Tanpa aktivasi", tambah neuron sebanyak mungkin, lalu latih.</p>
+  </div>
+  <div class="stack">
+    <svg id="fag" viewBox="0 0 460 300" role="img" aria-label="Kurva fungsi aktivasi"></svg>
+    <div><label for="fz">Masukan <output id="ofz"></output></label><input type="range" id="fz" min="-50" max="50" value="15"></div>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in wide">
+  <div class="two top">
+    <h2>Lapisan demi lapisan, dari titik menjadi makna</h2>
+    <p>Pada machine learning klasik, manusia merancang fiturnya. Deep learning mempelajari fiturnya sendiri secara bertingkat. Lapisan awal menangkap hal sederhana, dan lapisan berikutnya merangkainya menjadi bentuk yang lebih bermakna.</p>
+  </div>
+  <div id="tk" class="kolom" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"></div>
+</div></section>
+
+<section class="band"><div class="in wide">
+  <div class="two top">
+    <h2>Bagaimana jaringan melihat tepi gambar</h2>
+    <div><p>Jaringan konvolusi (CNN) menggeser sebuah <b>filter</b> kecil berukuran 3 × 3 ke seluruh gambar. Di setiap posisi, angka filter dikalikan dengan titik gambar lalu dijumlahkan.</p>
+    <p>Gambarlah sesuatu di kotak kiri dan amati hasilnya. Pada CNN sungguhan, angka di dalam filter tidak dipilih manusia, tetapi dipelajari dari data.</p></div>
+  </div>
+  <div class="panel stack">
+    <div class="row" id="cg"></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;align-items:center">
+      <div><h3>Gambarmu</h3><svg id="ci" viewBox="0 0 240 240" role="img" aria-label="Kotak gambar 10 kali 10" style="margin-top:8px;touch-action:none;cursor:pointer;max-width:300px"></svg></div>
+      <div><h3>Filter</h3><svg id="ck" viewBox="0 0 160 160" role="img" aria-label="Angka filter 3 kali 3" style="margin-top:8px;max-width:180px"></svg></div>
+      <div><h3>Yang ditangkap</h3><svg id="co" viewBox="0 0 240 240" role="img" aria-label="Hasil penyaringan" style="margin-top:8px;max-width:300px"></svg></div>
+    </div>
+    <div id="cf"></div>
+    <p id="cs" aria-live="polite"></p>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in two">
+  <div class="stack">
+    <svg id="gd" viewBox="0 0 460 300" role="img" aria-label="Penurunan gradien pada kurva kesalahan"></svg>
+    <div><label for="lr">Learning rate <output id="olr"></output></label><input type="range" id="lr" min="2" max="110" value="12"></div>
+    <div class="row"><button class="main" id="g1">Satu langkah</button><button id="g10">Sepuluh langkah</button><button id="g0">Ulang</button></div>
+    <p class="say" id="gs" aria-live="polite"></p>
+  </div>
+  <div>
+    <h2>Belajar berarti menuruni lembah kesalahan</h2>
+    <p>Pelatihan mengulang empat langkah yang sudah kamu kenal dari simulasi payung:</p>
+    <ul class="isi"><li><b>Forward pass</b>: jaringan menebak.</li><li><b>Loss</b>: kesalahan tebakan diukur dengan satu angka.</li><li><b>Backpropagation</b>: dihitung seberapa besar andil setiap bobot terhadap kesalahan.</li><li><b>Gradient descent</b>: setiap bobot digeser sedikit ke arah yang mengurangi loss.</li></ul>
+    <p>Besarnya geseran disebut <b>learning rate</b>. Terlalu kecil membuat pelatihan lambat. Terlalu besar membuatnya melompati dasar lembah, bahkan makin menjauh.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <div>
+    <h2>Epoch, batch, dan iterasi</h2>
+    <p>Data jarang diproses sekaligus. Data dibagi menjadi <b>batch</b>, dan bobot diperbarui setiap satu batch selesai. Satu pembaruan disebut <b>iterasi</b>.</p>
+    <p>Bila seluruh data sudah dilihat satu kali, selesailah satu <b>epoch</b>. Pelatihan biasanya berlangsung beberapa sampai ratusan epoch.</p>
+  </div>
+  <div class="stack">
+    <svg id="ba" viewBox="0 0 460 120" role="img" aria-label="Data dibagi menjadi batch"></svg>
+    <div><label for="b1">Jumlah data <output id="ob1"></output></label><input type="range" id="b1" min="100" max="2000" step="100" value="1000"></div>
+    <div><label for="b2">Ukuran batch <output id="ob2"></output></label><input type="range" id="b2" min="3" max="8" value="6"></div>
+    <div><label for="b3">Jumlah epoch <output id="ob3"></output></label><input type="range" id="b3" min="1" max="50" value="10"></div>
+    <p class="hasil" id="bh"></p><p id="bs"></p>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in">
+  <h2>Empat arsitektur utama</h2>
+  <table class="stackt" style="margin-top:18px">
+    <thead><tr><th>Arsitektur</th><th>Kekuatan</th><th>Contoh pemakaian</th><th>Pelajari lebih lanjut</th></tr></thead>
+    <tbody>
+    <tr><td>MLP</td><td data-l="Kekuatan">Hubungan umum antarfitur</td><td data-l="Contoh pemakaian">Data tabel</td><td data-l="Pelajari lebih lanjut">Simulasi di halaman ini</td></tr>
+    <tr><td>CNN</td><td data-l="Kekuatan">Pola yang berdekatan di dalam gambar</td><td data-l="Contoh pemakaian">Foto medis, pengenalan wajah</td><td data-l="Pelajari lebih lanjut"><a href="../cv/3-cnn.html">CNN</a></td></tr>
+    <tr><td>RNN dan LSTM</td><td data-l="Kekuatan">Data yang berurutan</td><td data-l="Contoh pemakaian">Teks pendek, sinyal sensor</td><td data-l="Pelajari lebih lanjut"><a href="../nlp/4-model-recurrent.html">Model recurrent</a></td></tr>
+    <tr><td>Transformer</td><td data-l="Kekuatan">Hubungan jarak jauh, diproses serentak</td><td data-l="Contoh pemakaian">Chatbot, penerjemahan</td><td data-l="Pelajari lebih lanjut"><a href="../nlp/5-transformer.html">Transformer</a></td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Kapan memilih deep learning</h2>
+  <p>Deep learning bukan selalu pilihan terbaik. Untuk data tabel berukuran kecil sampai sedang, model klasik seperti random forest sering sama baiknya dan jauh lebih murah.</p>
+  <table class="stackt" style="margin-top:18px">
+    <thead><tr><th>Pertimbangan</th><th>Machine learning klasik</th><th>Deep learning</th></tr></thead>
+    <tbody>
+    <tr><td>Jenis data</td><td data-l="ML klasik">Tabel dengan kolom yang jelas</td><td data-l="Deep learning">Gambar, suara, dan teks</td></tr>
+    <tr><td>Jumlah data</td><td data-l="ML klasik">Cukup dengan ratusan sampai ribuan baris</td><td data-l="Deep learning">Umumnya jauh lebih banyak, kecuali memakai model yang sudah dilatih</td></tr>
+    <tr><td>Fitur</td><td data-l="ML klasik">Dirancang manusia</td><td data-l="Deep learning">Dipelajari sendiri</td></tr>
+    <tr><td>Perangkat</td><td data-l="ML klasik">Laptop biasa</td><td data-l="Deep learning">Sering memerlukan GPU</td></tr>
+    <tr><td>Penjelasan hasil</td><td data-l="ML klasik">Relatif mudah</td><td data-l="Deep learning">Sulit ditelusuri</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section class="band wash"><div class="in two top">
+  <div>
+    <h2>Jaringan yang sama dalam PyTorch</h2>
+    <p>Kode ini membuat data ruangan serupa, menyusun jaringan dengan delapan neuron tersembunyi, lalu melatihnya. Cocokkan setiap baris di dalam perulangan dengan empat langkah belajar.</p>
+    <button data-salin="kode" style="margin-top:18px">Salin kode</button>
+  </div>
+<pre id="kode"><span class="c"># pip install torch</span>
+import torch
+from torch import nn
+
+torch.manual_seed(0)
+x = torch.rand(400, 2) * 2 - 1              <span class="c"># suhu, kelembapan</span>
+y = (x.norm(dim=1) &lt; 0.62).float().unsqueeze(1)
+
+model = nn.Sequential(nn.Linear(2, 8), nn.Tanh(), nn.Linear(8, 1))
+loss_fn = nn.BCEWithLogitsLoss()
+optim = torch.optim.Adam(model.parameters(), lr=0.05)
+
+for epoch in range(300):
+    tebakan = model(x)                      <span class="c"># 1. menebak</span>
+    loss = loss_fn(tebakan, y)              <span class="c"># 2. mengukur kesalahan</span>
+    optim.zero_grad()
+    loss.backward()                         <span class="c"># 3. menghitung andil bobot</span>
+    optim.step()                            <span class="c"># 4. memperbaiki bobot</span>
+
+akurasi = ((model(x) &gt; 0) == (y &gt; 0.5)).float().mean()
+print(f"loss {loss.item():.3f}, akurasi {akurasi.item():.0%}")</pre>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Periksa pemahamanmu</h2>
+  <div class="kuis" id="kuis"></div>
+  <p class="tutup"><b>Tantangan:</b> cari jumlah neuron paling sedikit yang dapat mengurung zona nyaman pada simulasi pertama. Jelaskan mengapa jumlah yang lebih sedikit tidak cukup.</p>
+</div></section>
+</main>
+
+<script src="../aset/situs.js"></script>
+<script>
+{
+/* ---------- MLP 2-H-1 dilatih sungguhan ---------- */
+const R0=acakan(5),DT=Array.from({length:140},()=>{const x=R0()*2-1,y=R0()*2-1,r=Math.hypot(x*1.05,y)+(R0()-.5)*.12;return[x,y,+(r<.62)]});
+let H=2,ak=true,net,ep=0,jl=0;
+function baru(){
+  const R=acakan(1),L=H*4+1,p=Array.from({length:L},(_,i)=>i<H*3?(R()*2-1)*1.2:(R()*2-1)*.6),m=Array(L).fill(0),v=Array(L).fill(0);let t=0;const g=z=>ak?Math.tanh(z):z,n=H,a=ak;
+  const out=(x,y)=>{let s=p[4*n];for(let i=0;i<n;i++)s+=p[3*n+i]*g(p[3*i]*x+p[3*i+1]*y+p[3*i+2]);return sig(s)};
+  const latih=()=>{const G=Array(L).fill(0);for(const[x,y,c]of DT){const h=[];let s=p[4*n];for(let i=0;i<n;i++){h[i]=g(p[3*i]*x+p[3*i+1]*y+p[3*i+2]);s+=p[3*n+i]*h[i]}const d=sig(s)-c;G[4*n]+=d;for(let i=0;i<n;i++){G[3*n+i]+=d*h[i];const e=d*p[3*n+i]*(a?1-h[i]**2:1);G[3*i]+=e*x;G[3*i+1]+=e*y;G[3*i+2]+=e}}t++;for(let i=0;i<L;i++){const q=G[i]/DT.length;m[i]=.9*m[i]+.1*q;v[i]=.999*v[i]+.001*q*q;p[i]-=.08*m[i]/(1-.9**t)/(Math.sqrt(v[i]/(1-.999**t))+1e-8)}};
+  net={out,latih,p};ep=0;
+}
+const akur=()=>DT.filter(([x,y,c])=>(net.out(x,y)>=.5)==!!c).length/DT.length;
+function peta(){
+  const c=$('peta').getContext('2d'),I=c.createImageData(48,48);
+  for(let j=0;j<48;j++)for(let i=0;i<48;i++){const p=net.out((i+.5)/24-1,1-(j+.5)/24),k=(j*48+i)*4,b=p>=.5;I.data[k]=b?70:220;I.data[k+1]=b?125:85;I.data[k+2]=b?215:70;I.data[k+3]=25+Math.abs(p-.5)*190}
+  c.putImageData(I,0,0);
+  const a=akur(),A=pc(a);
+  $('mh').textContent=ep?`Akurasi ${A}% setelah ${ep} epoch`:'Belum dilatih';
+  $('ms').textContent=!ep?'Bobotnya masih acak. Tekan Latih dan perhatikan warna latar berubah.':!ak?'Tanpa aktivasi, jaringan setara dengan satu garis lurus, berapa pun neuronnya. Ia memilih menjawab "tidak nyaman" untuk semuanya.':a>.97?'Neuron-neuron itu bekerja sama mengurung zona nyaman dari berbagai arah.':H==1?'Satu neuron hanya menarik satu batas lurus, sehingga tidak dapat mengurung titik biru.':H==2?'Dua neuron membentuk sebuah lorong, tetapi ujungnya masih terbuka. Tambahkan neuron.':'Bentuknya mulai mengurung titik biru. Latih lagi agar lebih rapi.';
+  const Y=i=>85+(i-(H-1)/2)*Math.min(38,150/H),q=net.p,ln=(x1,y1,x2,y2,w)=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="var(--${w>0?'red':'blue'})" stroke-width="${Math.min(6,.6+Math.abs(w)*.8)}" opacity=".75"/>`;
+  $('jar').innerHTML=Array.from({length:H},(_,i)=>ln(96,48,210,Y(i),q[3*i])+ln(96,122,210,Y(i),q[3*i+1])+ln(210,Y(i),318,85,q[3*H+i])).join('')+[['suhu',48],['lembap',122]].map(([t,y])=>`<circle cx="96" cy="${y}" r="13" fill="var(--ink)"/><text x="74" y="${y+5}" class="e">${t}</text>`).join('')+Array.from({length:H},(_,i)=>`<circle cx="210" cy="${Y(i)}" r="${H>5?8:12}" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.500"/>`).join('')+'<circle cx="318" cy="85" r="15" fill="var(--ink)"/><text x="342" y="90">nyaman</text>';
+}
+$('titik').innerHTML='<rect x="42" y="10" width="400" height="400" rx="6" fill="none" stroke="var(--line)"/>'+DT.map(([x,y,c])=>`<circle cx="${242+x*200}" cy="${210-y*200}" r="5.500" fill="var(--${c?'blue':'red'})" stroke="var(--bg)" stroke-width="1.500"/>`).join('')+'<text x="42" y="432">18°C</text><text x="442" y="432" class="e">32°C</text><text x="242" y="432" class="m k">suhu</text><text transform="translate(30 210) rotate(-90)" class="m k">kelembapan</text>';
+function mulai(){jl++;baru();$('omn').textContent=H;peta()}
+$('mn').oninput=()=>{H=+$('mn').value;mulai()};
+pilih('akt',['Tanh','Tanpa aktivasi'],i=>{ak=!i;mulai()});
+for(let i=0;i<200;i++)net.latih();ep=200;peta();
+$('m0').onclick=mulai;
+$('mgo').onclick=()=>{const id=++jl;let n=30;const f=()=>{for(let i=0;i<10;i++)net.latih();ep+=10};if(calm){while(n--)f();return peta()}const t=()=>{if(id!=jl)return;f();peta();if(--n)setTimeout(t,50)};t()};
+
+/* ---------- AI, ML, DL ---------- */
+const LG=[['Artificial intelligence','Semua upaya membuat mesin melakukan hal yang memerlukan kecerdasan, termasuk program catur yang aturannya ditulis manusia.',230,165,222,158,'wash'],['Machine learning','Bagian dari AI yang belajar dari data. Regresi linear, kNN, dan random forest termasuk di sini.',230,190,176,124,'field'],['Deep learning','Bagian dari machine learning yang memakai neural network dengan banyak lapisan.',230,212,128,92,'aksen'],['AI generatif','Sistem yang membuat teks, gambar, atau suara baru. Sebagian besar dibangun dengan deep learning. ChatGPT termasuk di sini.',230,244,82,46,'ink']];let li=2;
+function ling(){
+  $('ling').innerHTML=LG.map(([t,,x,y,a,b,c],i)=>`<g class="kt" aria-label="${t}"><ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="var(--${c})" stroke="var(--${i==li?'red':'line'})" stroke-width="${i==li?5:1.5}"/><text x="${x}" y="${[42,96,152,250][i]}" class="m b" style="${i>1?'fill:var(--bg)':''}">${t}</text></g>`).join('');
+  tekan($('ling'),'.kt',i=>{li=i;ling()});$('lih').textContent=LG[li][0];$('lis').textContent=LG[li][1];
+}
+ling();
+
+/* ---------- Satu neuron ---------- */
+function neuron(){
+  const x=[$('n1').value/100,$('n2').value/100],w=[$('n3').value/10,$('n4').value/10],b=$('n5').value/10,z=x[0]*w[0]+x[1]*w[1]+b,p=sig(z);
+  $('on1').textContent=koma(x[0]);$('on2').textContent=koma(x[1]);$('on3').textContent=koma(w[0],1);$('on4').textContent=koma(w[1],1);$('on5').textContent=koma(b,1);
+  const T=(X,Y,t,s=20,c='')=>`<text x="${X}" y="${Y}" class="m b" style="font-size:${s}px;${c}">${t}</text>`;
+  $('neu').innerHTML=panah('pn')+[0,1].map(i=>`<path d="M142 ${62+i*126}L372 ${112+i*26}" stroke="var(--${w[i]>0?'red':'blue'})" stroke-width="${1.5+Math.abs(w[i])*2.2}"/><circle cx="100" cy="${62+i*126}" r="42" fill="var(--field)"/>${T(100,69+i*126,koma(x[i]),22)}${T(100,(i?250:12),i?'kelembapan':'awan',19)}<rect x="212" y="${66+i*82}" width="70" height="36" rx="6" fill="var(--bg)" stroke="var(--line)"/>${T(247,91+i*82,'× '+koma(w[i],1),18)}`).join('')+`<circle cx="430" cy="125" r="60" fill="var(--ink)"/>${T(430,116,'jumlah',17,'fill:var(--bg)')}${T(430,144,koma(z),25,'fill:var(--bg)')}${T(430,18,'bias '+koma(b,1),19)}<path d="M430 28V58M494 125H546" stroke="var(--ink)" stroke-width="3" marker-end="url(#pn)"/><rect x="556" y="66" width="130" height="118" rx="10" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><path d="M570 ${168}C612 168 630 ${82} 672 82" fill="none" stroke="var(--aksen)" stroke-width="4"/><circle cx="${621+Math.max(-1,Math.min(1,z/5))*50}" cy="${168-p*86}" r="8" fill="var(--red)"/>${T(621,212,'aktivasi sigmoid',18)}<path d="M690 125H740" stroke="var(--ink)" stroke-width="3" marker-end="url(#pn)"/><circle cx="812" cy="125" r="60" fill="var(--aksen)"/>${T(812,134,pc(p)+'%',28,'fill:var(--bg)')}${T(812,212,'yakin hujan',18)}`;
+  $('ns').textContent=`${koma(x[0])} × ${koma(w[0],1)} + ${koma(x[1])} × ${koma(w[1],1)} + (${koma(b,1)}) = ${koma(z)}, lalu sigmoid mengubahnya menjadi ${pc(p)}%. ${p>=.5?'Neuron ini menyarankan membawa payung.':'Neuron ini tidak menyarankan payung.'}`;
+}
+for(const i of['n1','n2','n3','n4','n5'])$(i).oninput=neuron;neuron();
+
+/* ---------- Aktivasi ---------- */
+const FA=[['ReLU',z=>Math.max(0,z),'Nilai negatif menjadi 0, nilai positif diteruskan apa adanya. Murah dihitung dan banyak dipakai pada lapisan tersembunyi.'],['Sigmoid',sig,'Memampatkan nilai ke antara 0 dan 1, sehingga cocok untuk peluang pada lapisan akhir.'],['Tanh',Math.tanh,'Memampatkan nilai ke antara −1 dan 1. Dipakai pada simulasi di atas dan di dalam RNN.'],['Tanpa aktivasi',z=>z,'Keluaran sama dengan masukan. Hubungannya lurus, jadi menambah lapisan tidak menambah kemampuan.']];let fi=0;
+function akti(){
+  const z=$('fz').value/10,f=FA[fi][1],s=fi==1||fi==2?1.6:5,X=v=>230+v*42,Y=v=>150-v/s*128;
+  $('ofz').textContent=koma(z,1);
+  let d='';for(let v=-5;v<=5.01;v+=.1)d+=`${d?'L':'M'}${X(v)} ${Y(f(v))}`;
+  $('fag').innerHTML=`<path d="M20 150H440M230 10V290" stroke="var(--line)" stroke-width="2"/>${(s==5?[-4,4]:[-1,1]).map(v=>`<path d="M224 ${Y(v)}h12" stroke="var(--soft)" stroke-width="2"/><text x="216" y="${Y(v)+5}" class="e k">${koma(v,0)}</text>`).join('')}<path d="${d}" fill="none" stroke="var(--aksen)" stroke-width="4" stroke-linejoin="round"/><path d="M${X(z)} 150V${Y(f(z))}H230" fill="none" stroke="var(--red)" stroke-width="2" stroke-dasharray="6 5"/><circle cx="${X(z)}" cy="${Y(f(z))}" r="8" fill="var(--red)"/><text x="440" y="170" class="e k">masukan</text><text x="240" y="22" class="k">keluaran</text><text x="24" y="284" class="b" style="font-size:18px">${FA[fi][0]}(${koma(z,1)}) = ${koma(f(z))}</text>`.replace('Tanpa aktivasi(','f(');
+}
+pilih('fa',FA.map(f=>f[0]),i=>{fi=i;$('fas').textContent=FA[i][2];akti()});$('fz').oninput=akti;
+
+/* ---------- Fitur bertingkat ---------- */
+const muka=`<path d="M34 58L42 22L66 42Q80 38 94 42L118 22L126 58Q134 84 118 106Q80 136 42 106Q26 84 34 58z" fill="var(--gold)"/><circle cx="62" cy="74" r="7" fill="var(--bg)"/><circle cx="98" cy="74" r="7" fill="var(--bg)"/><circle cx="62" cy="74" r="3.500" fill="var(--ink)"/><circle cx="98" cy="74" r="3.500" fill="var(--ink)"/><path d="M74 90h12l-6 7z" fill="var(--red)"/><path d="M44 92L14 88M44 98L16 104M116 92l30-4M116 98l28 6" stroke="var(--ink)" stroke-width="2.500"/>`;
+const R4=acakan(2);
+$('tk').innerHTML=[['Titik gambar','Jaringan menerima kumpulan angka kecerahan.',Array.from({length:64},(_,k)=>{const i=k%8,j=Math.floor(k/8),d=Math.hypot(i-3.5,j-4);return `<rect x="${16+i*16}" y="${6+j*16}" width="15" height="15" fill="var(--ink)" opacity="${(d<3.4?.5+R4()*.35:.05+R4()*.12).toFixed(2)}"/>`}).join('')],['Tepi','Lapisan awal menangkap garis dan perubahan kecerahan.','<g stroke="var(--aksen)" stroke-width="7" stroke-linecap="round" fill="none"><path d="M30 26L58 54M130 26L102 54M26 82V122M58 116H102M134 82V122M66 26H94"/><path d="M62 84Q80 72 98 84"/></g>'],['Bagian','Lapisan tengah merangkai tepi menjadi telinga, mata, atau kumis.','<path d="M18 56L30 14L58 42z" fill="var(--gold)"/><circle cx="112" cy="36" r="20" fill="var(--gold)"/><circle cx="112" cy="36" r="11" fill="var(--bg)"/><circle cx="112" cy="36" r="6" fill="var(--ink)"/><path d="M66 92h28l-14 16z" fill="var(--red)"/><path d="M50 98L16 92M50 108L20 120M110 98l34-6M110 108l30 12" stroke="var(--ink)" stroke-width="4"/>'],['Objek','Lapisan akhir mengenali gabungannya: seekor kucing.',muka]].map(([t,d,g])=>`<div><svg viewBox="0 0 160 136" aria-hidden="true" style="max-width:190px">${g}</svg><h3 style="margin-top:12px">${t}</h3><p style="font-size:15.500px">${d}</p></div>`).join('');
+
+/* ---------- Konvolusi ---------- */
+const FL=[['Tepi tegak',[-1,0,1,-1,0,1,-1,0,1],'Filter ini menyala saat kecerahan berubah dari kiri ke kanan. Merah dan biru menandai arah perubahan yang berlawanan.'],['Tepi mendatar',[-1,-1,-1,0,0,0,1,1,1],'Filter ini menyala saat kecerahan berubah dari atas ke bawah.'],['Haluskan',[1,1,1,1,1,1,1,1,1],'Filter ini merata-ratakan sembilan titik, sehingga gambarnya menjadi kabur.']];
+const GB={Kotak:(i,j)=>i>2&&i<7&&j>2&&j<7,'Huruf L':(i,j)=>(i==3||i==4)&&j>1&&j<8||(j==6||j==7)&&i>2&&i<8,Miring:(i,j)=>Math.abs(i-j)<=1&&i>0&&i<9&&j>0&&j<9,Kosongkan:()=>false};
+let I,fl=0;
+function konv(){
+  const F=FL[fl][1];
+  $('ci').innerHTML=I.map((v,k)=>`<rect x="${k%10*24}" y="${Math.floor(k/10)*24}" width="23" height="23" fill="var(--${v?'ink':'wash'})" stroke="var(--line)"/>`).join('');
+  $('ck').innerHTML=F.map((v,k)=>`<rect x="${k%3*54}" y="${Math.floor(k/3)*54}" width="51" height="51" rx="6" fill="var(--${v>0?'red':v<0?'blue':'line'})"/><text x="${k%3*54+25}" y="${Math.floor(k/3)*54+32}" class="m b" style="font-size:18px;${v?'fill:var(--bg)':''}">${fl==2?'1/9':koma(v,0)}</text>`).join('');
+  $('co').innerHTML=Array.from({length:64},(_,k)=>{const x=k%8,y=Math.floor(k/8);let s=0;F.forEach((f,q)=>s+=f*I[(y+Math.floor(q/3))*10+x+q%3]);s/=fl==2?9:3;return `<rect x="${x*30}" y="${y*30}" width="29" height="29" fill="var(--${Math.abs(s)<.01?'wash':fl==2?'ink':s>0?'red':'blue'})" opacity="${Math.abs(s)<.01?1:.15+Math.abs(s)*.85}" stroke="var(--line)"/>`}).join('');
+  $('cs').textContent=FL[fl][2];
+}
+$('cg').innerHTML=Object.keys(GB).map(k=>`<button>${k}</button>`).join('');
+const isi=k=>{I=Array.from({length:100},(_,q)=>+GB[k](q%10,Math.floor(q/10)));konv()};
+[...$('cg').children].forEach(b=>b.onclick=()=>isi(b.textContent));I=Array(100).fill(0);
+pilih('cf',FL.map(f=>f[0]),i=>{fl=i;konv()});isi('Kotak');
+{let cat=null;const kena=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform($('ci').getScreenCTM().inverse()),x=Math.floor(p.x/24),y=Math.floor(p.y/24);return x>=0&&x<10&&y>=0&&y<10?y*10+x:-1};
+$('ci').onpointerdown=e=>{const k=kena(e);if(k<0)return;cat=1-I[k];I[k]=cat;konv();$('ci').setPointerCapture(e.pointerId)};$('ci').onpointermove=e=>{if(cat==null)return;const k=kena(e);if(k>=0&&I[k]!=cat){I[k]=cat;konv()}};$('ci').onpointerup=$('ci').onpointercancel=()=>cat=null}
+
+/* ---------- Gradient descent pada loss = w² ---------- */
+let J;
+function turun(){
+  const r=$('lr').value/100,X=v=>230+v*68,Y=v=>262-v*26,w=J[J.length-1],n=J.length-1;$('olr').textContent=koma(r);
+  let d='';for(let v=-3.1;v<=3.11;v+=.1)d+=`${d?'L':'M'}${X(v)} ${Y(v*v)}`;const V=J.filter(v=>Math.abs(v)<=3.1);
+  $('gd').innerHTML=`<path d="M10 270H450" stroke="var(--ink)" stroke-width="1.500"/><path d="${d}" fill="none" stroke="var(--soft)" stroke-width="3"/><path d="${V.map((v,i)=>`${i?'L':'M'}${X(v)} ${Y(v*v)}`).join('')}" fill="none" stroke="var(--red)" stroke-width="2"/>`+V.map((v,i)=>`<circle cx="${X(v)}" cy="${Y(v*v)}" r="${i==V.length-1?10:5}" fill="var(--red)" opacity="${i==V.length-1?1:.5}"/>`).join('')+`<text x="230" y="292" class="m k">nilai bobot</text><text x="230" y="26" class="m b" style="font-size:18px">loss ${Math.abs(w)>99?'sangat besar':koma(w*w)}</text>`;
+  $('gs').textContent=!n?'Bola merah adalah nilai bobot saat ini. Tujuannya mencapai dasar lembah.':Math.abs(w)>3.1?'Bobotnya terlempar keluar lembah. Learning rate terlalu besar, sehingga setiap langkah justru memperbesar kesalahan.':w*w<.01?`Dasar lembah tercapai dalam ${n} langkah.`:r>.5?'Setiap langkah melompat ke sisi seberang. Bobotnya memantul dan baru perlahan mendekat, atau malah menjauh.':r<.05?'Arahnya benar, tetapi langkahnya sangat pendek. Pelatihan akan memakan waktu lama.':'Langkahnya makin pendek saat mendekati dasar, karena kemiringannya berkurang.';
+}
+const lk=n=>{const r=$('lr').value/100;while(n--&&Math.abs(J[J.length-1])<50)J.push(J[J.length-1]*(1-2*r));turun()};
+$('g1').onclick=()=>lk(1);$('g10').onclick=()=>lk(10);$('g0').onclick=()=>{J=[-2.8];turun()};$('lr').oninput=()=>{J=[-2.8];turun()};J=[-2.8];lk(3);
+
+/* ---------- Batch ---------- */
+function bat(){
+  const n=+$('b1').value,b=2**$('b2').value,e=+$('b3').value,k=Math.ceil(n/b),t=Math.min(k,40),kol=20,sisa=n%b;
+  $('ob1').textContent=n.toLocaleString('id');$('ob2').textContent=b;$('ob3').textContent=e;
+  $('ba').innerHTML=Array.from({length:t},(_,i)=>`<rect x="${i%kol*23}" y="${Math.floor(i/kol)*34+4}" width="20" height="28" rx="4" fill="var(--aksen)" opacity="${i==k-1&&sisa?.4:1}"/>`).join('')+`<text x="0" y="${Math.ceil(t/kol)*34+26}" class="k">${k>40?`40 dari ${k} batch ditampilkan`:sisa?`${k} batch, yang terakhir hanya berisi ${sisa} data`:`${k} batch, masing-masing ${b} data`}</text>`;
+  $('bh').textContent=`${(k*e).toLocaleString('id')} kali pembaruan bobot`;$('bs').textContent=`${k} iterasi per epoch dikalikan ${e} epoch.`;
+}
+for(const i of['b1','b2','b3'])$(i).oninput=bat;bat();
+
+kuis([
+ {q:'Jaringan dengan sepuluh lapisan dibuat tanpa fungsi aktivasi. Apa akibatnya?',a:['Kemampuannya setara dengan satu lapisan lurus','Ia belajar sepuluh kali lebih cepat','Ia langsung menghafal data'],b:0,
+  p:['','Menambah lapisan justru menambah hitungan. Pikirkan bentuk fungsi yang dihasilkan.','Untuk menghafal, model perlu bentuk yang lentur. Apakah tumpukan garis lurus bisa melengkung?'],
+  k:'Gabungan beberapa fungsi lurus tetap merupakan fungsi lurus.'},
+ {q:'Loss naik turun dengan liar, lalu membesar. Apa yang sebaiknya dicoba lebih dulu?',a:['Menambah jumlah epoch','Menurunkan learning rate','Menambah lapisan'],b:1,
+  p:['Mengulang lebih lama dengan langkah yang sama hanya memperpanjang guncangannya.','','Lapisan tambahan membuat pelatihan makin sulit dijaga. Perhatikan ukuran langkahnya.'],
+  k:'Itu tanda langkah pembaruan terlalu besar sehingga melompati dasar lembah.'},
+ {q:'Ada 640 data dengan ukuran batch 64. Berapa kali bobot diperbarui dalam satu epoch?',a:['640 kali','64 kali','10 kali'],b:2,
+  p:['Itu terjadi bila ukuran batch-nya 1.','Angka 64 adalah isi satu batch, bukan banyaknya batch.',''],
+  k:'640 dibagi 64 sama dengan 10 batch, dan bobot diperbarui sekali untuk setiap batch.'}]);
+}
+</script>
+</body>
+</html>

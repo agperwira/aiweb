@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Model bahasa</title>
+<meta name="claude:search" content="Bab tentang model bahasa, dasar dari LLM dan chatbot, berbahasa Indonesia. Pembaca menulis kalimat dengan memilih tebakan kata berikutnya, melatih model kecil dengan teksnya sendiri, mengatur temperatur dan top-p, serta menghitung memori yang diperlukan LLM. Tampilan putih bersih dengan daftar materi, kode Python, dan kuis.">
+<meta name="description" content="Tulis kalimat bersama model kecil yang menebak kata berikutnya, lalu latih dengan teksmu sendiri.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="Simulasi AI">
+<meta property="og:title" content="Model bahasa">
+<meta property="og:description" content="Tulis kalimat bersama model kecil yang menebak kata berikutnya, lalu latih dengan teksmu sendiri.">
+<link rel="icon" href="../aset/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../aset/gaya.css">
+</head>
+<body data-hal="llm/1-model-bahasa.html">
+<main>
+
+<section class="hero"><div class="in">
+  <h1>LLM menulis dengan menebak kata berikutnya</h1>
+  <p class="lead">Di balik chatbot yang fasih, ada satu tugas sederhana yang diulang terus: melihat teks yang sudah ada, lalu menebak kelanjutannya. Model kecil ini sudah membaca 32 kalimat. Pilih salah satu tebakannya, atau biarkan ia menulis sendiri.</p>
+  <div class="panel stack">
+    <div class="row" id="awal"></div>
+    <p class="rumus" id="tulis" aria-live="polite"></p>
+    <div class="two top">
+      <div>
+        <h3>Tebakan kata berikutnya</h3>
+        <div id="calon" class="stack" style="margin-top:12px"></div>
+      </div>
+      <div class="stack">
+        <div><label for="kx">Kata yang boleh dibaca <output id="okx"></output></label><input type="range" id="kx" min="1" max="4" value="1"></div>
+        <p id="kxs" class="say" aria-live="polite"></p>
+        <div class="row"><button class="main" id="oto">Tulis sampai selesai</button><button id="ulang">Hapus satu kata</button></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two top">
+  <div>
+    <h2>Ia hanya tahu yang pernah ia baca</h2>
+    <p>Model ini disebut <b>n-gram</b>. Ia menghitung kata apa yang biasa muncul setelah potongan kata tertentu. Ganti bacaannya dengan lirik, cerita, atau catatanmu sendiri, lalu lihat gaya tulisannya ikut berubah.</p>
+    <div style="margin-top:18px"><label for="bacaan">Bahan bacaan, satu kalimat per baris</label><textarea id="bacaan" rows="7" maxlength="6000" style="margin-top:8px"></textarea></div>
+  </div>
+  <div class="stack">
+    <div><label for="kb">Kata yang boleh dibaca <output id="okb"></output></label><input type="range" id="kb" min="1" max="4" value="2"></div>
+    <button class="main" id="buat">Latih dan tulis tiga kalimat</button>
+    <div id="hasil" class="stack" aria-live="polite"></div>
+    <p class="note" id="hasils"></p>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in two">
+  <div>
+    <h2>Mengapa menghitung saja tidak cukup</h2>
+    <p>Makin panjang konteks yang dibaca, makin tepat tebakannya. Masalahnya, jumlah kemungkinan susunan kata membengkak luar biasa, sehingga hampir semua susunan panjang belum pernah muncul di bacaan mana pun.</p>
+    <p>LLM mengatasinya dengan neural network. Kata disimpan sebagai <a href="../nlp/3-word2vec.html">vektor makna</a>, dan <a href="../nlp/5-transformer.html">attention</a> memilih bagian konteks yang penting. Karena itu, ia tetap bisa menebak dengan baik pada kalimat yang benar-benar baru.</p>
+  </div>
+  <div class="panel stack">
+    <div><label for="pj">Panjang konteks <output id="opj"></output></label><input type="range" id="pj" min="1" max="10" value="2"></div>
+    <p class="hasil" id="pjh"></p>
+    <p id="pjs" class="say" aria-live="polite"></p>
+    <p class="note">Dihitung untuk kosakata berisi 50.000 kata.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <div class="stack">
+    <p class="hasil">Pagi ini aku sarapan ...</p>
+    <div class="bars" id="sam"></div>
+    <div><label for="tm">Temperatur <output id="otm"></output></label><input type="range" id="tm" min="2" max="20" value="10"></div>
+    <div><label for="tp">Top-p <output id="otp"></output></label><input type="range" id="tp" min="10" max="100" step="5" value="100"></div>
+    <button class="main" id="amb">Ambil 20 kali</button>
+    <div class="tiles" id="ambh" aria-live="polite"></div>
+  </div>
+  <div>
+    <h2>Menebak dengan sedikit dadu</h2>
+    <p>Model tidak selalu mengambil kata dengan peluang tertinggi. Ia mengundi sesuai peluangnya, sehingga jawaban untuk pertanyaan yang sama bisa berbeda.</p>
+    <ul class="isi"><li><b>Temperatur</b> mengatur seberapa berani undiannya. Rendah berarti hati-hati, tinggi berarti beragam.</li><li><b>Top-p</b> membuang kata yang kecil peluangnya. Hanya kata teratas yang jumlah peluangnya mencapai p yang ikut diundi.</li></ul>
+    <p id="tps" class="say" aria-live="polite" style="margin-top:14px"></p>
+    <p class="note">Peluang awal pada contoh ini rekaan.</p>
+  </div>
+</div></section>
+
+<section class="band field"><div class="in two">
+  <div>
+    <h2>Apa arti "large" pada LLM</h2>
+    <p><b>Parameter</b> adalah angka di dalam model yang disetel selama pelatihan, sama seperti bobot pada simulasi payung. Bedanya, jumlahnya bisa mencapai ratusan miliar.</p>
+    <p>Setiap parameter memerlukan tempat di memori. Dengan <b>kuantisasi</b>, angkanya disimpan lebih kasar agar modelnya muat di perangkat yang lebih kecil, dengan sedikit penurunan mutu.</p>
+  </div>
+  <div class="panel stack">
+    <div><label for="pr">Jumlah parameter <output id="opr"></output></label><input type="range" id="pr" min="0" max="7" value="2"></div>
+    <div id="bit"></div>
+    <p class="hasil" id="prh"></p>
+    <p id="prs" class="say" aria-live="polite"></p>
+    <p class="note">Hanya untuk menyimpan parameternya. Saat dijalankan, kebutuhannya lebih besar lagi.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Tumbuh cepat dalam beberapa tahun</h2>
+  <table class="stackt" style="margin-top:18px">
+    <thead><tr><th>Model</th><th>Tahun</th><th>Parameter</th><th>Panjang konteks</th></tr></thead>
+    <tbody>
+    <tr><td>GPT-1</td><td data-l="Tahun">2018</td><td data-l="Parameter">sekitar 117 juta</td><td data-l="Panjang konteks">512 token</td></tr>
+    <tr><td>GPT-2</td><td data-l="Tahun">2019</td><td data-l="Parameter">1,5 miliar</td><td data-l="Panjang konteks">1.024 token</td></tr>
+    <tr><td>GPT-3</td><td data-l="Tahun">2020</td><td data-l="Parameter">175 miliar</td><td data-l="Panjang konteks">2.048 token</td></tr>
+    <tr><td>Llama 3.1 terbesar</td><td data-l="Tahun">2024</td><td data-l="Parameter">405 miliar</td><td data-l="Panjang konteks">128 ribu token</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:18px">Ukuran bukan segalanya. Mutu data dan cara melatihnya juga sangat menentukan, seperti yang akan kamu lihat di bab berikutnya.</p>
+</div></section>
+
+<section class="band wash"><div class="in two top">
+  <div>
+    <h2>Model bahasa mini dalam Python</h2>
+    <p>Tanpa pustaka tambahan. Model ini menghitung pasangan kata, lalu menulis dengan mengundi kata berikutnya. LLM menjalankan perulangan yang sama, tetapi tebakannya berasal dari neural network.</p>
+    <button data-salin="kode" style="margin-top:18px">Salin kode</button>
+  </div>
+<pre id="kode">import random
+from collections import Counter, defaultdict
+
+bacaan = """ibu pergi ke pasar membeli sayur
+ayah pergi ke kantor naik motor
+adik pergi ke sekolah naik sepeda
+kakak pergi ke kampus naik bus"""
+
+n = 2                                   <span class="c"># banyaknya kata yang dibaca</span>
+hitung = defaultdict(Counter)
+for kalimat in bacaan.splitlines():
+    kata = ["&lt;awal&gt;"] * n + kalimat.split() + ["&lt;akhir&gt;"]
+    for i in range(n, len(kata)):
+        hitung[tuple(kata[i-n:i])][kata[i]] += 1
+
+def tulis():
+    kata = ["&lt;awal&gt;"] * n
+    while kata[-1] != "&lt;akhir&gt;":
+        calon = hitung[tuple(kata[-n:])]
+        pilihan = random.choices(list(calon), calon.values())[0]
+        kata.append(pilihan)
+    return " ".join(kata[n:-1])
+
+print(dict(hitung[("pergi", "ke")]))    <span class="c"># tebakan setelah "pergi ke"</span>
+for _ in range(3):
+    print(tulis())</pre>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Periksa pemahamanmu</h2>
+  <div class="kuis" id="kuis"></div>
+  <p class="tutup"><b>Tantangan:</b> dengan konteks satu kata, buatlah model menulis kalimat yang aneh. Naikkan konteksnya menjadi empat, lalu jelaskan apa yang didapat dan apa yang hilang.</p>
+</div></section>
+</main>
+
+<script src="../aset/situs.js"></script>
+<script>
+{
+/* ---------- Model n-gram dengan mundur ke konteks yang lebih pendek ---------- */
+const BACAAN=`ibu pergi ke pasar membeli sayur
+ibu pergi ke pasar membeli ikan segar
+ibu pergi ke dapur memasak nasi
+ibu memasak nasi goreng untuk adik
+ibu memasak sayur untuk ayah
+ibu membeli ikan segar di pasar
+ayah pergi ke kantor naik motor
+ayah pergi ke kantor naik bus
+ayah pergi ke bengkel memperbaiki motor
+ayah minum kopi di teras
+ayah membaca koran di teras
+ayah membeli kopi di warung
+adik pergi ke sekolah naik sepeda
+adik pergi ke sekolah membawa bekal
+adik pergi ke lapangan bermain bola
+adik bermain bola di lapangan
+adik makan nasi goreng di dapur
+adik minum susu di dapur
+kakak pergi ke kampus naik bus
+kakak pergi ke perpustakaan membaca buku
+kakak membaca buku di perpustakaan
+kakak membeli buku di toko
+kakak minum kopi di kampus
+kucing tidur di teras
+kucing makan ikan di dapur
+kucing bermain bola di teras
+nenek menyiram bunga di halaman
+nenek membaca koran di teras
+nenek minum teh di teras
+kakek menyiram bunga di halaman
+kakek pergi ke sawah naik sepeda
+kakek minum kopi di sawah`;
+const AKHIR='.',kunci=a=>a.join(' ');
+function latihModel(teks){
+  const S=teks.split('\n').map(kata).filter(k=>k.length),H=[1,2,3,4].map(()=>new Map()),H0=new Map();
+  for(const s of S){const w=['^',...s,AKHIR];for(let i=1;i<w.length;i++){H0.set(w[i],(H0.get(w[i])||0)+1);for(let n=1;n<=4&&n<=i;n++){const k=kunci(w.slice(i-n,i)),m=H[n-1].get(k)||new Map();m.set(w[i],(m.get(w[i])||0)+1);H[n-1].set(k,m)}}}
+  /* Konteks terpanjang yang pernah dibaca. Mengembalikan panjangnya dan daftar [kata, peluang] */
+  const tebak=(k,n)=>{const w=['^',...k];for(let p=Math.min(n,w.length);p>0;p--){const m=H[p-1].get(kunci(w.slice(-p)));if(m){const t=[...m.values()].reduce((a,b)=>a+b);return{p,t,d:[...m].map(([a,b])=>[a,b/t]).sort((a,b)=>b[1]-a[1])}}}const t=[...H0.values()].reduce((a,b)=>a+b,0);return{p:0,t,d:[...H0].map(([a,b])=>[a,b/t]).sort((a,b)=>b[1]-a[1])}};
+  return{tebak,S:new Set(S.map(kunci)),n:S.length,kosakata:H0.size-1};
+}
+const undi=(d,R)=>{let r=R();for(const[k,p]of d)if((r-=p)<0)return k;return d[0][0]};
+const M=latihModel(BACAAN),R=acakan(21);let T=['adik','pergi','ke'],jl=0;
+const tamat=()=>T[T.length-1]==AKHIR;
+function layar(){
+  const n=+$('kx').value,q=tamat()?T.slice(0,-1):T;$('okx').textContent=n+' kata terakhir';
+  const h=M.tebak(q,n);
+  $('tulis').innerHTML=T.length?q.map((k,i)=>!tamat()&&i>=q.length-h.p?`<mark style="background:var(--sun);color:#152231;border-radius:4px;padding:1px 4px">${esc(k)}</mark>`:esc(k)).join(' ')+(tamat()?'.':' <span style="color:var(--soft)">...</span>'):'<span style="color:var(--soft)">Pilih kata pertama</span>';
+  $('ulang').disabled=!T.length;$('oto').disabled=false;$('oto').textContent=tamat()?'Tulis kalimat lain':'Tulis sampai selesai';
+  if(tamat()){const s=M.S.has(kunci(q));$('calon').innerHTML='<p>Kalimatnya sudah selesai.</p>';$('kxs').textContent=s?'Kalimat ini sama persis dengan salah satu bacaannya. Dengan konteks panjang dan bacaan sedikit, model cenderung menghafal.':'Kalimat ini tidak ada di dalam bacaannya. Model merangkainya dari potongan yang pernah ia lihat, masuk akal atau tidak.';return}
+  $('calon').innerHTML=`<div class="row">${h.d.slice(0,8).map(([k,p])=>`<button type="button" data-k="${esc(k)}">${k==AKHIR?'(selesai)':esc(k)} <span style="color:var(--soft);font-weight:500">${pc(p)}%</span></button>`).join('')}</div>`+(h.d.length>8?`<p class="note">dan ${h.d.length-8} kata lain</p>`:'');
+  $('calon').querySelectorAll('button').forEach(b=>b.onclick=()=>{jl++;T.push(b.dataset.k);layar()});
+  const w=q.slice(-h.p).join(' ');
+  $('kxs').textContent=!T.length?'Ini kata-kata yang pernah mengawali kalimat di dalam bacaannya.':`Setelah "${w}", ada ${h.d.length} kemungkinan dari ${h.t} kemunculan di dalam bacaan.${h.p<Math.min(n,q.length+1)?' Konteks yang lebih panjang belum pernah ia baca, jadi ia memakai yang lebih pendek.':n==1?' Ia sudah lupa siapa pelakunya. Coba perpanjang konteksnya.':''}`;
+}
+$('awal').innerHTML=['ibu','ayah','adik','kakak','kucing'].map(k=>`<button type="button">Mulai dengan "${k}"</button>`).join('');
+[...$('awal').children].forEach((b,i)=>b.onclick=()=>{jl++;T=[['ibu','ayah','adik','kakak','kucing'][i]];layar()});
+$('ulang').onclick=()=>{jl++;T.pop();layar()};$('kx').oninput=()=>{jl++;layar()};
+$('oto').onclick=()=>{const id=++jl;if(tamat())T=[];const f=()=>{if(id!=jl)return;T.push(T.length>14?AKHIR:undi(M.tebak(T,+$('kx').value).d,R));layar();if(!tamat()){$('oto').disabled=true;if(calm)f();else setTimeout(f,380)}};f()};
+layar();
+
+/* ---------- Bacaan sendiri ---------- */
+$('bacaan').value='hujan turun di atas kota tua\nangin membawa cerita dari laut\nhujan membawa cerita dari hutan\nmalam turun di atas laut\nmalam menyimpan cerita kota tua\nbulan menyimpan rahasia dari malam\nangin turun dari hutan\nbulan tidur di atas laut';
+const RB=acakan(3);
+function karang(){
+  const m=latihModel($('bacaan').value),n=+$('kb').value;$('okb').textContent=n+' kata terakhir';
+  if(!m.n){$('hasil').innerHTML='';$('hasils').textContent='Bacaannya masih kosong. Tulis beberapa kalimat dulu.';return}
+  let sama=0;$('hasil').innerHTML=[0,1,2].map(()=>{const t=[];while(t.length<25){const k=undi(m.tebak(t,n).d,RB);if(k==AKHIR)break;t.push(k)}const s=m.S.has(kunci(t));sama+=s;return `<p class="rumus">${esc(t.join(' '))}.<br><span class="note">${s?'Sama persis dengan bacaan':'Kalimat baru'}</span></p>`}).join('');
+  $('hasils').textContent=`Dilatih dengan ${m.n} kalimat dan ${m.kosakata} kata berbeda. ${sama==3?'Ketiganya hafalan. Perpendek konteksnya atau tambah bacaannya.':'Teksmu hanya diolah di perangkat ini.'}`;
+}
+$('buat').onclick=karang;$('kb').oninput=karang;karang();
+
+/* ---------- Ledakan kemungkinan ---------- */
+function ledak(){
+  const n=+$('pj').value,d=n*Math.log10(50000),e=Math.floor(d),m=10**(d-e);$('opj').textContent=n+' kata';
+  $('pjh').innerHTML=n==1?'50.000 kemungkinan':`sekitar ${koma(m,1)} × 10<sup>${e}</sup> kemungkinan`;
+  $('pjs').textContent=n==1?'Masih mudah dihitung satu per satu.':n==2?'Sudah 2,5 miliar pasangan kata.':n<5?'Jauh lebih banyak daripada kalimat yang ada di internet.':'Tidak ada tabel yang sanggup menampungnya, dan hampir semua barisnya akan bernilai nol.';
+}
+$('pj').oninput=ledak;ledak();
+
+/* ---------- Temperatur dan top-p ---------- */
+const SP=[['nasi',.42],['roti',.24],['bubur',.16],['mi',.09],['buah',.05],['awan',.03],['sepatu',.01]],RS=acakan(9);let sebar;
+function sampel(){
+  const t=$('tm').value/10,p=$('tp').value/100,q=softmax(SP.map(s=>Math.log(s[1])/t));let j=0;$('otm').textContent=koma(t,1);$('otp').textContent=koma(p);
+  const ikut=q.map(v=>{const y=j<p-1e-9;j+=v;return y}),tot=q.reduce((s,v,i)=>s+(ikut[i]?v:0),0);sebar=SP.map((s,i)=>[s[0],ikut[i]?q[i]/tot:0]);
+  $('sam').innerHTML=batang(sebar.map(([k,v],i)=>[ikut[i]?k:`<span style="opacity:.55;text-decoration:line-through">${k}</span>`,v,ikut[i]?(v<.01&&v>0?'<1%':pc(v)+'%'):'dibuang']));
+  const n=ikut.filter(Boolean).length;$('ambh').innerHTML='';
+  $('tps').textContent=n==1?'Hanya satu kata yang tersisa, jadi jawabannya selalu sama.':n<7?`Tersisa ${n} kata. Kata yang janggal tidak akan pernah terpilih.`:t>1.4?'Semua kata ikut diundi dan peluangnya makin merata. "Sepatu" pun bisa muncul.':'Semua kata ikut diundi, termasuk yang janggal.';
+}
+$('amb').onclick=()=>{const h={};for(let i=0;i<20;i++){const k=undi(sebar,RS);h[k]=(h[k]||0)+1}$('ambh').innerHTML=Object.entries(h).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="tile${/awan|sepatu/.test(k)?' hit':''}">${k}<small>${v} kali</small></span>`).join('')};
+$('tm').oninput=$('tp').oninput=sampel;sampel();
+
+/* ---------- Memori ---------- */
+const PM=[1,3,8,14,32,70,175,405];let bt=16;
+function memori(){
+  const p=PM[$('pr').value],g=p*bt/8;$('opr').textContent=p+' miliar';$('prh').textContent=`Perlu sekitar ${koma(g,g%1?1:0)} GB memori`;
+  $('prs').textContent=g<=3?'Bisa muat di ponsel yang memorinya besar.':g<=10?'Bisa muat di laptop dengan memori 16 GB.':g<=24?'Memerlukan kartu grafis kelas atas dengan memori 24 GB.':g<=80?'Memerlukan satu GPU pusat data dengan memori 80 GB.':`Memerlukan sedikitnya ${Math.ceil(g/80)} GPU pusat data bermemori 80 GB yang bekerja bersama.`;
+}
+pilih('bit',['16 bit','8 bit','4 bit'],i=>{bt=[16,8,4][i];memori()});$('pr').oninput=memori;
+
+kuis([
+ {q:'Apa tugas dasar yang dilakukan LLM saat menulis jawaban?',a:['Mencari jawaban yang sudah jadi di internet','Menebak token berikutnya, lalu mengulanginya','Menerjemahkan pertanyaan menjadi program'],b:1,
+  p:['Tanpa alat pencarian, LLM tidak membuka internet. Ingat apa yang dilakukan model di simulasi pertama.','','Tidak ada program yang dibuat. Ingat apa yang dilakukan model di simulasi pertama.'],
+  k:'Jawaban sepanjang apa pun disusun satu token demi satu token.'},
+ {q:'Pada model n-gram, apa risiko memperpanjang konteks sementara bacaannya sedikit?',a:['Model menjadi terlalu acak','Model berhenti menulis','Model cenderung mengulang bacaannya persis'],b:2,
+  p:['Justru sebaliknya, pilihannya menjadi makin sedikit.','Ia tetap menulis dengan mundur ke konteks yang lebih pendek.',''],
+  k:'Konteks yang panjang hanya cocok dengan satu bacaan, sehingga kelanjutannya sudah pasti.'},
+ {q:'Kamu ingin jawaban yang beragam, tetapi tanpa kata yang janggal. Pengaturan mana yang cocok?',a:['Temperatur sedang dengan top-p di bawah 1','Temperatur sangat rendah','Temperatur sangat tinggi dengan top-p 1'],b:0,
+  p:['','Temperatur sangat rendah membuat jawabannya hampir selalu sama.','Dengan pengaturan itu, kata yang janggal ikut diundi dan peluangnya malah naik.'],
+  k:'Temperatur menjaga keragaman, sedangkan top-p membuang kata yang peluangnya sangat kecil.'}]);
+}
+</script>
+</body>
+</html>

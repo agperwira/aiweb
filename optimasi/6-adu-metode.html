@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Metode optimasi lain dan adu metode</title>
+<meta name="claude:search" content="Materi perbandingan metode optimasi metaheuristik berbahasa Indonesia untuk tingkat lanjut: GA, PSO, DE, ABC, GWO, WOA, HHO, KMA, ant colony, dan simulated annealing. Pembaca menjalankan sembilan metode pada peta yang sama, mengadu keberhasilannya, dan membuktikan bias pusat. Tampilan putih bersih dengan daftar materi, ilustrasi, kode Python, dan kuis.">
+<meta name="description" content="Adu sembilan metode optimasi pada peta yang sama dan lihat mengapa pengujian yang adil itu penting.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="Simulasi AI">
+<meta property="og:title" content="Metode optimasi lain dan adu metode">
+<meta property="og:description" content="Adu sembilan metode optimasi pada peta yang sama dan lihat mengapa pengujian yang adil itu penting.">
+<link rel="icon" href="../aset/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../aset/gaya.css">
+</head>
+<body data-hal="optimasi/6-adu-metode.html">
+<main>
+
+<section class="hero"><div class="in">
+  <h1>Adu metode: siapa yang paling andal?</h1>
+  <p class="lead">Selain GA, PSO, GWO, HHO, dan KMA, masih ada ratusan metode sejenis. Jalankan sembilan di antaranya pada peta yang sama, lalu pelajari cara membandingkannya dengan adil.</p>
+  <div class="panel two">
+    <svg id="lan" viewBox="0 0 400 400" role="img" aria-label="Peta dengan posisi calon jawaban metode terpilih"></svg>
+    <div class="stack">
+      <div id="mp"></div>
+      <p class="hasil" id="mh"></p>
+      <p id="mt" style="min-height:8em"></p>
+      <p class="note" id="ms" aria-live="polite" style="min-height:3.200em"></p>
+      <div class="row"><button class="main" id="pj">Jalankan</button><button id="pl">Satu langkah</button><button id="p0">Ulang</button></div>
+      <p class="note">Setiap metode mendapat jatah 600 penilaian. Makin pekat birunya, makin tinggi nilainya. Data ini contoh.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <div class="stack">
+    <svg id="aco" viewBox="0 0 400 270" role="img" aria-label="Semut memilih jalan pendek atau jalan panjang"></svg>
+    <div class="bars" id="acb"></div>
+    <div><label for="ar">Penguapan feromon <output id="oar"></output></label><input type="range" id="ar" min="0" max="50" step="5" value="10"></div>
+    <div class="row"><button class="main" id="ag">Kirim 20 semut</button><button id="a0">Ulang</button><button id="ak">Mulai dari kebiasaan lama</button></div>
+  </div>
+  <div>
+    <h2>Ant colony: jejak yang menuntun</h2>
+    <p><i>Ant colony optimization</i> (ACO) cocok untuk mencari jalur. Semut meninggalkan <b>feromon</b> di jalan yang dilaluinya. Jalan pendek menerima lebih banyak feromon per perjalanan, sehingga makin sering dipilih.</p>
+    <p>Feromon juga menguap. Tanpa penguapan, kebiasaan lama sulit dilupakan walaupun ada jalan yang lebih baik.</p>
+    <p id="as" aria-live="polite" style="min-height:5em"></p>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in two">
+  <div>
+    <h2>Simulated annealing: berani turun dulu</h2>
+    <p><i>Simulated annealing</i> (SA) hanya memakai satu pencari. Ia selalu menerima langkah yang naik. Langkah turun kadang diterima juga, terutama saat <b>suhu</b> masih tinggi. Suhu lalu diturunkan pelan-pelan, seperti logam yang didinginkan agar kuat.</p>
+    <p class="rumus" style="margin-top:14px">peluang menerima langkah turun = e<sup>−penurunan ÷ suhu</sup></p>
+    <p id="ss" aria-live="polite" style="min-height:5em;margin-top:14px"></p>
+  </div>
+  <div class="stack">
+    <svg id="sa" viewBox="0 -32 400 282" role="img" aria-label="Pendaki pada bukit dengan beberapa puncak"></svg>
+    <div class="bars" id="sab"></div>
+    <div><label for="st">Suhu awal <output id="ost"></output></label><input type="range" id="st" min="0" max="60" step="5" value="30"></div>
+    <button class="main" id="sg">Mulai mendaki</button>
+  </div>
+</div></section>
+
+<section class="band"><div class="in wide" id="adu">
+  <div class="two top">
+    <h2>Seratus percobaan untuk setiap metode</h2>
+    <div><p>Satu kali percobaan bisa kebetulan. Karena itu setiap metode dijalankan 100 kali dari titik awal berbeda, dengan 20 calon jawaban dan jatah 600 penilaian yang sama.</p>
+    <p>Percobaan berhasil bila nilainya mencapai 99,5% dari puncak tertinggi.</p></div>
+  </div>
+  <div class="panel stack">
+    <button class="main" id="dg">Mulai adu metode</button>
+    <div class="bars" id="db"></div>
+    <p id="ds" aria-live="polite" class="note" style="min-height:3.200em">Tekan tombol untuk menjalankan 900 percobaan di perangkatmu.</p>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in wide" id="bias">
+  <div class="two top">
+    <h2>Uji pusat: hebat sungguhan atau kebetulan?</h2>
+    <div><p>Banyak soal uji meletakkan jawabannya tepat di titik nol, di tengah wilayah pencarian. Sebagian metode diam-diam condong ke sana. Cara mengujinya sederhana: <b>geser jawabannya</b>, lalu lihat apakah hasilnya tetap sama.</p></div>
+  </div>
+  <div class="panel stack">
+    <div class="row"><button class="main" id="bg">Jalankan uji pusat</button></div>
+    <div class="legenda"><span><b class="bl" style="background:var(--gold);border-radius:50%"></b>jawaban di titik nol</span><span><b class="bl" style="background:var(--aksen);border-radius:50%"></b>jawaban digeser</span></div>
+    <svg id="bs" style="max-width:600px" viewBox="0 0 400 350" role="img" aria-label="Kesalahan setiap metode saat jawaban di titik nol dan saat digeser"></svg>
+    <p id="bt" aria-live="polite" class="note" style="min-height:4.800em">Soalnya mencari dasar sebuah mangkuk dengan sepuluh angka. Setiap titik adalah nilai tengah dari 9 percobaan, masing-masing 6.000 penilaian.</p>
+  </div>
+  <div class="two top">
+    <div><h3>Mengapa bisa condong?</h3><p>GWO, WOA, dan HHO memakai jarak berbentuk |C · P − X|, dengan C acak. Bayangkan serigala X sudah berada tepat di pemimpin P. Jaraknya seharusnya nol, tetapi rumus itu menghasilkan |C − 1| · |P|. Nilainya hanya nol bila P sendiri berada di titik nol. Di tempat lain, langkahnya selalu terganggu.</p></div>
+    <div><h3>Apa kata penelitian?</h3><p>Jakub Kůdela menguji 90 metode dan menemukan 47 di antaranya memiliki bias pusat, termasuk GWO, WOA, HHO, dan KMA. GA, PSO, DE, dan ABC tidak. Pada halaman ini KMA tidak menunjukkan bias, tetapi versi di sini disederhanakan dan bukan kode yang diuji di sana. <a href="https://arxiv.org/abs/2301.01984">Baca makalahnya</a></p></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Memilih menurut masalahnya</h2>
+  <p>Nama hewan pada sebuah metode tidak menentukan mutunya. Yang menentukan adalah kecocokan dengan bentuk masalah dan pengujian yang adil.</p>
+  <table class="stackt" style="margin-top:18px">
+    <thead><tr><th>Masalahmu</th><th>Coba lebih dulu</th><th>Alasannya</th></tr></thead>
+    <tbody>
+    <tr><td>Rute, urutan, atau jadwal</td><td data-l="Coba lebih dulu">GA, ACO, atau simulated annealing</td><td data-l="Alasannya">Dapat bekerja langsung dengan urutan</td></tr>
+    <tr><td>Beberapa sampai puluhan angka</td><td data-l="Coba lebih dulu">DE atau PSO</td><td data-l="Alasannya">Sudah lama teruji dan mudah ditemukan pustakanya</td></tr>
+    <tr><td>Satu penilaian butuh berjam-jam</td><td data-l="Coba lebih dulu">Bayesian optimization</td><td data-l="Alasannya">Dirancang untuk jumlah percobaan yang sangat sedikit</td></tr>
+    <tr><td>Gradien tersedia</td><td data-l="Coba lebih dulu">Gradient descent dan turunannya</td><td data-l="Alasannya">Jauh lebih hemat, bahkan untuk jutaan angka</td></tr>
+    <tr><td>Ingin mencoba GWO, WOA, HHO, atau KMA</td><td data-l="Coba lebih dulu">Bandingkan dengan DE dan tebakan acak</td><td data-l="Alasannya">Pembanding menunjukkan apakah kerumitannya sepadan</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section class="band wash"><div class="in">
+  <h2>Empat aturan perbandingan yang adil</h2>
+  <ol class="kolom" style="list-style:none;margin:28px 0 0;padding:0">
+    <li><h3>1. Samakan jatah penilaian</h3><p>Hitung berapa kali fitness dinilai, bukan berapa langkahnya.</p></li>
+    <li><h3>2. Ulangi berkali-kali</h3><p>Laporkan sebarannya, bukan satu hasil terbaik.</p></li>
+    <li><h3>3. Geser jawabannya</h3><p>Jangan letakkan jawaban di pusat wilayah pencarian.</p></li>
+    <li><h3>4. Sertakan pembanding sederhana</h3><p>Selalu ikutkan tebakan acak dan metode lama seperti DE.</p></li>
+  </ol>
+</div></section>
+
+<section class="band"><div class="in two top">
+  <div>
+    <h2>Uji pusat dalam Python</h2>
+    <p>Kode ini menjalankan DE dari SciPy dan GWO pada soal yang sama, sekali dengan jawaban di titik nol dan sekali setelah digeser. Kesalahan GWO berubah lebih dari 20 pangkat sepuluh, sedangkan DE tidak sampai satu pangkat.</p>
+    <button data-salin="kode" style="margin-top:18px">Salin kode</button>
+  </div>
+<pre id="kode"><span class="c"># pip install numpy scipy</span>
+import numpy as np
+from scipy.optimize import differential_evolution
+
+D, LB, UB = 10, -50, 50
+geser = np.array([17, -23, 31, -12, 26, -34, 9, -28, 21, -15])
+
+def gwo(f, n=30, T=200, seed=0):
+    rng = np.random.default_rng(seed)
+    X = rng.uniform(LB, UB, (n, D))
+    P, fP = np.empty((0, D)), np.empty(0)
+    for t in range(T):
+        S = np.vstack([P, X])
+        fS = np.r_[fP, [f(x) for x in X]]
+        urut = fS.argsort()[:3]
+        P, fP = S[urut], fS[urut]
+        a = 2 * (1 - t / T)
+        U = [p - (2*a*rng.random((n, D)) - a)
+             * np.abs(2*rng.random((n, D))*p - X) for p in P]
+        X = np.clip(np.mean(U, axis=0), LB, UB)
+    return fP[0]
+
+for nama, pusat in [("di titik nol", np.zeros(D)), ("digeser", geser)]:
+    f = lambda x: float(((x - pusat) ** 2).sum())
+    de = differential_evolution(f, [(LB, UB)] * D, maxiter=39, popsize=15,
+                                polish=False, tol=0, rng=0).fun
+    print(f"{nama:13s} GWO {gwo(f):.1e}   DE {de:.1e}")</pre>
+</div></section>
+
+<section class="band wash"><div class="in">
+  <h2>Periksa pemahamanmu</h2>
+  <div class="kuis" id="kuis"></div>
+  <p class="tutup"><b>Tantangan akhir:</b> temanmu mengusulkan "algoritma kucing kampung" dan mengaku selalu menang. Tulis tiga pertanyaan untuk menguji klaimnya.</p>
+</div></section>
+</main>
+
+<script src="../aset/situs.js"></script>
+<script src="../aset/optimasi.js"></script>
+<script>
+{
+/* ---------- Satu peta, sembilan metode ---------- */
+const MT=[['DE','Differential evolution','Diterbitkan pada 1997 dan sampai sekarang sering menjadi dasar pemenang lomba optimasi. Calon baru dibentuk dari satu individu ditambah selisih dua individu lain. Saat kawanan menyempit, selisihnya ikut mengecil, jadi langkahnya menyesuaikan diri.'],['WOA','Whale optimization','Meniru paus bungkuk yang mengurung mangsa dengan jaring gelembung. Paus merapat ke jawaban terbaik, atau berenang memutar dalam jalur spiral. Kerangkanya mirip GWO.'],['ABC','Artificial bee colony','Setiap titik adalah sumber makanan. Lebah pekerja memeriksa sekitarnya, lalu lebah pengamat lebih sering mendatangi sumber yang bagus. Sumber yang tidak membaik ditinggalkan dan diganti tempat acak.'],['GA','Genetic algorithm','Induk dipilih lewat turnamen, dikawinkan, lalu dimutasi. Di sini gennya berupa angka, bukan 0 dan 1.'],['PSO','Particle swarm','Setiap partikel ditarik oleh tempat terbaiknya sendiri dan tempat terbaik kawanan.'],['GWO','Grey wolf','Setiap serigala menuju rata-rata usulan tiga pemimpin: alfa, beta, dan delta.'],['HHO','Harris hawks','Elang memilih strategi menurut energi mangsa yang terus menurun.'],['KMA','Komodo mlipir','Jantan besar, betina, dan jantan kecil bergerak dengan caranya masing-masing.'],['Acak','Tebakan acak','Pembanding paling sederhana. Setiap langkah menebak tempat baru tanpa belajar apa pun. Metode yang tidak lebih baik dari ini tidak layak dipakai.']];
+let K,mi=0,bn=5,stop=()=>{};
+function pG(akhir){
+  const hb=K.ev>=600;OPT.gambar($('lan'),K,()=>'<circle r="7" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"/>');
+  $('ms').textContent=!K.t?`${K.B.length} calon jawaban tersebar acak.`:`${Math.min(600,K.ev)} dari 600 penilaian, terbaik ${OPT.nilai(K.g.f)} dari 100. `+(hb?(OPT.dekat(K)?'Puncak tertinggi ditemukan.':'Puncak tertinggi tidak ditemukan kali ini.'):'');
+  $('pj').disabled=$('pl').disabled=hb;
+}
+const mulai=()=>{stop();K=OPT.buat(MT[mi][0],{n:20,D:2,lo:-50,hi:50,f:OPT.peta,R:acakan(bn*31),E:600});pG()};
+pilih('mp',MT.map(m=>m[0]),i=>{mi=i;$('mh').textContent=MT[i][1];$('mt').textContent=MT[i][2];mulai()});
+$('p0').onclick=()=>{bn++;mulai()};$('pl').onclick=()=>{stop();K.maju();pG()};
+$('pj').onclick=()=>{stop();if(calm){while(K.ev<600)K.maju();return pG()}let h=true;stop=()=>{h=false};const f=()=>{if(!h)return;K.maju();pG();if(K.ev<600)setTimeout(f,150)};f()};
+
+/* ---------- Semut: jalan pendek 1, jalan panjang 2 ---------- */
+let fr,rb,kr,RS,ab=1,lama=false;
+const PD='M52 135C120 20 280 20 348 135',PJ='M52 135C60 300 340 300 348 135';
+function aMulai(){RS=acakan(ab*53);fr=lama?[1,20]:[1,1];rb=0;kr=null;aG()}
+function aG(){
+  const p=fr[0]/(fr[0]+fr[1]),L=v=>3+v*24;$('oar').textContent=$('ar').value+'%';
+  const smt=(d,n)=>{const e=document.createElementNS('http://www.w3.org/2000/svg','path');e.setAttribute('d',d);const l=e.getTotalLength();return Array.from({length:n},(_,i)=>{const z=e.getPointAtLength(l*(i+1)/(n+1));return `<g transform="translate(${z.x} ${z.y})" fill="var(--ink)"><circle r="3.500" cx="-5"/><circle r="2.500"/><circle r="3.200" cx="4.500"/></g>`}).join('')};
+  $('aco').innerHTML=`<path d="${PD}" fill="none" stroke="var(--aksen)" stroke-width="${L(p)}" opacity=".45"/><path d="${PJ}" fill="none" stroke="var(--red)" stroke-width="${L(1-p)}" opacity=".45"/>`+(kr?smt(PD,kr[0])+smt(PJ,kr[1]):'')+`<circle cx="44" cy="135" r="36" fill="var(--gold)" stroke="var(--bg)" stroke-width="3"/><text x="44" y="140" class="m b" style="fill:var(--bg);font-size:15px">sarang</text><circle cx="356" cy="135" r="36" fill="var(--leaf)" stroke="var(--bg)" stroke-width="3"/><text x="356" y="140" class="m b" style="fill:var(--bg);font-size:15px">makanan</text><text x="200" y="24" class="m b" style="fill:var(--aksen)">jalan pendek</text><text x="200" y="196" class="m b" style="fill:var(--red)">jalan panjang, 2 kali lipat</text>`;
+  $('acb').innerHTML=batang([['Pilih pendek',p,pc(p)+'%','aksen'],['Pilih panjang',1-p,pc(1-p)+'%','red']]);
+  $('as').textContent=!rb?(lama?'Semua semut terbiasa lewat jalan panjang, padahal jalan pendek baru saja terbuka. Kirim beberapa rombongan, lalu bandingkan penguapan 0% dan 30%.':'Belum ada jejak. Kedua jalan sama-sama berpeluang 50%.'):`Rombongan ${rb}: ${kr[0]} semut lewat jalan pendek dan ${kr[1]} lewat jalan panjang. `+(p>.95?'Hampir semua semut kini memilih jalan pendek.':p>.6?'Jejak di jalan pendek makin kuat.':'');
+}
+$('ag').onclick=()=>{const p=fr[0]/(fr[0]+fr[1]);let a=0;for(let i=0;i<20;i++)a+=RS()<p;const u=1-$('ar').value/100;fr=[fr[0]*u+a*.1,fr[1]*u+(20-a)*.05];kr=[a,20-a];rb++;aG()};
+$('a0').onclick=()=>{ab++;lama=false;aMulai()};$('ak').onclick=()=>{lama=true;aMulai()};$('ar').oninput=()=>{$('oar').textContent=$('ar').value+'%'};aMulai();
+
+/* ---------- Simulated annealing ---------- */
+const bk=x=>42*Math.exp(-((x-16)**2)/90)+66*Math.exp(-((x-46)**2)/110)+94*Math.exp(-((x-80)**2)/70)+6*Math.sin(x/3)+8,PT=Array.from({length:401},(_,i)=>i/4).reduce((a,x)=>bk(x)>bk(a)?x:a),NS=250;
+const daki=(T0,R,catat)=>{let x=14,b=x;for(let k=0;k<NS;k++){const T=T0*(1-k/NS),y=Math.max(0,Math.min(100,x+(R()*2-1)*16)),d=bk(y)-bk(x);if(d>=0||T>0&&R()<Math.exp(d/T))x=y;if(bk(x)>bk(b))b=x;catat?.(x,T,b)}return b};
+let sh=0,sb=1;const sukses=T0=>Array.from({length:200},(_,k)=>Math.abs(daki(T0,acakan(k*7+1))-PT)<4).filter(x=>x).length/2;
+function sG(x,T,jj=[]){
+  const X=v=>10+v*3.8,Y=v=>220-v*1.95,T0=+$('st').value;let d='';for(let v=0;v<=100;v++)d+=(v?'L':'M')+X(v)+' '+Y(bk(v)).toFixed(1);
+  $('sa').innerHTML=`<path d="${d}V228H10z" fill="var(--field)"/><path d="${d}" fill="none" stroke="var(--aksen)" stroke-width="3"/>`+jj.map(v=>`<circle cx="${X(v)}" cy="${Y(bk(v))}" r="4" fill="var(--red)" opacity=".25"/>`).join('')+`<path d="M${X(PT)} ${Y(bk(PT))-6}v-26h20l-6 7 6 7h-20" fill="var(--sun)" stroke="var(--ink)" stroke-width="2"/><circle cx="${X(x)}" cy="${Y(bk(x))-9}" r="10" fill="var(--red)" stroke="var(--bg)" stroke-width="3"/><text x="200" y="248" class="m k">letak pendaki</text>`;
+  $('sab').innerHTML=batang([['Suhu',T/60,koma(T,0),'gold']]);$('ost').textContent=T0;
+}
+const sAwal=()=>{sh++;const T0=+$('st').value;sG(14,T0);$('ss').textContent=(T0?'':'Dengan suhu 0, pendaki hanya mau naik. Cara ini disebut hill climbing. ')+`Dari 200 percobaan dengan suhu awal ${T0}, ${koma(sukses(T0),0)}% sampai di puncak tertinggi.`};
+$('st').oninput=sAwal;$('sg').onclick=()=>{const id=++sh,J=[];const b=daki(+$('st').value,acakan(900+sb++),(x,T)=>J.push([x,T])),akhir=()=>{$('ss').textContent=Math.abs(b-PT)<4?'Pendaki pernah sampai di puncak tertinggi, dan tempat terbaik itu yang disimpan.':'Pendaki terjebak di puncak yang lebih rendah. Coba lagi, atau ubah suhu awalnya.'};let k=0;const f=()=>{if(id!=sh)return;k=calm?NS-1:Math.min(NS-1,k+1);sG(J[k][0],J[k][1],J.slice(0,k).map(j=>j[0]));if(k<NS-1)setTimeout(f,22);else akhir()};f()};sAwal();
+
+/* ---------- Adu 100 percobaan. Dikerjakan bertahap agar layar tidak macet ---------- */
+const NAMA=['GA','PSO','DE','ABC','GWO','WOA','HHO','KMA','Acak'];
+$('dg').onclick=()=>{
+  $('dg').disabled=true;const H=[];let i=0;
+  const f=()=>{let ok=0;for(let k=0;k<100;k++){const q=OPT.buat(NAMA[i],{n:20,D:2,lo:-50,hi:50,f:OPT.peta,R:acakan(900+k),E:600});while(q.ev<600)q.maju();ok+=q.g.f>=.995*OPT.PUNCAK}H.push([NAMA[i],ok]);
+    const u=[...H].sort((a,b)=>b[1]-a[1]);$('db').innerHTML=batang(u.map(([a,n])=>[a,n/100,n+'%',a=='Acak'?'soft':'aksen']));$('ds').textContent=`Menguji metode ${H.length} dari 9.`;
+    if(++i<9)setTimeout(f,30);else{$('dg').textContent='Selesai diuji';$('ds').textContent=`Pada peta ini, ${u[0][0]} paling sering berhasil. Selisih beberapa persen bisa kebetulan. Urutannya juga dapat berubah pada masalah lain, jadi ini bukan peringkat umum.`}};setTimeout(f,30)};
+
+/* ---------- Uji pusat: mangkuk 10 dimensi ---------- */
+const GS=[17,-23,31,-12,26,-34,9,-28,21,-15],pk=e=>'10'+String(e).replace(/[-\d]/g,c=>c=='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]);
+function bG(H){
+  const X=v=>58+(Math.max(-45,Math.min(5,v))+45)*6.6;
+  $('bs').innerHTML=[-40,-30,-20,-10,0].map(v=>`<path d="M${X(v)} 8V314" stroke="var(--line)"/><text x="${X(v)}" y="332" class="m">${pk(v)}</text>`).join('')+NAMA.map((a,i)=>{const y=26+i*34,h=H[i];return `<text x="0" y="${y+5}" class="b">${a}</text>`+(h?`<path d="M${X(h[0])} ${y}H${X(h[1])}" stroke="var(--soft)" stroke-width="4" opacity=".5"/><circle cx="${X(h[0])}" cy="${y}" r="9" fill="var(--gold)" stroke="var(--bg)" stroke-width="2"/><circle cx="${X(h[1])}" cy="${y}" r="7" fill="var(--aksen)" stroke="var(--bg)" stroke-width="2"/>`:`<path d="M58 ${y}H388" stroke="var(--line)" stroke-dasharray="3 7"/>`)}).join('')+'<text x="58" y="350" class="k">kesalahan kecil</text><text x="396" y="350" class="e k">besar</text>';
+}
+$('bg').onclick=()=>{
+  $('bg').disabled=true;const H=[];let i=0;const F=[0,1].map(g=>x=>{let q=0;for(let d=0;d<10;d++)q-=(x[d]-g*GS[d])**2;return q});
+  const f=()=>{H.push(F.map(fn=>{const a=Array.from({length:9},(_,k)=>{const q=OPT.buat(NAMA[i],{n:30,D:10,lo:-50,hi:50,f:fn,R:acakan(77+k),E:6000});while(q.ev<6000)q.maju();return -q.g.f}).sort((x,y)=>x-y);return Math.log10(a[4]+1e-300)}));bG(H);$('bt').textContent=`Menguji metode ${H.length} dari 9.`;
+    if(++i<9)setTimeout(f,30);else{$('bg').textContent='Selesai diuji';const c=NAMA.filter((_,j)=>H[j][1]-H[j][0]>5);$('bt').textContent=`Dua titik yang berjauhan pada satu baris menandakan bias pusat. Pada uji ini terlihat jelas pada ${c.slice(0,-1).join(', ')}${c.length>1?' dan ':''}${c.at(-1)}. Metode lain memberi hasil yang hampir sama, di mana pun jawabannya. Besar angkanya bergantung pada cara rumus diterjemahkan ke kode, tetapi polanya sama.`}};setTimeout(f,30)};bG([]);
+
+kuis([
+ {q:'Metode A dan B sama-sama 100 langkah, tetapi A menilai fitness dua kali lebih banyak. Bagaimana cara membandingkannya?',a:['Langsung bandingkan hasil akhirnya','Samakan dulu jumlah penilaian fitness','Pilih yang kodenya lebih pendek'],b:1,
+  p:['A mendapat kesempatan menilai dua kali lebih banyak, jadi hasil akhirnya belum sebanding.','','Panjang kode tidak menunjukkan mutu jawabannya.'],
+  k:'Penilaian fitness biasanya bagian termahal, jadi jatahnya harus sama.'},
+ {q:'Sebuah metode menemukan titik nol dengan sangat tepat, tetapi gagal setelah jawabannya digeser. Apa kesimpulannya?',a:['Metodenya memiliki bias pusat','Soal yang digeser pasti salah','Metodenya perlu lebih banyak hewan'],b:0,
+  p:['','Soal yang digeser sama sulitnya. Yang berubah hanya letak jawabannya.','Menambah hewan tidak menjelaskan mengapa ia hanya hebat di titik nol.'],
+  k:'Metode itu tidak benar-benar mencari, melainkan condong ke pusat wilayah.'},
+ {q:'Apa gunanya penguapan feromon pada ACO?',a:['Membuat semut bergerak lebih cepat','Menambah jumlah jalan','Melupakan jejak lama agar jalan yang lebih baik bisa menang'],b:2,
+  p:['Penguapan mengubah jejak, bukan kecepatan semut.','Jumlah jalannya tetap. Yang berubah adalah kekuatan jejaknya.',''],
+  k:'Tanpa penguapan, jejak lama terus menumpuk dan memperlambat perubahan.'}]);
+}
+</script>
+</body>
+</html>

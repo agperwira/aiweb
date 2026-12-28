@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Word2vec</title>
+<meta name="claude:search" content="Bab tentang word2vec dan embedding kata, berbahasa Indonesia. Pembaca melatih model skip-gram kecil langsung di peramban dan melihat kata berkumpul di peta, menggeser jendela konteks, membandingkan CBOW dan skip-gram, mencoba negative sampling, serta analogi raja dan ratu. Tampilan putih bersih dengan daftar materi, ilustrasi, dan kuis.">
+<meta name="description" content="Latih word2vec kecil di layar dan lihat kata yang bermakna mirip berkumpul dengan sendirinya.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="Simulasi AI">
+<meta property="og:title" content="Word2vec">
+<meta property="og:description" content="Latih word2vec kecil di layar dan lihat kata yang bermakna mirip berkumpul dengan sendirinya.">
+<link rel="icon" href="../aset/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../aset/gaya.css">
+</head>
+<body data-hal="nlp/3-word2vec.html">
+<main>
+
+<section class="hero"><div class="in">
+  <h1>Kata dikenali dari tetangganya</h1>
+  <p class="lead">Pada tahun 2013, word2vec menunjukkan bahwa makna dapat dipelajari hanya dari kata yang sering muncul berdekatan. Model kecil di bawah ini membaca 36 potongan kalimat. Tidak ada yang memberitahunya mana hewan dan mana makanan. Tekan tombol latih dan lihat apa yang terjadi.</p>
+  <div class="panel two">
+    <svg id="peta" viewBox="0 0 440 380" role="img" aria-label="Peta posisi 24 kata"></svg>
+    <div class="stack">
+      <p class="hasil" id="ep"></p>
+      <p id="eps" class="say" aria-live="polite"></p>
+      <div class="row"><button class="main" id="l40">Latih 40 putaran</button><button id="l5">Latih 5 putaran</button><button id="l0">Acak lagi</button></div>
+      <div><h3 id="dekj"></h3><div class="bars" id="dek" style="margin-top:12px"></div></div>
+      <p class="note">Tekan sebuah kata di peta untuk melihat tetangga terdekatnya. Warna titik hanya membantu mata kita, model tidak mengetahuinya.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two top">
+  <div>
+    <h2>Kamu sudah melakukannya sejak kecil</h2>
+    <p>Kata <b>talibo</b> tidak ada di kamus. Buka petunjuknya satu per satu, lalu tebak artinya.</p>
+    <p>Kamu tidak memerlukan definisi. Kata-kata di sekitarnya sudah cukup. Gagasan ini disebut <b>hipotesis distribusional</b>: kata yang muncul dalam konteks serupa cenderung bermakna serupa.</p>
+  </div>
+  <div class="stack">
+    <div id="petunjuk" style="font-size:20px;display:grid;gap:12px;min-height:170px;align-content:start"></div>
+    <button id="buka">Buka petunjuk berikutnya</button>
+    <p style="font-weight:700">Menurutmu, talibo adalah</p>
+    <div class="row" id="tebak"></div>
+    <p id="tebaks" aria-live="polite"></p>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in wide">
+  <div class="two top">
+    <div><h2>Jendela konteks menghasilkan data latih</h2></div>
+    <div><p>Word2vec tidak memerlukan label dari manusia. Sebuah jendela digeser di sepanjang teks. Kata di tengah dipasangkan dengan setiap tetangga di dalam jendela, dan setiap pasangan menjadi satu contoh latihan.</p></div>
+  </div>
+  <div class="tiles" id="jend" style="font-size:19px"></div>
+  <div class="two top">
+    <div class="stack">
+      <div class="row"><button id="jm">Geser kiri</button><button class="main" id="jp">Geser kanan</button></div>
+      <div><label for="jw">Lebar jendela <output id="ojw"></output></label><input type="range" id="jw" min="1" max="4" value="2"></div>
+      <p class="note">Jendela sempit cenderung menangkap kemiripan fungsi kata. Jendela lebar cenderung menangkap kemiripan topik.</p>
+    </div>
+    <div><h3 id="pasj"></h3><div class="tiles" id="pas" style="margin-top:10px"></div></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <div>
+    <h2>Dua cara mengajukan pertanyaan</h2>
+    <p>Pasangan kata yang sama dapat dilatih dari dua arah.</p>
+    <div id="arah" style="margin-top:18px"></div>
+    <p id="arahs" style="margin-top:18px" aria-live="polite"></p>
+    <p>Keduanya hanyalah alat. Setelah pelatihan selesai, tebakannya dibuang. Yang disimpan adalah bobot lapisan tersembunyi, sebab di sanalah vektor setiap kata berada.</p>
+  </div>
+  <svg id="arsi" viewBox="0 0 440 300" role="img" aria-label="Diagram CBOW dan skip-gram" class="kecil"></svg>
+</div></section>
+
+<section class="band field"><div class="in two">
+  <div class="panel stack">
+    <svg id="tarik" viewBox="0 0 440 330" role="img" aria-label="Vektor kata ditarik dan didorong"></svg>
+    <div class="row"><button class="main" id="ns1">Satu langkah latihan</button><button id="ns0">Ulang</button></div>
+    <div class="bars" id="nsb"></div>
+  </div>
+  <div>
+    <h2>Tarik yang benar, dorong yang acak</h2>
+    <p>Menebak satu kata di antara 100.000 pilihan berarti menghitung 100.000 nilai pada setiap langkah. <b>Negative sampling</b> menggantinya dengan pertanyaan yang jauh lebih murah: apakah pasangan ini sungguhan?</p>
+    <p>Pada setiap langkah, model hanya memperbarui satu pasangan asli dan beberapa kata acak. Pasangan asli saling ditarik mendekat, sedangkan kata acak didorong menjauh.</p>
+    <p class="rumus">peluang = σ(vektor pusat · vektor konteks)</p>
+    <p class="note" id="nss" aria-live="polite"></p>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <div>
+    <h2>Hubungan menjadi arah</h2>
+    <p>Hasil yang paling mengejutkan muncul saat vektornya dihitung. Selisih antara <i>pria</i> dan <i>wanita</i> hampir sama dengan selisih antara <i>raja</i> dan <i>ratu</i>. Artinya, sebuah hubungan tersimpan sebagai arah di dalam ruang.</p>
+    <div id="ana" style="margin-top:18px"></div>
+    <p class="rumus" id="anar" style="margin-top:18px"></p>
+    <p id="anas" aria-live="polite"></p>
+    <p class="note">Posisi pada gambar ini disederhanakan menjadi dua dimensi untuk ilustrasi. Pada model nyata, vektornya berisi 100 sampai 300 angka dan hasil analoginya mendekati, tidak selalu tepat.</p>
+  </div>
+  <svg id="anag" viewBox="0 0 440 340" role="img" aria-label="Analogi vektor sebagai jajar genjang"></svg>
+</div></section>
+
+<section class="band wash"><div class="in two">
+  <svg viewBox="0 0 440 270" role="img" aria-label="Kata bisa terletak di antara kelompok racun dan kelompok mampu">
+    <ellipse cx="90" cy="92" rx="88" ry="68" fill="var(--bg)"/><ellipse cx="350" cy="190" rx="88" ry="68" fill="var(--bg)"/>
+    <text x="90" y="70" class="m">racun</text><text x="62" y="102" class="m">ular</text><text x="122" y="122" class="m">gigitan</text>
+    <text x="350" y="168" class="m">mampu</text><text x="318" y="200" class="m">dapat</text><text x="380" y="222" class="m">sanggup</text>
+    <path d="M200 130L160 116M240 150l38 16" stroke="var(--red)" stroke-width="4" stroke-dasharray="7 6"/>
+    <circle cx="220" cy="140" r="30" fill="var(--red)"/><text x="220" y="146" class="m b" style="fill:var(--bg);font-size:17px">bisa</text>
+  </svg>
+  <div>
+    <h2>Tiga batas word2vec</h2>
+    <ul class="isi">
+      <li><b>Satu kata, satu vektor.</b> "Bisa" yang berarti racun dan "bisa" yang berarti mampu dipaksa berbagi satu posisi, sehingga jatuh di antara keduanya.</li>
+      <li><b>Kata baru tidak dikenal.</b> Kata yang tidak ada saat pelatihan tidak memiliki vektor. FastText mengatasinya dengan potongan kata.</li>
+      <li><b>Bias ikut terbawa.</b> Bila teks latih sering memasangkan suatu profesi dengan satu gender, vektornya akan mencerminkan prasangka itu.</li>
+    </ul>
+    <p>Batas pertama mendorong lahirnya model yang membaca seluruh kalimat, yaitu topik dua bab berikutnya.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two top">
+  <div>
+    <h2>Melatihnya dengan Python</h2>
+    <p>Pustaka Gensim menyediakan word2vec siap pakai. Untuk hasil yang baik diperlukan jutaan kata, misalnya dari artikel Wikipedia berbahasa Indonesia.</p>
+    <button data-salin="kode" style="margin-top:18px">Salin kode</button>
+  </div>
+<pre id="kode"><span class="c"># pip install gensim</span>
+from gensim.models import Word2Vec
+
+kalimat = [
+    ["raja", "tinggal", "di", "istana"],
+    ["ratu", "memakai", "mahkota"],
+    <span class="c"># tambahkan jutaan kalimat lain</span>
+]
+
+model = Word2Vec(
+    kalimat,
+    vector_size=100,  <span class="c"># panjang vektor</span>
+    window=5,         <span class="c"># lebar jendela</span>
+    min_count=1,      <span class="c"># abaikan kata yang lebih jarang</span>
+    sg=1,             <span class="c"># 1 skip-gram, 0 CBOW</span>
+    negative=5,       <span class="c"># jumlah kata acak</span>
+)
+
+print(model.wv.most_similar("raja", topn=3))</pre>
+</div></section>
+
+<section class="band wash"><div class="in">
+  <h2>Periksa pemahamanmu</h2>
+  <div class="kuis" id="kuis"></div>
+  <p class="tutup">Tantangan: karang satu kata baru dan tulis tiga kalimat petunjuk. Mintalah temanmu menebak artinya.</p>
+</div></section>
+</main>
+
+<script src="../aset/situs.js"></script>
+<script>
+{
+/* ---------- Skip-gram sungguhan, vektor 2 angka, softmax penuh ---------- */
+const G=[[['raja','ratu','pangeran'],['istana','mahkota','takhta']],[['kucing','anjing','kelinci'],['ekor','bulu','kandang']],[['nasi','roti','mie'],['makan','piring','lapar']],[['mobil','motor','bus'],['jalan','roda','bensin']]];
+const KAL=[];G.forEach(([w,c])=>w.forEach(x=>KAL.push([c[0],x,c[1]],[x,c[1],c[2]],[c[2],x,c[0]])));
+const V=G.flat(2),ID=Object.fromEntries(V.map((w,i)=>[w,i])),WRN=['red','leaf','gold','blue'],LAJU=.03;
+let A,B,ep,pil=0,jln=0;
+function acak(){let s=59;const R=()=>{s=(s*1664525+1013904223)>>>0;return s/2**32-.5};R();R();A=V.map(()=>[R(),R()]);B=V.map(()=>[R(),R()]);ep=0}
+function putaran(){
+  for(const t of KAL)for(let i=0;i<3;i++)for(let j=0;j<3;j++)if(i!=j){
+    const c=A[ID[t[i]]],y=ID[t[j]],p=softmax(B.map(o=>c[0]*o[0]+c[1]*o[1])),g=[0,0];
+    B.forEach((o,k)=>{const d=LAJU*((k==y)-p[k]);g[0]+=d*o[0];g[1]+=d*o[1];o[0]+=d*c[0];o[1]+=d*c[1]});
+    c[0]+=g[0];c[1]+=g[1];
+  }ep++;
+}
+function gambarPeta(){
+  const m=Math.max(...A.flat().map(Math.abs))*1.08,X=v=>220+v/m*180,Y=v=>190-v/m*170;
+  const L=A.map((a,i)=>({i,x:X(a[0]),y:Y(a[1]),w:V[i].length*8+8}));L.forEach(l=>{l.tx=l.x+(l.x>330?-10:10);l.ty=l.y});
+  for(let k=0;k<60;k++)for(const a of L)for(const b of L)if(a.i<b.i&&Math.abs(a.tx-b.tx)<(a.w+b.w)/2+4&&Math.abs(a.ty-b.ty)<17){const d=(17-Math.abs(a.ty-b.ty))/2*(a.ty<=b.ty?-1:1);a.ty+=d;b.ty-=d}
+  const dk=dekat(pil).slice(0,3).map(d=>d[0]);
+  $('peta').innerHTML=`<path d="M220 0V380M0 190H440" stroke="var(--line)" stroke-width="2"/>`+dk.map(j=>`<path d="M${L[pil].x} ${L[pil].y}L${L[j].x} ${L[j].y}" stroke="var(--ink)" stroke-width="2"/>`).join('')+L.map(l=>`<circle cx="${l.x}" cy="${l.y}" r="${l.i==pil?8:5.5}" fill="var(--${WRN[Math.floor(l.i/6)]})"/>`).join('')+L.map(l=>{const r=l.x>330,on=l.i==pil;return `<g class="kt" aria-label="${V[l.i]}"><path d="M${l.x} ${l.y}L${l.tx} ${l.ty}" stroke="var(--line)" stroke-width="1.500"/><rect x="${r?l.tx-l.w:l.tx-6}" y="${l.ty-11}" width="${l.w+6}" height="22" fill="transparent"/><text x="${l.tx+(r?-2:2)}" y="${l.ty+5}" text-anchor="${r?'end':'start'}" class="${on?'b':''}" style="font-size:${on?18:15}px;paint-order:stroke;stroke:var(--bg);stroke-width:4px">${V[l.i]}</text></g>`}).join('');
+  tekan($('peta'),'.kt',i=>{pil=i;semua()});
+}
+const dekat=i=>V.map((_,j)=>[j,cosinus(A[i],A[j])]).filter(d=>d[0]!=i).sort((a,b)=>b[1]-a[1]);
+function semua(){
+  gambarPeta();
+  $('ep').textContent=ep?`Setelah ${ep} putaran`:'Belum dilatih';
+  $('eps').textContent=ep==0?'Posisi setiap kata masih acak dan belum berarti apa pun.':ep<15?'Kata yang berbagi konteks mulai bergerak ke arah yang sama.':'Empat kelompok terbentuk dengan sendirinya: kerajaan, hewan, makanan, dan kendaraan.';
+  $('dekj').textContent=`Paling dekat dengan "${V[pil]}"`;
+  $('dek').innerHTML=batang(dekat(pil).slice(0,4).map(([j,c])=>[V[j],c,koma(c)]));
+}
+function latih(n){
+  const id=++jln;
+  if(calm){while(n--)putaran();return semua()}
+  const t=()=>{if(id!=jln)return;putaran();semua();if(--n>0)setTimeout(t,70)};t();
+}
+$('l40').onclick=()=>latih(40);$('l5').onclick=()=>latih(5);$('l0').onclick=()=>{jln++;acak();semua()};acak();semua();
+
+/* ---------- Kata misterius ---------- */
+const PT=['Ibu menyeduh talibo setiap pagi.','Tanpa gula, talibo terasa pahit.','Terlalu banyak talibo membuatku sulit tidur.'];let np=1;
+const tampilPt=()=>{$('petunjuk').innerHTML=PT.slice(0,np).map(t=>`<p>${t.replace(/talibo/,'<mark style="background:var(--field);color:inherit;padding:2px 6px;border-radius:6px;font-weight:800">talibo</mark>')}</p>`).join('');$('buka').disabled=np>=PT.length};
+$('buka').onclick=()=>{np++;tampilPt()};tampilPt();
+$('tebak').innerHTML=['sepatu','kopi','gitar','hujan'].map(t=>`<button>${t}</button>`).join('');
+[...$('tebak').children].forEach(b=>b.onclick=()=>{const ok=b.textContent=='kopi';[...$('tebak').children].forEach(x=>x.setAttribute('aria-pressed',x==b));$('tebaks').textContent=ok?'Tepat. Diseduh, pahit, dan membuat terjaga: konteksnya sama dengan konteks kata "kopi", maka maknanya pun berdekatan.':'Coba baca lagi petunjuknya. Apakah benda itu bisa diseduh dan terasa pahit?'});
+
+/* ---------- Jendela konteks ---------- */
+const JK='nenek menyeduh teh hangat dengan sedikit gula setiap sore'.split(' ');let jp=2;
+function jendela(){
+  const w=+$('jw').value,T=JK.map((_,i)=>i).filter(i=>i!=jp&&Math.abs(i-jp)<=w);$('ojw').textContent=`${w} kata di tiap sisi`;
+  $('jend').innerHTML=JK.map((k,i)=>`<span class="tile ${i==jp?'on':T.includes(i)?'hit':''}">${k}</span>`).join('');
+  $('pasj').textContent=`${T.length} pasangan dari posisi ini`;
+  $('pas').innerHTML=T.map(i=>`<span class="tile">${JK[jp]}, ${JK[i]}</span>`).join('');
+  $('jm').disabled=jp==0;$('jp').disabled=jp==JK.length-1;
+}
+$('jm').onclick=()=>{jp--;jendela()};$('jp').onclick=()=>{jp++;jendela()};$('jw').oninput=jendela;jendela();
+
+/* ---------- CBOW dan skip-gram ---------- */
+const kot=(x,y,t,c)=>`<rect x="${x}" y="${y}" width="124" height="42" rx="9" fill="var(--${c})"/><text x="${x+62}" y="${y+27}" class="m b" style="fill:${c=='wash'?'var(--ink)':'var(--bg)'};font-size:16px">${t}</text>`;
+pilih('arah',['CBOW','Skip-gram'],s=>{
+  const K=['nenek','menyeduh','hangat','dengan'],Y=[30,98,166,234];
+  $('arsi').innerHTML=panah('pc')+Y.map((y,i)=>s?`<path d="M248 154L304 ${y+21}" stroke="var(--ink)" stroke-width="3" marker-end="url(#pc)"/>`:`<path d="M128 ${y+21}L184 154" stroke="var(--ink)" stroke-width="3" marker-end="url(#pc)"/>`).join('')+(s?`<path d="M128 154H184" stroke="var(--ink)" stroke-width="3" marker-end="url(#pc)"/>`+kot(0,133,'teh','red')+Y.map((y,i)=>kot(314,y,K[i],'wash')).join(''):`<path d="M248 154H304" stroke="var(--ink)" stroke-width="3" marker-end="url(#pc)"/>`+Y.map((y,i)=>kot(0,y,K[i],'wash')).join('')+kot(314,133,'teh?','red'))+`<rect x="194" y="84" width="52" height="140" rx="12" fill="var(--field)"/>`+[0,1,2,3].map(i=>`<circle cx="220" cy="${106+i*32}" r="10" fill="var(--ink)"/>`).join('')+`<text x="220" y="250" class="m b">vektor</text>`;
+  $('arahs').innerHTML=s?'<b>Skip-gram</b> menebak konteks dari kata tengah: diberi "teh", kata apa saja yang mungkin ada di sekitarnya? Pelatihannya lebih lambat, tetapi lebih baik untuk kata yang jarang muncul.':'<b>CBOW</b> (<i>continuous bag of words</i>) menebak kata tengah dari konteksnya: "nenek menyeduh ... hangat dengan". Pelatihannya cepat dan stabil untuk kata yang sering muncul.';
+});
+
+/* ---------- Negative sampling ---------- */
+let N;
+const NM=['gula','roda','istana'],NW=['leaf','red','red'];
+function gambarNs(){
+  const X=v=>220+v*88,Y=v=>165-v*70,p=N.o.map(o=>sig(N.c[0]*o[0]+N.c[1]*o[1]));
+  $('tarik').innerHTML=panah('nk')+NW.map((w,i)=>panah('n'+i,w)).join('')+`<path d="M220 0V330M0 165H440" stroke="var(--line)" stroke-width="2"/>`+N.o.map((o,i)=>`<path d="M220 165L${X(o[0])} ${Y(o[1])}" stroke="var(--${NW[i]})" stroke-width="4" marker-end="url(#n${i})"/><text x="${X(o[0])}" y="${Y(o[1])+(o[1]<0?24:-13)}" class="m b" style="font-size:17px;paint-order:stroke;stroke:var(--bg);stroke-width:5px">${NM[i]}</text>`).join('')+`<path d="M220 165L${X(N.c[0])} ${Y(N.c[1])}" stroke="var(--ink)" stroke-width="6" marker-end="url(#nk)"/><text x="${X(N.c[0])}" y="${Y(N.c[1])+(N.c[1]<0?26:-14)}" class="m b" style="font-size:20px;paint-order:stroke;stroke:var(--bg);stroke-width:5px">kopi</text>`;
+  $('nsb').innerHTML=batang(p.map((v,i)=>[`kopi, ${NM[i]}`,v,pc(v)+'%',NW[i]]));
+  $('nss').textContent=`Langkah ke-${N.t}. Target untuk pasangan asli (kopi, gula) adalah 100%, sedangkan untuk kata acak 0%.`;
+}
+const nsMulai=()=>{N={t:0,c:[1,.3],o:[[-.5,1.2],[1.3,-.7],[.9,1]]};gambarNs()};
+$('ns1').onclick=()=>{const g=[0,0],c=[...N.c];N.o.forEach((o,i)=>{const d=.3*((i==0)-sig(c[0]*o[0]+c[1]*o[1]));g[0]+=d*o[0];g[1]+=d*o[1];o[0]+=d*c[0];o[1]+=d*c[1]});N.c=[c[0]+g[0],c[1]+g[1]];if(++N.t>=25)$('ns1').disabled=true;gambarNs()};
+$('ns0').onclick=()=>{$('ns1').disabled=false;nsMulai()};nsMulai();
+
+/* ---------- Analogi ---------- */
+const AN=[['raja','pria','wanita','ratu','Kurangi unsur pria dari raja, tambahkan unsur wanita, dan kita tiba di dekat ratu.',[250,92],[80,150],[142,268],[312,210]],['Tokyo','Jepang','Indonesia','Jakarta','Arah yang sama membawa sebuah negara ke ibu kotanya.',[178,66],[66,196],[242,276],[354,146]],['berlari','lari','renang','berenang','Bahkan pola imbuhan dapat tersimpan sebagai arah.',[262,72],[84,110],[116,262],[294,224]]];
+pilih('ana',['Raja dan ratu','Negara dan ibu kota','Imbuhan'],i=>{
+  const [a,b,c,d,s,p,q,r,t]=AN[i],g=(m,n,w)=>`<path d="M${m}L${n}" stroke="var(--${w})" stroke-width="5" marker-end="url(#g${w})"/>`,pd=(m,n)=>{const l=Math.hypot(n[0]-m[0],n[1]-m[1]);return[[0,1].map(k=>m[k]+(n[k]-m[k])*14/l),[0,1].map(k=>n[k]-(n[k]-m[k])*18/l)]};
+  $('anag').innerHTML=panah('gred','red')+panah('gblue','blue')+`<path d="M20 8V324H432" fill="none" stroke="var(--line)" stroke-width="3"/><path d="M${p}L${q}L${r}L${t}z" fill="var(--field)" opacity=".4"/>`+g(...pd(q,p),'red')+g(...pd(r,t),'red')+g(...pd(q,r),'blue')+g(...pd(p,t),'blue')+[[a,p,0],[b,q,0],[c,r,1],[d,t,2]].map(([w,z,k])=>`<circle cx="${z[0]}" cy="${z[1]}" r="${k==2?13:9}" fill="var(--${k==2?'red':'ink'})"/><text x="${z[0]}" y="${z[1]+(k==1?34:k==2?40:-22)}" class="m b" style="font-size:${k==2?23:18}px">${w}</text>`).join('');
+  $('anar').textContent=`${a} − ${b} + ${c} ≈ ${d}`;$('anas').textContent=s;
+});
+
+kuis([
+ {q:'Dari mana word2vec memperoleh jawaban yang benar saat dilatih?',a:['Dari label yang ditulis manusia','Dari teks itu sendiri, yaitu kata yang muncul berdekatan','Dari kamus sinonim'],b:1,
+  p:['Tidak ada orang yang memberi label. Ingat jendela yang digeser di sepanjang teks.','','Kamus tidak dipakai. Ingat jendela yang digeser di sepanjang teks.'],
+  k:'Cara belajar ini disebut self-supervised. Teks biasa sudah cukup sebagai data latih.'},
+ {q:'Apa tujuan negative sampling?',a:['Menghapus kata bernada negatif','Membuang kata yang jarang muncul','Menghindari perhitungan terhadap seluruh kosakata pada setiap langkah'],b:2,
+  p:['Kata negatif di sini berarti contoh pasangan yang salah, bukan nada katanya.','Itu penyaringan kosakata. Pikirkan beban hitungan pada setiap langkah.',''],
+  k:'Cukup satu pasangan asli dan beberapa kata acak, sehingga pelatihan menjadi jauh lebih cepat.'},
+ {q:'Mengapa vektor word2vec untuk kata "bisa" kurang tepat?',a:['Dua makna berbeda digabung ke dalam satu vektor','Katanya terlalu pendek','Word2vec tidak mendukung bahasa Indonesia'],b:0,
+  p:['','Panjang kata tidak berpengaruh. Coba pakai kata "bisa" dalam dua kalimat yang berbeda.','Word2vec dapat dilatih dengan bahasa apa pun. Coba pakai kata "bisa" dalam dua kalimat yang berbeda.'],
+  k:'Word2vec memberi satu vektor tetap untuk setiap kata, apa pun kalimatnya.'}]);
+}
+</script>
+</body>
+</html>

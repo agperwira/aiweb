@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Komodo mlipir algorithm (KMA)</title>
+<meta name="claude:search" content="Materi Komodo Mlipir Algorithm (KMA) karya peneliti Indonesia, berbahasa Indonesia untuk tingkat lanjut. Pembaca menjalankan kawanan komodo pada peta, mencoba gerak jantan besar, betina, dan jantan kecil, mengatur laju mlipir, serta melihat ukuran populasi menyesuaikan diri. Tampilan putih bersih dengan daftar materi, ilustrasi, kode Python, dan kuis.">
+<meta name="description" content="Jalankan Komodo Mlipir Algorithm karya peneliti Indonesia dan coba gerak tiap komodo. Dilengkapi kode Python.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="Simulasi AI">
+<meta property="og:title" content="Komodo mlipir algorithm (KMA)">
+<meta property="og:description" content="Jalankan Komodo Mlipir Algorithm karya peneliti Indonesia dan coba gerak tiap komodo. Dilengkapi kode Python.">
+<link rel="icon" href="../aset/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../aset/gaya.css">
+</head>
+<body data-hal="optimasi/5-kma.html">
+<main>
+
+<section class="hero"><div class="in">
+  <h1>KMA: algoritma komodo dari Indonesia</h1>
+  <p class="lead"><i>Komodo Mlipir Algorithm</i> (KMA) dibuat oleh Suyanto dan rekan di Indonesia. Idenya dari dua hal: perilaku komodo di Nusa Tenggara Timur, dan <b>mlipir</b>, kata Jawa untuk berjalan menyusuri tepi agar sampai dengan aman.</p>
+  <div class="panel two">
+    <svg id="lan" viewBox="0 0 400 400" role="img" aria-label="Peta makanan dengan posisi kawanan komodo"></svg>
+    <div class="stack">
+      <p class="hasil" id="ph"></p><p class="say" id="ps" aria-live="polite" style="min-height:5em"></p>
+      <div class="legenda"><span><b class="bl" style="background:var(--red)"></b>jantan besar</span><span><b class="bl" style="background:var(--gold)"></b>betina</span><span><b class="bl" style="background:var(--ink)"></b>jantan kecil</span></div>
+      <div><label for="pn">Jumlah komodo <output id="opn"></output></label><input type="range" id="pn" min="5" max="30" value="12"></div>
+      <div><label for="pq">Jantan besar <output id="opq"></output></label><input type="range" id="pq" min="1" max="15" value="4"></div>
+      <div class="row"><button class="main" id="pj">Mulai mencari</button><button id="pl">Satu langkah</button><button id="p0">Ulang</button></div>
+      <p class="note">Makin pekat birunya, makin banyak makanannya. Silang kuning adalah tempat terbaik sejauh ini. Ukuran populasi di simulasi ini tetap. Data ini contoh.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <svg id="bag" viewBox="0 0 400 250" role="img" aria-label="Sepuluh komodo diurutkan menurut fitness dan dibagi menjadi tiga kelompok"></svg>
+  <div>
+    <h2>Diurutkan dulu, baru dibagi peran</h2>
+    <p>Pada setiap langkah, semua komodo diurutkan menurut fitness. Yang teratas menjadi jantan besar, berikutnya seekor betina, dan sisanya jantan kecil.</p>
+    <div style="margin-top:18px"><label for="bp">Porsi jantan besar <output id="obp"></output></label><input type="range" id="bp" min="10" max="80" step="10" value="50"></div>
+    <p id="bs" aria-live="polite" style="min-height:5em"></p>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in wide">
+  <div class="two top">
+    <h2>Setiap peran punya cara bergerak sendiri</h2>
+    <p>Pilih satu gerakan. Titik berongga adalah posisi baru yang mungkin. Tekan "Acak lagi" untuk melihat kemungkinan lain.</p>
+  </div>
+  <div class="panel two">
+    <svg id="ger" viewBox="0 0 400 330" role="img" aria-label="Ilustrasi gerakan komodo"></svg>
+    <div class="stack">
+      <div id="gep"></div>
+      <p class="hasil" id="geh"></p>
+      <p id="ges" aria-live="polite" style="min-height:9.500em"></p>
+      <button id="gea">Acak lagi</button>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <div>
+    <h2>Laju mlipir: tidak meniru semuanya</h2>
+    <p>Jantan kecil takut mendekati jantan besar secara langsung, jadi ia menyusuri tepi. Dalam hitungan, ia hanya mengikuti <b>sebagian angka</b> milik jantan besar dan membiarkan sisanya.</p>
+    <p>Misalnya satu jawaban terdiri dari delapan angka pengaturan mesin. Geser lajunya untuk melihat angka mana yang ikut berubah.</p>
+    <div style="margin-top:16px"><label for="ml">Laju mlipir <output id="oml"></output></label><input type="range" id="ml" min="0" max="100" step="10" value="50"></div>
+    <button id="ma">Acak lagi</button>
+  </div>
+  <div class="stack">
+    <svg id="mli" viewBox="0 0 400 260" role="img" aria-label="Delapan angka jantan kecil sebelum dan sesudah mlipir"></svg>
+    <p id="ms" aria-live="polite" style="min-height:3.400em"></p>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in two">
+  <div class="stack">
+    <svg id="pop" viewBox="0 0 400 200" role="img" aria-label="Ukuran populasi saat ini"></svg>
+    <div class="row"><button id="pb">Hasil membaik</button><button id="pm">Hasil macet</button><button id="pr">Ulang</button></div>
+    <p id="pps" aria-live="polite" style="min-height:3.400em"></p>
+  </div>
+  <div>
+    <h2>Populasi yang mengembang dan menyusut</h2>
+    <p>Versi lengkap KMA menyesuaikan jumlah komodo sendiri. Bila hasil terbaik terus membaik, populasi dikurangi agar hemat. Bila macet, komodo baru ditambahkan agar pencarian lebih beragam.</p>
+    <p>Tekan tombolnya beberapa kali. Perubahan terjadi setelah dua hasil yang sama berturut-turut.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two top">
+  <div>
+    <h2>Kelebihannya</h2>
+    <ul class="isi"><li>Penjelajahan dan pendalaman berjalan bersamaan, dilakukan peran yang berbeda.</li><li>Jantan besar yang bagus tidak hilang, karena posisi lama dan baru diadu.</li><li>Ukuran populasi dapat menyesuaikan diri dengan sulitnya masalah.</li></ul>
+  </div>
+  <div>
+    <h2>Yang perlu diperhatikan</h2>
+    <ul class="isi"><li>Porsi jantan besar sangat berpengaruh. Terlalu banyak membuat jumlah tarikannya besar dan komodo melompat kelewat jauh.</li><li>Laju mlipir dan porsi jantan perlu dicoba untuk setiap masalah.</li><li>Sebuah pengujian terbuka memasukkan KMA ke daftar metode yang condong ke pusat wilayah. Penjelasannya ada pada <a href="6-adu-metode.html#bias">Uji pusat</a>.</li></ul>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in two top">
+  <div>
+    <h2>Inti KMA dalam Python</h2>
+    <p>Kode ini memuat tiga gerakan KMA dengan ukuran populasi tetap, sama seperti simulasi di atas. Puncak tertinggi berada di sekitar x = 24 dan y = 20.</p>
+    <p class="note" style="margin-top:14px">Rujukan: Suyanto, A. A. Ariyanto, dan A. F. Ariyanto, "Komodo Mlipir Algorithm", <i>Applied Soft Computing</i> 114, 108043. <a href="https://doi.org/10.1016/j.asoc.2021.108043">Buka makalah</a></p>
+    <button data-salin="kode" style="margin-top:18px">Salin kode</button>
+  </div>
+<pre id="kode"><span class="c"># pip install numpy</span>
+import numpy as np
+rng = np.random.default_rng(0)
+
+PUNCAK = [(24, 20, 0.99, 11), (-22, 16, 0.78, 15),
+          (-12, -28, 0.70, 14), (30, -28, 0.60, 12)]
+f = lambda p: sum(t * np.exp(-((p[0]-x)**2 + (p[1]-y)**2) / (2*l**2))
+                  for x, y, t, l in PUNCAK)
+
+LB, UB, D = -50, 50, 2
+n, besar, mlipir = 20, 5, 0.5
+batas = lambda x: np.clip(x, LB, UB)
+urutkan = lambda X: np.array(sorted(X, key=f, reverse=True))
+
+X = urutkan(rng.uniform(LB, UB, (n, D)))
+for t in range(40):
+    J, betina, kecil = X[:besar], X[besar], X[besar+1:]
+
+    <span class="c"># 1. Jantan besar: mendekati yang lebih baik, kadang menjauh</span>
+    baru = []
+    for i in range(besar):
+        w = np.zeros(D)
+        for j in range(besar):
+            if i != j:
+                dekat = f(J[j]) &gt; f(J[i]) or rng.random() &lt; 0.5
+                w += rng.random(D) * (J[j] - J[i]) * (1 if dekat else -1)
+        baru.append(batas(J[i] + w))
+    J2 = urutkan(np.vstack([J, baru]))[:besar]
+
+    <span class="c"># 2. Betina: kawin dengan jantan terbaik atau partenogenesis</span>
+    if rng.random() &lt; 0.5:
+        r = rng.random(D)
+        betina = max(r*betina + (1-r)*J2[0], r*J2[0] + (1-r)*betina, key=f)
+    else:
+        betina = batas(betina + (2*rng.random(D) - 1) * 0.1 * (UB - LB))
+
+    <span class="c"># 3. Jantan kecil: mlipir, hanya sebagian dimensi yang ikut</span>
+    kecil = [batas(k + sum((rng.random(D) &lt; mlipir) * rng.random(D) * (j - k)
+                           for j in J2)) for k in kecil]
+    X = urutkan(np.vstack([J2, [betina], kecil]))
+
+print("Tempat terbaik:", X[0].round(1))
+print("Banyak makanan:", round(f(X[0]) * 100))</pre>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Periksa pemahamanmu</h2>
+  <div class="kuis" id="kuis"></div>
+  <p class="tutup"><b>Tantangan:</b> pilih satu hewan khas Indonesia lain. Rancang tiga peran di dalam kawanannya, lalu jelaskan mana yang menjelajah dan mana yang mendalami.</p>
+</div></section>
+</main>
+
+<script src="../aset/situs.js"></script>
+<script src="../aset/optimasi.js"></script>
+<script>
+{
+const T=40,WP=['red','gold','ink'],komodo=(w,s=1)=>`<g transform="scale(${s})"><path d="M5-4L9-10M5 4L9 10M-5-3L-9-9M-5 3L-9 9" stroke="var(--bg)" stroke-width="5" stroke-linecap="round"/><path d="M5-4L9-10M5 4L9 10M-5-3L-9-9M-5 3L-9 9" stroke="var(--${w})" stroke-width="2.600" stroke-linecap="round"/><path d="M18 0Q14-5 8-4Q0-6-7-3Q-15-1-24 5Q-14 5-7 4Q0 6 8 4Q14 5 18 0z" fill="var(--${w})" stroke="var(--bg)" stroke-width="1.400"/></g>`;
+/* ---------- Pencarian ---------- */
+let K,bn=4,stop=()=>{};
+const besar=()=>Math.min(+$('pq').value,+$('pn').value-2);
+function pG(akhir){
+  OPT.gambar($('lan'),K,b=>`<g transform="rotate(${OPT.arah(b).toFixed(0)})">${komodo(WP[b.peran],[1.05,.9,.65][b.peran])}</g>`);
+  $('opn').textContent=$('pn').value;$('opq').textContent=besar();$('ph').textContent=`Langkah ${K.t} dari ${T}: terbaik ${OPT.nilai(K.g.f)} dari 100`;
+  $('ps').textContent=!K.t?'Komodo tersebar acak, lalu diurutkan dan diberi peran.':akhir||K.t>=T?(OPT.dekat(K)?'Kawanan menemukan tempat dengan makanan terbanyak.':'Jantan besar berkumpul di tempat yang lebih rendah. Tekan "Ulang", atau tambah jumlah komodonya.'):'Jantan besar saling mendekat, betina memeriksa sekitar, dan jantan kecil mlipir menuju jantan besar.';
+  $('pl').disabled=$('pj').disabled=K.t>=T;
+}
+const mulai=()=>{stop();const n=+$('pn').value;K=OPT.buat('KMA',{n,jantan:(besar()+.01)/n,D:2,lo:-50,hi:50,f:OPT.peta,R:acakan(bn*31),T});pG()};
+$('p0').onclick=()=>{bn++;mulai()};$('pn').oninput=$('pq').oninput=mulai;$('pl').onclick=()=>{stop();K.maju();pG()};
+$('pj').onclick=()=>{stop();stop=OPT.jalan(K,T-K.t,pG,170)};mulai();
+
+/* ---------- Pembagian peran ---------- */
+const FT=[92,85,77,70,61,54,46,37,28,15];
+$('bp').oninput=()=>{const p=$('bp').value/100,q=Math.max(1,Math.min(8,Math.floor(p*10)));$('obp').textContent=$('bp').value+'%';
+  $('bag').innerHTML=FT.map((f,i)=>{const r=i<q?0:i==q?1:2;return `<rect x="${4+i*40}" y="${196-f*1.7}" width="32" height="${f*1.7}" rx="5" fill="var(--${WP[r]})" opacity="${r==2?.55:1}"/><text x="${20+i*40}" y="${188-f*1.7}" class="m b">${f}</text>`}).join('')+`<path d="M4 208H${q*40-4}M${4+q*40} 208h32M${44+q*40} 208H396" stroke="var(--ink)" stroke-width="3"/><text x="${q*20}" y="232" class="m">${q>1?'jantan besar':'besar'}</text><text x="${20+q*40}" y="250" class="m">betina</text><text x="${(q*40+440)/2}" y="232" class="m">${q<8?'jantan kecil':'kecil'}</text>`;
+  $('bs').textContent=`${q} jantan besar, 1 betina, dan ${9-q} jantan kecil. `+(q<=2?'Hanya sedikit contoh baik yang diikuti, jadi kawanan mudah condong ke satu tempat.':q>=7?'Jantan besar terlalu banyak. Jumlah tarikannya besar, sehingga lompatannya mudah kelewat jauh.':'Ada cukup banyak contoh baik, dan masih ada jantan kecil yang menjelajah.')};$('bp').oninput();
+
+/* ---------- Gerakan ---------- */
+const RG=acakan(8),A=[300,84],B=[96,96],C=[236,250],F=[110,236];let gi=0;
+const ti=([x,y],w,s,t,dy=34)=>`<g transform="translate(${x} ${y})">${komodo(w,s)}<text y="${dy}" class="m b" style="paint-order:stroke;stroke:var(--wash);stroke-width:5px">${t}</text></g>`,pn=(p,q,w)=>Math.hypot(p[0]-q[0],p[1]-q[1])<8?'':`<path d="M${p}L${q}" stroke="var(--${w})" stroke-width="4" marker-end="url(#g${w})"/>`,br=([x,y],w='ink')=>`<circle cx="${x}" cy="${y}" r="10" fill="var(--bg)" stroke="var(--${w})" stroke-width="3.500"/>`,cam=(p,q,f)=>p.map((v,d)=>v+f[d]*(q[d]-v)),jp=p=>[Math.max(12,Math.min(388,p[0])),Math.max(12,Math.min(318,p[1]))];
+const GR=[['Jantan besar','Berebut tempat terbaik','Jantan besar pasti mendekati yang lebih kuat. Terhadap yang lebih lemah, peluangnya separuh untuk mendekat dan separuh untuk menjauh. Semua dorongan dijumlahkan, lalu posisi lama dan baru semua jantan besar diadu. Hanya yang terbaik yang bertahan.',()=>{const a=[RG(),RG()],b=[RG(),RG()],s=RG()<.5?1:-1,p=cam(C,A,a),q=jp(p.map((v,d)=>v+s*b[d]*(B[d]-C[d])));return pn(C,p,'red')+pn(p,q,'blue')+br(q)+ti(A,'red',1.5,'lebih kuat')+ti(B,'red',1.1,'lebih lemah')+ti(C,'red',1.3,'jantan ini')+`<text x="200" y="322" class="m k">terhadap yang lebih lemah kali ini: ${s>0?'mendekat':'menjauh'}</text>`}],
+['Betina kawin','Dua anak dari dua induk','Betina kawin dengan jantan terbaik dan menghasilkan dua anak. Anak pertama dan kedua memakai campuran yang saling berkebalikan, jadi letaknya berseberangan di antara kedua induk. Hanya anak yang lebih baik yang dipakai.',()=>{const r=[RG(),RG()],a=cam(A,F,r),b=cam(F,A,r);return `<rect x="${F[0]}" y="${A[1]}" width="${A[0]-F[0]}" height="${F[1]-A[1]}" fill="var(--field)" opacity=".7"/>`+br(a,'gold')+br(b,'gold')+ti(A,'red',1.5,'jantan terbaik')+ti(F,'gold',1.2,'betina')+'<text x="200" y="322" class="m k">kedua anak selalu berada di dalam kotak ini</text>'}],
+['Partenogenesis','Berkembang tanpa kawin','Komodo betina memang dapat berkembang biak tanpa jantan. Di KMA, betina mencoba satu tempat acak di sekitarnya, paling jauh 10% dari lebar wilayah ke setiap arah. Betina memilih cara ini dengan peluang separuh.',()=>{const c=[200,160],a=[c[0]+(2*RG()-1)*60,c[1]+(2*RG()-1)*60];return `<rect x="140" y="100" width="120" height="120" rx="6" fill="var(--field)" stroke="var(--gold)" stroke-width="2" stroke-dasharray="6 5"/>`+pn(c,a,'gold')+br(a,'gold')+ti(c,'gold',1.2,'betina')+'<text x="200" y="250" class="m k">daerah yang mungkin dicoba</text>'}],
+['Jantan kecil','Mlipir, tidak langsung menuju','Jantan kecil mengikuti jantan besar hanya pada sebagian arah yang terpilih acak. Bila cuma satu arah yang terpilih, ia bergerak mendatar atau tegak, seperti orang menyusuri tepi jalan.',()=>{const m=[RG()<.5,RG()<.5],r=[RG(),RG()],f=m.map((v,d)=>v?r[d]:0),q=cam(F,A,f);return `<path d="M${F}L${A}" stroke="var(--soft)" stroke-width="1.500" stroke-dasharray="5 6"/><path d="M${F}H${A[0]}V${A[1]}M${F}V${A[1]}H${A[0]}" fill="none" stroke="var(--field)" stroke-width="10"/>`+pn(F,q,'red')+br(q)+ti(A,'red',1.5,'jantan besar')+ti(F,'ink',.95,'jantan kecil')+`<text x="200" y="322" class="m k">arah yang diikuti kali ini: ${m[0]&&m[1]?'mendatar dan tegak':m[0]?'mendatar saja':m[1]?'tegak saja':'tidak ada, jadi diam'}</text>`}]];
+const gG=()=>{$('ger').innerHTML=['red','blue','gold'].map(w=>panah('g'+w,w)).join('')+'<rect width="400" height="330" rx="8" fill="var(--wash)"/>'+GR[gi][3]()};
+pilih('gep',GR.map(g=>g[0]),i=>{gi=i;$('geh').textContent=GR[i][1];$('ges').textContent=GR[i][2];gG()});$('gea').onclick=gG;
+
+/* ---------- Laju mlipir ---------- */
+const BS=[82,64,90,38,71,55,88,47],KC=[20,85,35,70,15,80,42,90];let mb=2;
+function mG(){const d=$('ml').value/100,R=acakan(mb*41),u=KC.map(()=>[R(),.35+R()*.6]),ik=u.map(v=>v[0]<d),n=ik.filter(x=>x).length,Y=v=>196-v*1.8;$('oml').textContent=pc(d)+'%';
+  $('mli').innerHTML=panah('gm','red')+KC.map((k,i)=>{const x=26+i*50,b=k+u[i][1]*(BS[i]-k);return `<rect x="${x-17}" y="16" width="34" height="180" rx="6" fill="var(--${ik[i]?'field':'wash'})"/><path d="M${x-17} ${Y(BS[i])}h34" stroke="var(--red)" stroke-width="4"/>${ik[i]?`<path d="M${x} ${Y(k)}V${Y(b)}" stroke="var(--ink)" stroke-width="2" opacity=".5"/><circle cx="${x}" cy="${Y(k)}" r="5" fill="none" stroke="var(--ink)" stroke-width="2"/>`:''}<circle cx="${x}" cy="${Y(ik[i]?b:k)}" r="8" fill="var(--ink)"/><text x="${x}" y="218" class="m">${i+1}</text>`}).join('')+'<path d="M40 246h26" stroke="var(--red)" stroke-width="4"/><text x="74" y="251" class="k">jantan besar</text><circle cx="216" cy="246" r="7" fill="var(--ink)"/><text x="230" y="251" class="k">jantan kecil</text>';
+  $('ms').textContent=n==0?'Tidak ada angka yang mengikuti, jadi jantan kecil diam.':n==8?'Semua angka ikut. Jantan kecil mendekat langsung dan tidak lagi mlipir.':`${n} dari 8 angka bergerak menuju jantan besar. Sisanya tetap, sehingga keragamannya terjaga.`}
+$('ml').oninput=mG;$('ma').onclick=()=>{mb++;mG()};mG();
+
+/* ---------- Ukuran populasi ---------- */
+let np=30,rt=[];
+function nG(t){$('pop').innerHTML=Array.from({length:60},(_,i)=>`<g transform="translate(${22+i%12*32} ${24+Math.floor(i/12)*38})" opacity="${i<np?1:.12}">${komodo(i<np?'aksen':'soft',.62)}</g>`).join('');$('pps').textContent=t||`Populasi ${np} komodo.`}
+const catat=b=>{rt=rt.length&&rt[0]==b?[b,b]:[b];if(rt.length<2)return nG(`Baru satu kali ${b?'membaik':'macet'}. Populasi masih ${np} komodo.`);rt=[];const l=np;np=Math.max(20,Math.min(60,np+(b?-5:5)));nG(l==np?`Populasi tetap ${np}, karena sudah mencapai batas ${b?'terkecil':'terbesar'} pada contoh ini.`:b?`Dua kali membaik. Lima komodo terlemah dikeluarkan, tersisa ${np}.`:`Dua kali macet. Lima komodo baru ditambahkan, menjadi ${np}.`)};
+$('pb').onclick=()=>catat(true);$('pm').onclick=()=>catat(false);$('pr').onclick=()=>{np=30;rt=[];nG()};nG();
+
+kuis([
+ {q:'Apa arti mlipir di dalam KMA?',a:['Mengikuti jantan besar hanya pada sebagian dimensi','Bergerak lurus menuju jawaban terbaik','Diam sampai komodo lain selesai'],b:0,
+  p:['','Mlipir berarti berjalan menepi, bukan lurus ke tujuan.','Komodonya tetap bergerak. Perhatikan jantan kecil pada simulasi.'],
+  k:'Laju mlipir mengatur peluang setiap dimensi ikut bergerak.'},
+ {q:'Betina melakukan partenogenesis. Apa yang terjadi?',a:['Ia bertukar posisi dengan jantan besar','Ia mencoba tempat acak di sekitarnya sendiri','Ia keluar dari populasi'],b:1,
+  p:['Perkawinan dengan jantan besar adalah cara lain yang dimiliki betina.','','Betina tetap di dalam populasi. Yang berubah adalah posisinya.'],
+  k:'Partenogenesis tidak memerlukan pasangan, jadi hanya mengandalkan posisi betina sendiri.'},
+ {q:'Hasil terbaik tidak berubah dalam beberapa langkah. Apa tanggapan versi lengkap KMA?',a:['Mengurangi populasi','Menghentikan pencarian','Menambah komodo baru'],b:2,
+  p:['Populasi dikurangi saat pencarian berjalan lancar. Di sini pencariannya macet.','Pencarian belum tentu selesai, mungkin hanya terjebak.',''],
+  k:'Komodo tambahan memberi keragaman baru agar pencarian bisa keluar dari kemacetan.'}]);
+}
+</script>
+</body>
+</html>

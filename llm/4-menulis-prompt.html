@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Menulis prompt</title>
+<meta name="claude:search" content="Bab tentang menulis prompt untuk LLM dan chatbot, berbahasa Indonesia. Pembaca menambahkan rincian pada sebuah prompt dan melihat bagian yang tidak lagi ditebak, menguji contoh mana yang memperjelas aturan, membandingkan prompt, dan merakit prompt miliknya sendiri. Tampilan putih bersih dengan daftar materi, kode Python, dan kuis.">
+<meta name="description" content="Tambahkan rincian satu per satu dan lihat apa yang tidak perlu lagi ditebak model. Lalu rakit prompt milikmu.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="Simulasi AI">
+<meta property="og:title" content="Menulis prompt">
+<meta property="og:description" content="Tambahkan rincian satu per satu dan lihat apa yang tidak perlu lagi ditebak model. Lalu rakit prompt milikmu.">
+<link rel="icon" href="../aset/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../aset/gaya.css">
+</head>
+<body data-hal="llm/4-menulis-prompt.html">
+<main>
+
+<section class="hero"><div class="in">
+  <h1>Yang tidak kamu sebut, akan ditebak</h1>
+  <p class="lead">LLM tidak bisa membaca pikiranmu. Setiap hal yang tidak tertulis akan ia isi dengan tebakan yang paling umum. Tambahkan rincian pada permintaan ini, lalu perhatikan bagian merah yang menghilang.</p>
+  <div class="panel stack">
+    <div class="row" id="rinci" role="group" aria-label="Rincian prompt"></div>
+    <div class="two top">
+      <div class="stack"><h3>Prompt</h3><p class="rumus" id="pr" style="font-weight:500;font-size:16.5px;white-space:pre-line"></p></div>
+      <div class="stack"><h3>Contoh hasilnya</h3><p class="rumus" id="hs" style="font-weight:500;font-size:16.5px;white-space:pre-line" aria-live="polite"></p></div>
+    </div>
+    <p id="hss" class="say" aria-live="polite"></p>
+    <p class="note">Warna merah menandai bagian yang ditebak. Hasil ini disusun dari contoh yang sudah disiapkan, bukan ditulis langsung oleh LLM.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two top">
+  <div>
+    <h2>Lima bahan prompt yang jelas</h2>
+    <ul class="isi"><li><b>Tugas:</b> apa yang harus dikerjakan, dengan kata kerja yang tegas.</li><li><b>Konteks:</b> untuk siapa, dalam situasi apa, dan fakta yang perlu diketahui.</li><li><b>Format:</b> bentuk dan panjang hasilnya.</li><li><b>Contoh:</b> satu atau dua hasil yang kamu anggap baik.</li><li><b>Batasan:</b> hal yang tidak boleh ada, dan apa yang dilakukan bila informasinya kurang.</li></ul>
+    <p>Tidak semuanya selalu diperlukan. Pertanyaan sederhana cukup ditulis sederhana.</p>
+  </div>
+  <div class="panel stack">
+    <h3>Rakit prompt milikmu</h3>
+    <div><label for="r1">Tugas</label><textarea id="r1" rows="2" maxlength="300" style="margin-top:6px">Buatkan lima soal latihan tentang pecahan.</textarea></div>
+    <div><label for="r2">Konteks</label><textarea id="r2" rows="2" maxlength="300" style="margin-top:6px">Untuk siswa kelas 5 SD yang baru belajar penyebut berbeda.</textarea></div>
+    <div><label for="r3">Format</label><textarea id="r3" rows="2" maxlength="300" style="margin-top:6px">Tabel dengan kolom soal, jawaban, dan pembahasan singkat.</textarea></div>
+    <div><label for="r4">Contoh</label><textarea id="r4" rows="2" maxlength="300" style="margin-top:6px"></textarea></div>
+    <div><label for="r5">Batasan</label><textarea id="r5" rows="2" maxlength="300" style="margin-top:6px">Jangan memakai bilangan lebih dari 20.</textarea></div>
+    <pre id="rk" style="white-space:pre-wrap"></pre>
+    <button data-salin="rk" class="main">Salin prompt</button>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in two">
+  <div>
+    <h2>Contoh sering lebih jelas daripada penjelasan</h2>
+    <p>Memberi beberapa contoh di dalam prompt disebut <b>few-shot</b>. Model menebak aturannya dari contoh itu, tanpa dilatih ulang.</p>
+    <p>Namun contohnya harus dipilih dengan cermat. Nyalakan contoh satu per satu, lalu lihat berapa aturan yang masih cocok.</p>
+    <div id="fs" class="stack" style="margin-top:18px"></div>
+  </div>
+  <div class="panel stack">
+    <h3>Aturan yang masih mungkin</h3>
+    <div id="at" class="stack"></div>
+    <p id="ats" class="say" aria-live="polite"></p>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <div class="stack">
+    <div id="lg"></div>
+    <div class="obrol"><p class="aku" id="lgt"></p><p class="dia" id="lgj" style="white-space:pre-line" aria-live="polite"></p></div>
+  </div>
+  <div>
+    <h2>Beri ruang untuk berpikir</h2>
+    <p>LLM menulis token demi token. Bila jawabannya diminta langsung, ia harus menebak hasil akhirnya sekaligus. Bila diminta menuliskan langkahnya, setiap langkah menjadi bahan untuk langkah berikutnya.</p>
+    <p id="lgs" class="say" aria-live="polite"></p>
+    <p class="note">Model penalaran terbaru melakukan ini sendiri sebelum menjawab. Untuk hitungan yang penting, tetap periksa hasilnya atau beri model alat hitung, seperti di bab berikutnya. Jawaban di sini adalah contoh.</p>
+  </div>
+</div></section>
+
+<section class="band field"><div class="in wide">
+  <div class="two top"><h2>Mana prompt yang lebih baik?</h2><p>Pilih salah satu. Pikirkan apa yang masih harus ditebak model pada setiap pilihan.</p></div>
+  <div class="panel stack">
+    <p class="note" id="dn"></p>
+    <div class="two top" id="du" style="gap:16px"></div>
+    <p id="ds" class="say" aria-live="polite"></p>
+    <button id="dl">Berikutnya</button>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Saat hasilnya belum pas</h2>
+  <table class="stackt" style="margin-top:18px">
+    <thead><tr><th>Masalah</th><th>Yang bisa dicoba</th></tr></thead>
+    <tbody>
+    <tr><td>Terlalu umum</td><td data-l="Coba">Sebutkan pembacanya, tujuannya, dan fakta yang harus dipakai</td></tr>
+    <tr><td>Terlalu panjang</td><td data-l="Coba">Tentukan batas yang bisa dihitung, misalnya tiga kalimat atau lima poin</td></tr>
+    <tr><td>Formatnya berubah-ubah</td><td data-l="Coba">Berikan satu contoh hasil yang lengkap</td></tr>
+    <tr><td>Mengarang fakta</td><td data-l="Coba">Sertakan sumbernya, dan izinkan model berkata tidak tahu. Lihat <a href="3-konteks-rag.html">Konteks dan RAG</a></td></tr>
+    <tr><td>Tugasnya terlalu besar</td><td data-l="Coba">Pecah menjadi beberapa prompt, lalu periksa hasil setiap tahap</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section class="band wash"><div class="in two top">
+  <div>
+    <h2>Templat prompt dalam Python</h2>
+    <p>Bila prompt dipakai berulang, simpan sebagai templat. Bagian yang kosong dilewati, dan data dari pengguna diberi pembatas supaya tidak tercampur dengan perintah.</p>
+    <button data-salin="kode" style="margin-top:18px">Salin kode</button>
+  </div>
+<pre id="kode">def susun(tugas, konteks="", format="", contoh=(), batasan="", data=""):
+    bagian = [("Tugas", tugas), ("Konteks", konteks), ("Format", format)]
+    for masuk, keluar in contoh:
+        bagian.append(("Contoh", f"{masuk} -> {keluar}"))
+    bagian += [("Batasan", batasan), ("Data", data and f"&lt;data&gt;\n{data}\n&lt;/data&gt;")]
+    return "\n".join(f"{nama}: {isi}" for nama, isi in bagian if isi)
+
+ulasan = ["Pengiriman cepat, barang bagus", "Kardusnya penyok, isinya pecah"]
+for u in ulasan:
+    print(susun(
+        tugas="Tentukan nada ulasan pembeli.",
+        format="Satu kata: positif atau negatif.",
+        contoh=[("Warnanya pas, suka!", "positif"), ("Salah ukuran", "negatif")],
+        batasan="Bila ragu, tulis: periksa.",
+        data=u,
+    ), end="\n\n")</pre>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Periksa pemahamanmu</h2>
+  <div class="kuis" id="kuis"></div>
+  <p class="tutup"><b>Tantangan:</b> ambil satu prompt yang pernah kamu pakai dan hasilnya mengecewakan. Tandai semua hal yang harus ditebak model, lalu tulis ulang.</p>
+</div></section>
+</main>
+
+<script src="../aset/situs.js"></script>
+<script>
+{
+/* ---------- Rincian yang mengurangi tebakan ---------- */
+const RC=[['Kegiatan','Kegiatannya kerja bakti membersihkan selokan.'],['Waktu dan tempat','Waktunya Minggu, 12 Juli, pukul 07.00, berkumpul di pos ronda RT 05.'],['Pembaca','Pembacanya warga RT, dari remaja sampai lansia.'],['Yang dibawa','Warga diminta membawa cangkul atau sapu lidi.'],['Format','Tulis dalam bentuk pesan WhatsApp, paling banyak lima baris.']];
+let ny=new Set();
+const mr=t=>`<mark style="background:none;color:var(--red);font-weight:700">${t}</mark>`;
+function rinci(){
+  const y=i=>ny.has(i),g=(i,a,b)=>y(i)?a:mr(b);
+  $('rinci').innerHTML=RC.map(([n],i)=>`<button type="button" aria-pressed="${y(i)}">${y(i)?'':'+ '}${n}</button>`).join('');
+  [...$('rinci').children].forEach((b,i)=>b.onclick=()=>{y(i)?ny.delete(i):ny.add(i);rinci();$('rinci').children[i].focus()});
+  $('pr').textContent=['Buatkan pengumuman untuk warga.',...RC.filter((_,i)=>y(i)).map(r=>r[1])].join('\n');
+  const isi=[g(2,'Bapak, Ibu, dan teman-teman RT 05,','Kepada Yth. Seluruh Warga,'),'mari ikut '+g(0,'kerja bakti membersihkan selokan','rapat bulanan warga')+'.','Waktu: '+g(1,'Minggu, 12 Juli, pukul 07.00','Sabtu malam, pukul 19.30'),'Tempat: '+g(1,'pos ronda RT 05','balai warga'),g(3,'Mohon membawa cangkul atau sapu lidi.','Mohon membawa iuran bulanan.')];
+  $('hs').innerHTML=y(4)?isi.join('\n'):mr('PENGUMUMAN\nNomor: 01/RT/2026\n\nDengan hormat,\n')+isi.join('\n')+mr('\n\nDemikian pengumuman ini kami sampaikan. Atas perhatian dan kerja samanya, kami ucapkan terima kasih.');
+  const n=5-ny.size;$('hss').textContent=n==5?'Semua isinya tebakan. Hasilnya terdengar rapi, tetapi tidak bisa dipakai.':n?`Masih ada ${n} hal yang ditebak. Bacalah bagian merahnya, lalu putuskan apakah tebakan itu penting bagimu.`:'Tidak ada lagi yang perlu ditebak. Hasilnya siap dikirim.';
+}
+rinci();
+/* Pilihan rincian ikut di dalam tautan berbagi, sebagai satu angka */
+TAMBAHAN.rinci={ambil:()=>ny.size?[...ny].reduce((s,i)=>s+2**i,0):null,pasang:v=>{ny=new Set(RC.map((_,i)=>i).filter(i=>v>>i&1));rinci()}};
+
+/* ---------- Rakit sendiri ---------- */
+const RK=['Tugas','Konteks','Format','Contoh','Batasan'],rakit=()=>$('rk').textContent=RK.map((n,i)=>[n,$('r'+(i+1)).value.trim()]).filter(x=>x[1]).map(([n,v])=>`${n}: ${v}`).join('\n')||'Isi dulu kolom di atas.';
+RK.forEach((_,i)=>$('r'+(i+1)).oninput=rakit);rakit();
+
+/* ---------- Few-shot: aturan mana yang masih cocok ---------- */
+const AT=[['Huruf pertama setiap kata',s=>s.split(' ').map(k=>k[0].toUpperCase()).join('')],['Huruf pertama nama depan',s=>s[0].toUpperCase()],['Semua huruf yang sudah kapital',s=>s.replace(/[^A-Z]/g,'')],['Huruf pertama nama belakang',s=>s.split(' ').pop()[0].toUpperCase()]],FC=['Ana','Budi Santoso','Siti nur Aisyah'],UJ='Dewi ayu Lestari';
+let fs=new Set([0]);
+function few(){
+  $('fs').innerHTML=FC.map((c,i)=>`<button type="button" aria-pressed="${fs.has(i)}" style="width:100%;text-align:left">${c} → ${AT[0][1](c)}</button>`).join('');
+  [...$('fs').children].forEach((b,i)=>b.onclick=()=>{fs.has(i)?fs.delete(i):fs.add(i);few();$('fs').children[i].focus()});
+  const ck=AT.map(([,f])=>[...fs].every(i=>f(FC[i])==AT[0][1](FC[i]))),n=ck.filter(Boolean).length,h=new Set(AT.filter((_,i)=>ck[i]).map(a=>a[1](UJ)));
+  $('at').innerHTML=AT.map(([t,f],i)=>`<p style="max-width:none;display:flex;justify-content:space-between;gap:16px${ck[i]?'':';opacity:.4;text-decoration:line-through'}"><span>${t}</span><b>${f(UJ)}</b></p>`).join('');
+  $('ats').textContent=`Untuk "${UJ}", ${h.size==1?'jawabannya sudah pasti.':`masih ada ${h.size} jawaban yang mungkin.`} ${!fs.size?'Tanpa contoh, semua aturan sama masuk akalnya.':n==1?'Contoh yang berisi kasus sulit, seperti "nur" berhuruf kecil, paling banyak membantu.':fs.has(0)&&fs.size==1?'Contoh yang terlalu mudah cocok dengan semua aturan, jadi hampir tidak membantu.':'Tambahkan contoh yang membedakan aturan yang tersisa.'}`;
+}
+few();
+
+/* ---------- Langkah demi langkah ---------- */
+const LG=[['Minta jawaban saja','Kelas 5A ada 28 siswa dan 5B ada 32 siswa. Tiap 6 siswa mendapat 1 bola, dan 3 bola kempis. Berapa bola yang harus dibeli bila di gudang ada 4 bola bagus? Jawab dengan angka saja.','9','Jawabannya keliru, dan kita tidak tahu di mana letak salahnya.'],['Minta langkahnya','Kelas 5A ada 28 siswa dan 5B ada 32 siswa. Tiap 6 siswa mendapat 1 bola, dan 3 bola kempis. Berapa bola yang harus dibeli bila di gudang ada 4 bola bagus? Tuliskan langkahnya dulu.','Jumlah siswa: 28 + 32 = 60.\nBola yang diperlukan: 60 ÷ 6 = 10.\nBola kempis tidak bisa dipakai, jadi tidak dihitung.\nBola bagus yang tersedia: 4.\nYang harus dibeli: 10 − 4 = 6 bola.','Jawabannya benar, dan setiap langkah bisa kamu periksa. Perhatikan bahwa bola kempis hanya pengecoh.']];
+pilih('lg',LG.map(l=>l[0]),i=>{$('lgt').textContent=LG[i][1];$('lgj').textContent=LG[i][2];$('lgs').textContent=LG[i][3]});
+
+/* ---------- Membandingkan prompt ---------- */
+const DU=[['Ringkas artikel ini.','Ringkas artikel ini menjadi tiga poin untuk kepala sekolah yang harus memutuskan anggaran hari ini.',1,'Pilihan B menyebut panjang, pembaca, dan tujuannya, sehingga model tahu apa yang penting.'],['Kamu adalah pakar paling jenius di dunia! Tolong sekali, ini SANGAT penting! Buat jadwal belajar.','Buat jadwal belajar untuk ujian Fisika 10 hari lagi. Aku punya waktu 1 jam setiap malam dan paling lemah di bab listrik.',1,'Pujian dan huruf kapital tidak menambah informasi. Fakta tentang waktumu jauh lebih berguna.'],['Perbaiki ejaan surat ini. Jangan mengubah isi dan gaya bahasanya. Tandai setiap perubahan.','Buat surat ini lebih bagus.',0,'"Lebih bagus" bisa berarti apa saja. Pilihan A menyebut apa yang boleh dan tidak boleh diubah.'],['Apa ibu kota Australia?','Sebagai ahli geografi senior, jelaskan langkah demi langkah dalam format tabel, apa ibu kota Australia?',0,'Pertanyaan sederhana tidak memerlukan prompt yang rumit. Tambahannya hanya membuat jawabannya panjang.']];
+let du=0,db=0;
+function duel(){const [a,b,k,s]=DU[du];let c=false;$('ds').textContent='';$('dl').disabled=true;$('dl').textContent=du==DU.length-1?'Ulang dari awal':'Berikutnya';$('dn').textContent=`Soal ${du+1} dari ${DU.length}. Benar: ${db}.`;
+  $('du').innerHTML=[a,b].map((t,i)=>`<button type="button" style="text-align:left;font-weight:400;line-height:1.55;padding:16px;font-size:16px"><b>Prompt ${'AB'[i]}</b><br>${t}</button>`).join('');
+  [...$('du').children].forEach((e,i)=>e.onclick=()=>{if(c)return;c=true;const y=i==k;db+=y;$('du').children[k].setAttribute('aria-pressed',true);$('ds').textContent=(y?'Tepat. ':'Belum tepat. ')+s;$('dn').textContent=`Soal ${du+1} dari ${DU.length}. Benar: ${db}.`;$('dl').disabled=false})}
+$('dl').onclick=()=>{du=(du+1)%DU.length;if(!du)db=0;duel()};duel();
+
+kuis([
+ {q:'Kamu meminta "buatkan undangan rapat", dan model mengisi tanggalnya sendiri. Mengapa?',a:['Model mengetahui jadwalmu','Tanggalnya tidak disebut, jadi ia menebak','Temperaturnya terlalu rendah'],b:1,
+  p:['Model hanya tahu apa yang tertulis di dalam prompt. Apakah jadwalmu ada di sana?','','Temperatur mengatur keragaman, bukan asal informasinya.'],
+  k:'Undangan biasanya punya tanggal, jadi model mengisinya dengan sesuatu yang terdengar wajar.'},
+ {q:'Contoh mana yang paling membantu di dalam prompt few-shot?',a:['Contoh yang paling mudah','Contoh yang sama ditulis berulang kali','Contoh yang mencakup kasus sulit atau membingungkan'],b:2,
+  p:['Contoh "Ana → A" cocok dengan semua aturan. Apakah itu membantu membedakannya?','Pengulangan tidak menyingkirkan aturan yang keliru.',''],
+  k:'Kasus sulit menyingkirkan tafsiran yang salah, sehingga aturannya menjadi jelas.'},
+ {q:'Batasan panjang mana yang paling jelas bagi model?',a:['Paling banyak tiga kalimat','Jangan kepanjangan','Secukupnya saja'],b:0,
+  p:['','Panjang menurut siapa? Pakai ukuran yang bisa dihitung.','Setiap orang punya ukuran "secukupnya" yang berbeda.'],
+  k:'Batas yang bisa dihitung mudah diikuti dan mudah diperiksa.'}]);
+}
+</script>
+</body>
+</html>

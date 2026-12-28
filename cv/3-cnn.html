@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Convolutional neural network (CNN)</title>
+<meta name="claude:search" content="Bab tentang convolutional neural network (CNN) berbahasa Indonesia. Pembaca melatih CNN kecil di peramban, menggambar lingkaran, kotak, atau segitiga untuk ditebak, lalu melihat filter dan peta fitur di setiap lapisan. Ada pula simulasi pooling, jumlah bobot, dan daerah pandang. Tampilan putih bersih dengan daftar materi, kode PyTorch, dan kuis.">
+<meta name="description" content="Latih CNN kecil langsung di layar, gambar sebuah bentuk, dan lihat isi setiap lapisannya saat ia menebak.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="Simulasi AI">
+<meta property="og:title" content="Convolutional neural network (CNN)">
+<meta property="og:description" content="Latih CNN kecil langsung di layar, gambar sebuah bentuk, dan lihat isi setiap lapisannya saat ia menebak.">
+<link rel="icon" href="../aset/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../aset/gaya.css">
+</head>
+<body data-hal="cv/3-cnn.html">
+<main>
+
+<section class="hero"><div class="in">
+  <h1>CNN: filter yang ditemukan sendiri</h1>
+  <p class="lead">Pada bab sebelumnya, kamu yang memilih sembilan angka di dalam filter. Kali ini, mesin mencarinya sendiri dari contoh. Latih jaringan kecil ini, lalu gambarlah lingkaran, kotak, atau segitiga untuk ditebak.</p>
+  <div class="panel two top">
+    <div class="stack">
+      <svg id="papan" viewBox="0 0 240 240" role="img" aria-label="Papan gambar" style="background:var(--wash);border:1px solid var(--line);border-radius:8px;cursor:crosshair;max-width:400px"></svg>
+      <div class="row" id="contoh"></div>
+    </div>
+    <div class="stack">
+      <p class="hasil" id="ep"></p>
+      <p id="eps" class="say" aria-live="polite"></p>
+      <div class="row"><button class="main" id="lt">Latih</button><button id="l0">Ulang dari acak</button></div>
+      <div><h3 id="tbj" aria-live="polite"></h3><div class="bars" id="tb" style="margin-top:12px"></div></div>
+      <p class="note">Jaringan ini hanya memiliki 719 bobot dan dilatih di perangkatmu dengan 300 coretan tiruan. Akurasinya diukur pada 150 coretan lain yang tidak ikut dilatih.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in wide">
+  <div class="two top">
+    <h2>Isi jaringan saat melihat gambarmu</h2>
+    <p>Gambarmu melewati lapisan demi lapisan. Setiap filter menghasilkan satu <b>peta fitur</b>, yaitu catatan tempat pola yang dicarinya ditemukan. Makin tegas warnanya, makin kuat polanya. Bandingkan isinya sebelum dan sesudah dilatih.</p>
+  </div>
+  <div class="panel stack" id="isi"></div>
+</div></section>
+
+<section class="band wash"><div class="in two">
+  <div>
+    <h2>Pooling meringkas dan memberi kelonggaran</h2>
+    <p>Setelah konvolusi, <b>pooling</b> membagi peta fitur menjadi petak 2 × 2 dan menyimpan satu angka dari setiap petak. Ukurannya menyusut menjadi seperempat, dan pergeseran kecil sering tidak lagi berpengaruh.</p>
+    <div id="pj" style="margin-top:18px"></div>
+    <div style="margin-top:14px"><label for="pg">Geser gambar ke kanan <output id="opg"></output></label><input type="range" id="pg" min="0" max="3" value="0"></div>
+    <p id="ps" class="say" aria-live="polite"></p>
+  </div>
+  <svg id="po" viewBox="0 0 440 268" role="img" aria-label="Peta fitur 8 kali 8 diringkas menjadi 4 kali 4"></svg>
+</div></section>
+
+<section class="band"><div class="in two">
+  <div class="panel stack">
+    <div><label for="bn">Ukuran gambar berwarna <output id="obn"></output></label><input type="range" id="bn" min="1" max="14" value="4"></div>
+    <div class="bars" id="bb"></div>
+    <p class="hasil" id="bh"></p>
+  </div>
+  <div>
+    <h2>Mengapa tidak memakai jaringan biasa?</h2>
+    <p>Pada jaringan biasa, setiap neuron terhubung ke semua piksel, sehingga jumlah bobotnya meledak saat gambarnya membesar. Pada CNN, satu filter kecil dipakai berulang di semua tempat. Ini disebut <b>berbagi bobot</b>.</p>
+    <p>Ada keuntungan lain. Filter yang belajar mengenali sudut di kiri atas otomatis mengenalinya juga di kanan bawah.</p>
+    <p class="note">Perbandingan ini untuk satu lapisan dengan 100 neuron biasa dan 100 filter berukuran 3 × 3.</p>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in two">
+  <div>
+    <h2>Makin dalam, makin luas pandangannya</h2>
+    <p>Satu filter 3 × 3 hanya melihat sembilan piksel. Namun filter di lapisan kedua membaca hasil lapisan pertama, sehingga secara tidak langsung ia melihat daerah yang lebih luas. Daerah ini disebut <b>receptive field</b>.</p>
+    <p>Karena itu, lapisan awal menangkap garis, sedangkan lapisan yang dalam dapat mengenali wajah atau roda.</p>
+    <div id="rfp" style="margin-top:18px"></div>
+    <div style="margin-top:14px"><label for="rf">Jumlah lapisan konvolusi <output id="orf"></output></label><input type="range" id="rf" min="1" max="5" value="2"></div>
+    <p class="hasil" id="rfh"></p><p id="rfs" aria-live="polite"></p>
+  </div>
+  <svg id="rfg" viewBox="0 0 370 370" role="img" aria-label="Luas daerah yang dilihat satu neuron" class="kecil"></svg>
+</div></section>
+
+<section class="band field"><div class="in wide">
+  <div class="two top">
+    <h2>Ia selalu menjawab, meski tidak tahu</h2>
+    <p>Jaringan ini hanya mengenal tiga jawaban, dan softmax selalu membagi 100% di antara ketiganya. Tidak ada pilihan "bukan ketiganya". Lihat jawabannya untuk gambar yang belum pernah ia pelajari.</p>
+  </div>
+  <div class="tiga" id="asing"></div>
+  <p id="ass"></p>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Dari LeNet sampai sekarang</h2>
+  <table class="stackt" style="margin-top:18px">
+    <thead><tr><th>Arsitektur</th><th>Tahun</th><th>Jumlah bobot</th><th>Gagasan pentingnya</th></tr></thead>
+    <tbody>
+    <tr><td>LeNet-5</td><td data-l="Tahun">1998</td><td data-l="Jumlah bobot">sekitar 60 ribu</td><td data-l="Gagasan">Konvolusi dan peringkasan berselang-seling untuk membaca angka tulisan tangan</td></tr>
+    <tr><td>AlexNet</td><td data-l="Tahun">2012</td><td data-l="Jumlah bobot">sekitar 60 juta</td><td data-l="Gagasan">Dilatih dengan GPU, menang telak pada lomba ImageNet</td></tr>
+    <tr><td>VGG-16</td><td data-l="Tahun">2014</td><td data-l="Jumlah bobot">sekitar 138 juta</td><td data-l="Gagasan">Cukup menumpuk banyak filter 3 × 3</td></tr>
+    <tr><td>ResNet-50</td><td data-l="Tahun">2015</td><td data-l="Jumlah bobot">sekitar 26 juta</td><td data-l="Gagasan">Jalan pintas antarlapisan, sehingga jaringan yang sangat dalam bisa dilatih</td></tr>
+    <tr><td>EfficientNet-B0</td><td data-l="Tahun">2019</td><td data-l="Jumlah bobot">sekitar 5 juta</td><td data-l="Gagasan">Kedalaman, lebar, dan resolusi diperbesar secara seimbang</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:18px">Sejak 2020, <a href="../nlp/5-transformer.html">Transformer</a> juga dipakai untuk gambar. Meski begitu, CNN tetap banyak dipilih, terutama saat data dan perangkatnya terbatas.</p>
+</div></section>
+
+<section class="band wash"><div class="in two top">
+  <div>
+    <h2>Jaringan yang sama dalam PyTorch</h2>
+    <p>Susunannya sama persis dengan simulasi di atas, termasuk jumlah bobotnya. Kode ini mencetak ukuran data setelah setiap lapisan. Cara melatihnya sama dengan contoh pada materi <a href="../dasar/2-deep-learning.html">Deep learning</a>, hanya loss-nya diganti menjadi <b>CrossEntropyLoss</b> karena ada tiga jawaban.</p>
+    <button data-salin="kode" style="margin-top:18px">Salin kode</button>
+  </div>
+<pre id="kode"><span class="c"># pip install torch</span>
+import torch
+from torch import nn
+
+model = nn.Sequential(
+    nn.Conv2d(1, 6, 3), nn.ReLU(),      <span class="c"># 6 filter 3 x 3</span>
+    nn.MaxPool2d(2),
+    nn.Conv2d(6, 8, 3), nn.ReLU(),      <span class="c"># 8 filter, membaca 6 peta</span>
+    nn.MaxPool2d(2),
+    nn.Flatten(),
+    nn.Linear(8 * 3 * 3, 3),            <span class="c"># lingkaran, kotak, segitiga</span>
+)
+
+x = torch.rand(1, 1, 20, 20)            <span class="c"># satu gambar abu-abu 20 x 20</span>
+for lapis in model:
+    x = lapis(x)
+    print(f"{lapis.__class__.__name__:10} {tuple(x.shape)}")
+
+print("jumlah bobot:", sum(p.numel() for p in model.parameters()))   <span class="c"># 719</span></pre>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Periksa pemahamanmu</h2>
+  <div class="kuis" id="kuis"></div>
+  <p class="tutup"><b>Tantangan:</b> gambarlah sebuah kotak yang masih jelas bagi matamu, tetapi ditebak keliru oleh jaringan. Jelaskan apa yang berbeda dari contoh yang pernah ia pelajari.</p>
+</div></section>
+</main>
+
+<script src="../aset/situs.js"></script>
+<script src="../aset/visi.js"></script>
+<script>
+{
+/* ---------- Gambar tangan tiruan: coretan [[x,y],...] menjadi kotak 20 × 20 ---------- */
+const N=20;
+function kotakkan(cor){
+  const P=cor.flat(),X=P.map(p=>p[0]),Y=P.map(p=>p[1]),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),s=14/Math.max(x1-x0,y1-y0,1e-6),u=([x,y])=>[10+(x-(x0+x1)/2)*s,10+(y-(y0+y1)/2)*s],a=new Float32Array(N*N).fill(9);
+  for(const c of cor){const q=c.map(u);for(let i=0;i<Math.max(1,q.length-1);i++){const [ax,ay]=q[i],[bx,by]=q[i+1]||q[i],dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy;
+    for(let y=Math.max(0,Math.floor(Math.min(ay,by)-2));y<Math.min(N,Math.max(ay,by)+2);y++)for(let x=Math.max(0,Math.floor(Math.min(ax,bx)-2));x<Math.min(N,Math.max(ax,bx)+2);x++){
+      const t=L?Math.max(0,Math.min(1,((x+.5-ax)*dx+(y+.5-ay)*dy)/L)):0,d=Math.hypot(x+.5-ax-t*dx,y+.5-ay-t*dy);if(d<a[y*N+x])a[y*N+x]=d}}}
+  return a.map(d=>Math.max(0,Math.min(1,1.5-d)));
+}
+const SUDUT={Lingkaran:null,Kotak:[[-1,-1],[1,-1],[1,1],[-1,1]],Segitiga:[[0,-1],[1,.8],[-1,.8]]};
+function coret(nama,R,goyang=1){
+  const S=SUDUT[nama],n=36,r=(R()-.5)*(S?.5:6)*goyang,ax=1+(R()-.5)*.5*goyang,ay=1+(R()-.5)*.5*goyang,f=R()*6,g=R()*6,w=.07*goyang*R(),tutup=1+(R()-.6)*.12*goyang,m=R()*goyang,sk=S&&S.map(([x,y])=>[x+(R()-.5)*.35*goyang,y+(R()-.5)*.35*goyang]);
+  return [Array.from({length:n+1},(_,i)=>{let t=(i/n*tutup+m)%1,x,y;if(t<0)t++;
+    if(!S){x=Math.cos(t*6.283);y=Math.sin(t*6.283)}else{const k=t*S.length,a=sk[Math.floor(k)%S.length],b=sk[(Math.floor(k)+1)%S.length],e=k%1;x=a[0]+(b[0]-a[0])*e;y=a[1]+(b[1]-a[1])*e}
+    x=x*ax+w*Math.sin(i*.7+f);y=y*ay+w*Math.cos(i*.6+g);return[x*Math.cos(r)-y*Math.sin(r),x*Math.sin(r)+y*Math.cos(r)]})];
+}
+/* ---------- CNN: 6 filter, pooling, 8 filter, pooling, 3 jawaban. Dilatih dengan Adam ---------- */
+const A=6,B=8,KEL=['Lingkaran','Kotak','Segitiga'];
+function buatCNN(R){
+  const nW=A*10+B*(A*9+1)+3*(B*9+1),w=new Float32Array(nW),o2=A*10,o3=o2+B*(A*9+1),M=new Float32Array(nW),V=new Float32Array(nW);let langkah=0;
+  for(let i=0;i<nW;i++)w[i]=normal(R)*(i<o2?.45:i<o3?.2:.15);
+  for(let f=0;f<A;f++)w[f*10+9]=0;for(let f=0;f<B;f++)w[o2+f*(A*9+1)+A*9]=0;
+  const lihat=x=>{
+    const a1=new Float32Array(A*324),p1=new Float32Array(A*81),i1=new Int32Array(A*81),a2=new Float32Array(B*49),p2=new Float32Array(B*9),i2=new Int32Array(B*9);
+    for(let f=0;f<A;f++){const o=f*10;for(let y=0;y<18;y++)for(let c=0;c<18;c++){let s=w[o+9];for(let k=0;k<9;k++)s+=w[o+k]*x[(y+(k/3|0))*N+c+k%3];a1[f*324+y*18+c]=s>0?s:0}
+      for(let y=0;y<9;y++)for(let c=0;c<9;c++){let b=-1,j=0;for(let k=0;k<4;k++){const q=f*324+(y*2+(k>>1))*18+c*2+(k&1);if(a1[q]>b){b=a1[q];j=q}}p1[f*81+y*9+c]=b;i1[f*81+y*9+c]=j}}
+    for(let f=0;f<B;f++){const o=o2+f*(A*9+1);for(let y=0;y<7;y++)for(let c=0;c<7;c++){let s=w[o+A*9];for(let g=0;g<A;g++)for(let k=0;k<9;k++)s+=w[o+g*9+k]*p1[g*81+(y+(k/3|0))*9+c+k%3];a2[f*49+y*7+c]=s>0?s:0}
+      for(let y=0;y<3;y++)for(let c=0;c<3;c++){let b=-1,j=0;for(let k=0;k<4;k++){const q=f*49+(y*2+(k>>1))*7+c*2+(k&1);if(a2[q]>b){b=a2[q];j=q}}p2[f*9+y*3+c]=b;i2[f*9+y*3+c]=j}}
+    const z=[0,1,2].map(c=>{const o=o3+c*(B*9+1);let s=w[o+B*9];for(let i=0;i<B*9;i++)s+=w[o+i]*p2[i];return s});
+    return{a1,p1,i1,a2,p2,i2,p:softmax(z)};
+  };
+  const G=new Float32Array(nW);
+  const mundur=(x,y)=>{const h=lihat(x),d2=new Float32Array(B*49),d1=new Float32Array(A*324),dp=new Float32Array(A*81);
+    for(let c=0;c<3;c++){const d=h.p[c]-(c==y),o=o3+c*(B*9+1);G[o+B*9]+=d;for(let i=0;i<B*9;i++){G[o+i]+=d*h.p2[i];if(h.p2[i]>0)d2[h.i2[i]]+=d*w[o+i]}}
+    for(let f=0;f<B;f++){const o=o2+f*(A*9+1);for(let q=0;q<49;q++){const d=d2[f*49+q];if(!d)continue;const Y=q/7|0,C=q%7;G[o+A*9]+=d;for(let g=0;g<A;g++)for(let k=0;k<9;k++){const j=g*81+(Y+(k/3|0))*9+C+k%3;G[o+g*9+k]+=d*h.p1[j];dp[j]+=d*w[o+g*9+k]}}}
+    for(let i=0;i<A*81;i++)if(h.p1[i]>0)d1[h.i1[i]]+=dp[i];
+    for(let f=0;f<A;f++)for(let q=0;q<324;q++){const d=d1[f*324+q];if(!d)continue;const Y=q/18|0,C=q%18;G[f*10+9]+=d;for(let k=0;k<9;k++)G[f*10+k]+=d*x[(Y+(k/3|0))*N+C+k%3]}
+    return -Math.log(h.p[y]+1e-9)};
+  const latih=(D,lr=.005)=>{G.fill(0);let l=0;for(const[x,y]of D)l+=mundur(x,y);langkah++;const c1=1-.9**langkah,c2=1-.999**langkah;
+    for(let i=0;i<nW;i++){const g=G[i]/D.length;M[i]=.9*M[i]+.1*g;V[i]=.999*V[i]+.001*g*g;w[i]-=lr*M[i]/c1/(Math.sqrt(V[i]/c2)+1e-8)}return l/D.length};
+  return{lihat,latih,w,nW};
+}
+
+/* ---------- Data dan pelatihan ---------- */
+const RD=acakan(7),buatData=n=>Array.from({length:n},(_,i)=>[kotakkan(coret(KEL[i%3],RD,1.25)),i%3]),LATIH=buatData(300),UJI=buatData(150);
+const tebakan=p=>p.indexOf(Math.max(...p));
+const diKanvas=c=>c.map(s=>s.map(([x,y])=>[120+x*72,120+y*72]));
+/* Coretan contoh digambar rapi, dengan sedikit goyangan agar tampak buatan tangan */
+const CONTOH={Lingkaran:()=>diKanvas(coret('Lingkaran',acakan(12),.5)),Kotak:()=>diKanvas(coret('Kotak',acakan(5),.5)),Segitiga:()=>diKanvas(coret('Segitiga',acakan(8),.5)),Hapus:()=>[]};
+let m,ep=0,bibit=1,jl=0,cor=CONTOH.Lingkaran();
+const akur=()=>UJI.filter(([x,y])=>tebakan(m.lihat(x).p)==y).length/UJI.length;
+const jalur=c=>c.map(s=>`<path d="M${s.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L')}${s.length<2?'l.1 0':''}" fill="none" stroke="var(--ink)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+/* Peta fitur sebagai kanvas biru, makin pekat makin kuat. Warnanya mengikuti tema terang atau gelap */
+let biru=[31,85,176];const bacaBiru=()=>{const c=getComputedStyle(document.querySelector('.merek path')).stroke.match(/\d+/g);if(c?.length>2)biru=c.map(Number)};
+function petaKe(c,a,n,mx){c.width=c.height=n;const g=c.getContext('2d'),I=g.createImageData(n,n);for(let i=0;i<n*n;i++){I.data[i*4]=biru[0];I.data[i*4+1]=biru[1];I.data[i*4+2]=biru[2];I.data[i*4+3]=mx>0?Math.max(0,a[i])/mx*255:0}g.putImageData(I,0,0)}
+const TAHAP=[['Masukan, 20 × 20','Gambarmu dipotong, dipusatkan, lalu dikecilkan.',1,20],['Enam filter, 3 × 3','Merah positif, biru negatif. Inilah angka yang dicari oleh pelatihan.',A,0],['Peta fitur pertama, 18 × 18','Setiap filter menandai tempat polanya muncul.',A,18],['Setelah pooling, 9 × 9','Lebih ringkas, tetapi polanya masih terlihat.',A,9],['Peta fitur kedua, 7 × 7','Gabungan pola dari keenam peta sebelumnya.',B,7],['Setelah pooling, 3 × 3','Tinggal 72 angka. Dari sinilah jawabannya diputuskan.',B,3]];
+$('isi').innerHTML=TAHAP.map(([t,d,n,u],i)=>`<div><h3>${t}</h3><p class="note">${d}</p><div class="lapis" id="lp${i}">${Array.from({length:n},(_,k)=>u?`<canvas class="piksel" role="img" aria-label="${t}, nomor ${k+1}"></canvas>`:`<svg viewBox="0 0 51 51" role="img" aria-label="Filter ${k+1}"></svg>`).join('')}</div></div>`).join('');
+function lihatIsi(x,h){
+  bacaBiru();
+  const K=i=>[...$('lp'+i).children],isi=(i,a,n)=>{const mx=Math.max(...a);K(i).forEach((c,k)=>petaKe(c,a.subarray(k*n*n,(k+1)*n*n),n,mx))};
+  isi(0,x,20);isi(2,h.a1,18);isi(3,h.p1,9);isi(4,h.a2,7);isi(5,h.p2,3);
+  const mx=Math.max(...Array.from({length:A*10},(_,i)=>i%10<9?Math.abs(m.w[i]):0));
+  K(1).forEach((e,f)=>e.innerHTML=Array.from({length:9},(_,k)=>{const v=m.w[f*10+k];return `<rect x="${k%3*17}" y="${(k/3|0)*17}" width="16" height="16" fill="var(--${v>0?'red':'blue'})" opacity="${(.08+Math.abs(v)/mx*.92).toFixed(2)}"/>`}).join(''));
+}
+function nilai(){
+  $('papan').innerHTML=jalur(cor)+(cor.length?'':'<text x="120" y="125" class="m k">Gambar di sini</text>');
+  const x=cor.length?kotakkan(cor):new Float32Array(N*N),h=m.lihat(x),t=tebakan(h.p);
+  $('tbj').textContent=!cor.length?'Menunggu gambarmu':ep?`Tebakannya: ${KEL[t].toLowerCase()}`:'Belum dilatih, jadi ia asal menebak';
+  $('tb').innerHTML=batang(KEL.map((k,i)=>[k,cor.length?h.p[i]:0,cor.length?pc(h.p[i])+'%':'']));
+  lihatIsi(x,h);
+}
+function status(sedang){
+  const a=ep||!sedang?akur():0,s=Math.floor(ep/20);
+  $('ep').textContent=ep?`Akurasi ${pc(a)}% setelah ${s||'kurang dari 1'} epoch`:'Belum dilatih';
+  $('eps').textContent=!ep?`Bobotnya masih acak. Ia menebak benar ${pc(a)}% gambar uji, kira-kira setara dengan menebak asal. Tekan Latih.`:sedang?'Perhatikan filter di bagian bawah halaman ikut berubah selama ia belajar.':a>.9?'Sekarang gambarlah sendiri di papan kiri. Coba juga ukuran dan kemiringan yang berbeda.':'Ia mulai mengenali bentuknya. Latih lagi agar lebih yakin.';
+}
+const mulai=()=>{jl++;ep=0;m=buatCNN(acakan(bibit));$('lt').disabled=false;status();nilai();asing()};
+const satu=()=>{const b=ep%20*15;m.latih(LATIH.slice(b,b+15));ep++};
+$('lt').onclick=()=>{
+  const id=++jl;let n=160;$('lt').disabled=true;
+  const beres=()=>{$('lt').disabled=false;status();nilai();asing()};
+  if(calm){while(n--)satu();return beres()}
+  const f=()=>{if(id!=jl)return;for(let i=0;i<4;i++)satu();n-=4;if(n<=0)return beres();status(true);nilai();setTimeout(f,50)};f();
+};
+$('l0').onclick=()=>{bibit++;mulai()};
+$('contoh').innerHTML=Object.keys(CONTOH).map(k=>`<button type="button">${k}</button>`).join('');
+[...$('contoh').children].forEach(b=>b.onclick=()=>{cor=CONTOH[b.textContent]();rapi=true;nilai()});
+let rapi=true;/* contoh dihapus sendiri saat pembaca mulai menggambar */
+VISI.gores($('papan'),(x,y,awal)=>{x=Math.max(4,Math.min(236,x));y=Math.max(4,Math.min(236,y));if(awal){if(rapi){cor=[];rapi=false}cor.push([[x,y]])}else{const s=cor[cor.length-1],l=s[s.length-1];if(Math.hypot(x-l[0],y-l[1])<3)return;s.push([x,y])}nilai()});
+
+/* ---------- Gambar yang tidak dikenal ---------- */
+const lk=(cx,cy,r,a,b,n=24)=>Array.from({length:n+1},(_,i)=>{const t=(a+(b-a)*i/n)*Math.PI/180;return[cx+r*Math.cos(t),cy+r*Math.sin(t)]});
+const ASING=[['Bintang',[Array.from({length:11},(_,i)=>{const r=i%2?34:82,t=(i*36-90)*Math.PI/180;return[120+r*Math.cos(t),124+r*Math.sin(t)]})]],['Tanda tambah',[[[120,45],[120,195]],[[45,120],[195,120]]]],['Spiral',[Array.from({length:60},(_,i)=>{const t=i*.26,r=8+i*1.2;return[120+r*Math.cos(t),120+r*Math.sin(t)]})]]];
+$('asing').innerHTML=ASING.map(([n,c],i)=>`<div class="panel stack"><h3>${n}</h3><svg viewBox="0 0 240 240" role="img" aria-label="${n}" style="max-width:150px">${jalur(c)}</svg><div class="bars" id="as${i}"></div></div>`).join('');
+function asing(){
+  const j=ASING.map(([n,c],i)=>{const p=m.lihat(kotakkan(c)).p;$('as'+i).innerHTML=batang(KEL.map((k,q)=>[k,p[q],pc(p[q])+'%']));return[n,p]}),y=j.reduce((a,b)=>Math.max(...b[1])>Math.max(...a[1])?b:a);
+  $('ass').textContent=ep?`Jawaban paling yakin: ${y[0].toLowerCase()} dianggap ${KEL[tebakan(y[1])].toLowerCase()} dengan keyakinan ${pc(Math.max(...y[1]))}%. Persentase yang tinggi tidak selalu berarti jawabannya benar. Pada pemakaian nyata, tambahkan kelas "lainnya" atau minta manusia memeriksa kasus yang meragukan.`:'Jaringannya belum dilatih. Tekan Latih di bagian atas, lalu kembali ke sini.';
+}
+mulai();
+
+/* ---------- Pooling ---------- */
+const PF=[0,0,0,0,0,0,0,0, 0,0,9,0,0,0,0,0, 0,0,9,0,0,0,0,0, 0,0,9,0,0,0,0,0, 0,0,9,0,0,0,0,0, 0,0,9,0,0,0,0,0, 0,0,9,9,9,0,0,0, 0,0,0,0,0,0,0,0];let pj=0;
+function pool(){
+  const g=+$('pg').value,ge=d=>PF.map((_,i)=>i%8>=d?PF[i-d]:0),ri=a=>Array.from({length:16},(_,q)=>{const v=[0,1,8,9].map(k=>a[(q/4|0)*16+q%4*2+k]);return pj?v.reduce((x,y)=>x+y)/4:Math.max(...v)}),a=ge(g),b=ri(a),b0=ri(PF),da=a.filter((v,i)=>v!=PF[i]).length,db=b.filter((v,i)=>v!=b0[i]).length;
+  $('opg').textContent=g?g+' piksel':'tidak digeser';
+  const w=v=>v?`color-mix(in srgb,var(--aksen) ${Math.round(25+v/9*75)}%,var(--bg))`:'var(--bg)';
+  $('po').innerHTML=panah('ppo')+a.map((v,i)=>`<rect x="${2+i%8*30}" y="${2+(i/8|0)*30}" width="29" height="29" fill="${w(v)}" stroke="var(--line)"/><text x="${16.5+i%8*30}" y="${22+(i/8|0)*30}" class="m" style="font-size:15px;${v?'fill:var(--bg);font-weight:700':'fill:var(--soft)'}">${v}</text>`).join('')
+  +Array.from({length:16},(_,i)=>`<rect x="${2+i%4*60}" y="${2+(i/4|0)*60}" width="59" height="59" fill="none" stroke="var(--ink)" stroke-width="2"/>`).join('')
+  +'<path d="M250 121H280" stroke="var(--ink)" stroke-width="3" marker-end="url(#ppo)"/>'
+  +b.map((v,i)=>`<rect x="${296+i%4*36}" y="${50+(i/4|0)*36}" width="35" height="35" fill="${w(v)}" stroke="var(--${v!=b0[i]?'red':'line'})" stroke-width="${v!=b0[i]?3:1}"/><text x="${313.5+i%4*36}" y="${73+(i/4|0)*36}" class="m b" style="font-size:14px;${v>4?'fill:var(--bg)':''}">${Number.isInteger(v)?v:koma(v,v*2%1?2:1)}</text>`).join('')+'<text x="121" y="262" class="m">8 × 8</text><text x="368" y="218" class="m">4 × 4</text>';
+  $('ps').textContent=!g?'Setiap kotak tebal di kiri diringkas menjadi satu angka di kanan. Sekarang coba geser gambarnya.':`${da} dari 64 angka di kiri berubah, tetapi di kanan hanya ${db} dari 16. ${g==1&&!pj?'Pergeseran satu piksel hampir tidak terasa setelah pooling.':g>1?'Pooling hanya meredam pergeseran kecil. Pergeseran yang lebih jauh tetap terasa.':'Rata-rata lebih mudah terpengaruh daripada nilai terbesar.'}`;
+}
+pilih('pj',['Nilai terbesar (max)','Rata-rata (average)'],i=>{pj=i;pool()});$('pg').oninput=pool;
+
+/* ---------- Jumlah bobot ---------- */
+function bobot(){
+  const n=$('bn').value*16,d=(n*n*3+1)*100,c=2800,R=v=>v.toLocaleString('id');
+  $('obn').textContent=`${n} × ${n}`;$('bb').innerHTML=batang([['Jaringan biasa',d/((224*224*3+1)*100),R(d),'red'],['CNN',c/((224*224*3+1)*100),R(c),'aksen']]);
+  $('bh').textContent=`Jaringan biasa memerlukan ${R(Math.round(d/c))} kali lebih banyak bobot`;
+}
+$('bn').oninput=bobot;bobot();
+
+/* ---------- Receptive field ---------- */
+let rp=0;
+function pandang(){
+  const l=+$('rf').value;let r=1,j=1;const L=[];for(let i=0;i<l;i++){if(i&&rp){r+=j;j*=2}r+=2*j;L.push(r)}
+  const n=95,s=Math.min(n,r),K=370/Math.max(15,s+4),t=Math.max(15,s+4);$('orf').textContent=l;
+  const g=Array.from({length:t+1},(_,i)=>`M${i*K} 0V370M0 ${i*K}H370`).join('');
+  $('rfg').innerHTML='<rect width="370" height="370" fill="var(--bg)"/>'+L.map((v,i)=>[v,i]).reverse().map(([v,i])=>{const o=(t-v)/2*K;return `<rect x="${o}" y="${o}" width="${v*K}" height="${v*K}" fill="var(--aksen)" opacity="${i==0?.9:.22}"/>`}).join('')+`<path d="${g}" stroke="var(--line)" stroke-width="${t>40?.5:1}"/>`;
+  $('rfh').textContent=`Melihat ${r} × ${r} piksel`;
+  $('rfs').textContent=l==1?'Dengan satu lapisan, setiap neuron hanya melihat potongan kecil.':rp?'Pooling di antara lapisan membuat pandangannya meluas jauh lebih cepat.':'Tanpa pooling, setiap lapisan hanya menambah satu piksel di setiap sisi.';
+}
+pilih('rfp',['Tanpa pooling','Dengan pooling'],i=>{rp=i;pandang()});$('rf').oninput=pandang;
+
+kuis([
+ {q:'Siapa yang menentukan angka di dalam filter sebuah CNN?',a:['Perancangnya, dengan memilih filter tepi dan filter kabur','Proses pelatihan, sedikit demi sedikit dari contoh','Ukuran gambar yang dimasukkan'],b:1,
+  p:['Itu cara pada bab sebelumnya. Ingat apa yang terjadi pada filter saat kamu menekan Latih.','','Ukuran gambar memengaruhi ukuran peta fitur, bukan isi filternya.'],
+  k:'Perancang hanya menentukan jumlah dan ukuran filter. Isinya ditemukan lewat pelatihan.'},
+ {q:'Sebuah lapisan memiliki 10 filter 3 × 3 untuk gambar abu-abu, dan setiap filter memiliki satu bias. Berapa jumlah bobotnya?',a:['10','Bergantung pada ukuran gambar','100'],b:2,
+  p:['Itu jumlah filternya. Berapa angka di dalam satu filter?','Filter yang sama dipakai di semua tempat, jadi ukuran gambar tidak berpengaruh.',''],
+  k:'Setiap filter memiliki 9 angka ditambah 1 bias. Sepuluh filter berarti 100.'},
+ {q:'CNN yang hanya mengenal lingkaran, kotak, dan segitiga diberi gambar bintang. Apa yang terjadi?',a:['Ia tetap memilih salah satu dari ketiganya','Ia menjawab tidak tahu','Ia menambahkan kelas bintang'],b:0,
+  p:['','Pilihan itu tidak pernah disediakan. Berapa jumlah persentase ketiga jawabannya?','Kelas baru memerlukan contoh dan pelatihan ulang.'],
+  k:'Softmax selalu membagi 100% di antara kelas yang tersedia, bahkan untuk gambar yang asing.'}]);
+}
+</script>
+</body>
+</html>

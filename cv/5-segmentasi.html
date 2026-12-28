@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Segmentasi</title>
+<meta name="claude:search" content="Bab tentang segmentasi gambar dalam computer vision, berbahasa Indonesia. Pembaca mewarnai bagian daun yang sakit, melatih model per piksel dari coretannya, membandingkan akurasi dengan IoU dan Dice, serta menghitung buah yang saling menempel. Tampilan putih bersih dengan daftar materi, kode Python, dan kuis.">
+<meta name="description" content="Warnai bagian daun yang sakit, latih model dari coretanmu, dan lihat mengapa akurasi 95% bisa menipu.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="Simulasi AI">
+<meta property="og:title" content="Segmentasi">
+<meta property="og:description" content="Warnai bagian daun yang sakit, latih model dari coretanmu, dan lihat mengapa akurasi 95% bisa menipu.">
+<link rel="icon" href="../aset/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../aset/gaya.css">
+</head>
+<body data-hal="cv/5-segmentasi.html">
+<main>
+
+<section class="hero"><div class="in">
+  <h1>Memberi jawaban untuk setiap piksel</h1>
+  <p class="lead">Kotak terlalu kasar untuk mengukur luas penyakit pada daun. <b>Segmentasi</b> menentukan kelas setiap piksel. Warnai semua bercak cokelat pada daun ini, lalu bandingkan dengan kuncinya.</p>
+  <div class="panel two top">
+    <div class="stack">
+      <div style="position:relative;max-width:400px"><canvas id="dn" class="piksel" style="max-width:none"></canvas><svg id="dp" viewBox="0 0 64 64" role="img" aria-label="Papan mewarnai daun" style="position:absolute;inset:0;cursor:crosshair"></svg></div>
+      <div id="ks"></div>
+    </div>
+    <div class="stack">
+      <div class="bars" id="db"></div>
+      <p id="ds" class="say" aria-live="polite"></p>
+      <div class="row"><button id="dk" aria-pressed="false">Bandingkan dengan kunci</button><button id="dh">Hapus semua</button></div>
+      <p class="legenda" id="dl"></p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <div>
+    <h2>Akurasi 95% yang tidak berguna</h2>
+    <p>Bila bercaknya hanya 5% dari gambar, model yang tidak pernah menandai apa pun sudah benar pada 95% piksel. Padahal ia tidak menemukan satu bercak pun.</p>
+    <p><b>IoU</b> dan <b>Dice</b> mengabaikan latar yang memang mudah ditebak. Keduanya hanya melihat daerah yang seharusnya ditandai dan daerah yang ditandai model.</p>
+  </div>
+  <div class="panel stack">
+    <div><label for="al">Luas bagian yang sakit <output id="oal"></output></label><input type="range" id="al" min="1" max="50" value="5"></div>
+    <div><label for="at">Bagian sakit yang ditemukan <output id="oat"></output></label><input type="range" id="at" min="0" max="100" step="5" value="0"></div>
+    <div><label for="as">Bagian sehat yang ikut ditandai <output id="oas"></output></label><input type="range" id="as" min="0" max="20" value="0"></div>
+    <div class="bars" id="ab"></div>
+    <p id="ah" class="say" aria-live="polite"></p>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in wide">
+  <div class="two top"><h2>Latih model dari coretanmu</h2><p>Model kecil ini melihat warna setiap piksel dan warna rata-rata di sekitarnya, lalu belajar menirukan coretanmu. Setelah itu, ia diuji pada dua daun yang belum pernah dilihatnya.</p></div>
+  <div class="panel stack">
+    <div id="ld"></div>
+    <div class="row"><button class="main" id="lt">Latih model</button></div>
+    <div class="tiga">
+      <div><h3>Daun latihan</h3><canvas class="piksel" id="c0"></canvas><p id="h0" class="note" style="margin-top:8px"></p></div>
+      <div><h3>Daun baru</h3><canvas class="piksel" id="c1"></canvas><p id="h1" class="note" style="margin-top:8px"></p></div>
+      <div><h3>Daun baru di atas tanah</h3><canvas class="piksel" id="c2"></canvas><p id="h2" class="note" style="margin-top:8px"></p></div>
+    </div>
+    <p id="ls" class="say" aria-live="polite"></p>
+    <p class="note">Daunnya gambar buatan. Modelnya sungguh dilatih di perangkatmu, dengan 28 bobot.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <div class="stack">
+    <canvas id="bh" class="piksel" style="aspect-ratio:2;max-width:none" role="img" aria-label="Lima buah dengan warna menurut hasil segmentasi"></canvas>
+    <div id="bm"></div>
+    <div><label for="bj">Jarak antarbuah <output id="obj"></output></label><input type="range" id="bj" min="8" max="20" value="20"></div>
+  </div>
+  <div>
+    <h2>Satu kelas, atau satu benda?</h2>
+    <p><b>Segmentasi semantik</b> hanya menjawab "ini buah". <b>Segmentasi instans</b> juga membedakan buah yang satu dari yang lain.</p>
+    <p>Cara murah untuk menghitungnya adalah menganggap setiap gumpalan terpisah sebagai satu buah. Dekatkan buahnya, lalu lihat kapan cara ini gagal.</p>
+    <p class="hasil" id="bn" style="margin-top:18px"></p>
+    <p id="bs" class="say" aria-live="polite"></p>
+  </div>
+</div></section>
+
+<section class="band field"><div class="in two">
+  <div>
+    <h2>Mengecil, lalu membesar lagi</h2>
+    <p>CNN mengecilkan gambar supaya bisa melihat bagian yang luas. Untuk segmentasi, hasilnya harus dikembalikan ke ukuran asal, dan rincian kecil sudah hilang di tengah jalan.</p>
+    <p><b>U-Net</b> mengatasinya dengan jalan pintas: rincian dari tahap awal dikirim langsung ke tahap akhir. Namanya berasal dari bentuk diagramnya yang menyerupai huruf U.</p>
+    <div style="margin-top:18px"><label for="uk">Diperkecil <output id="ouk"></output></label><input type="range" id="uk" min="0" max="4" value="2"></div>
+    <p id="us" class="say" aria-live="polite"></p>
+  </div>
+  <div class="tiga"><div><h3>Kunci</h3><canvas class="piksel" id="u0"></canvas></div><div><h3>Setelah dibesarkan lagi</h3><canvas class="piksel" id="u1"></canvas></div></div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Pilih alat yang sesuai</h2>
+  <table class="stackt" style="margin-top:18px">
+    <thead><tr><th>Tugas</th><th>Jawabannya</th><th>Contoh</th><th>Waktu memberi label</th></tr></thead>
+    <tbody>
+    <tr><td><a href="3-cnn.html">Klasifikasi</a></td><td data-l="Jawaban">Satu label per gambar</td><td data-l="Contoh">Daun ini sakit atau sehat?</td><td data-l="Melabeli">Paling cepat</td></tr>
+    <tr><td><a href="4-deteksi-objek.html">Deteksi</a></td><td data-l="Jawaban">Kotak untuk setiap benda</td><td data-l="Contoh">Ada berapa daun, dan di mana?</td><td data-l="Melabeli">Sedang</td></tr>
+    <tr><td>Segmentasi</td><td data-l="Jawaban">Label untuk setiap piksel</td><td data-l="Contoh">Berapa persen daun yang sakit?</td><td data-l="Melabeli">Paling lama</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section class="band wash"><div class="in two top">
+  <div>
+    <h2>Mengukur segmentasi dalam Python</h2>
+    <p>Kode ini membuat daun tiruan, menandai bercaknya dengan aturan warna, lalu membandingkannya dengan model malas yang tidak menandai apa pun.</p>
+    <button data-salin="kode" style="margin-top:18px">Salin kode</button>
+  </div>
+<pre id="kode"># pip install numpy
+import numpy as np
+
+acak = np.random.default_rng(1)
+y, x = np.mgrid[:64, :64]
+kunci = np.zeros((64, 64), bool)
+for cx, cy, r in [(20, 24, 4), (38, 30, 5), (30, 44, 4), (46, 42, 3)]:
+    kunci |= (x - cx) ** 2 + (y - cy) ** 2 &lt;= r ** 2
+
+gambar = np.where(kunci[..., None], (140, 95, 50), (70, 140, 60))
+gambar = gambar + acak.normal(0, 25, gambar.shape)
+
+def nilai(tebakan):
+    irisan = (tebakan &amp; kunci).sum()
+    gabungan = (tebakan | kunci).sum()
+    return {"akurasi": round(float((tebakan == kunci).mean()), 3),
+            "iou": round(float(irisan / gabungan), 3),
+            "dice": round(float(2 * irisan / (tebakan.sum() + kunci.sum())), 3)}
+
+malas = np.zeros_like(kunci)
+warna = gambar[..., 0] &gt; gambar[..., 1]  <span class="c"># merah melebihi hijau</span>
+print("luas sakit", round(float(kunci.mean()), 3))
+print("malas     ", nilai(malas))
+print("warna     ", nilai(warna))</pre>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Periksa pemahamanmu</h2>
+  <div class="kuis" id="kuis"></div>
+  <p class="tutup"><b>Tantangan:</b> hitung berapa detik yang kamu perlukan untuk mewarnai satu daun. Berapa jam yang diperlukan untuk 1.000 daun, dan bagaimana caramu menghematnya?</p>
+</div></section>
+</main>
+
+<script src="../aset/situs.js"></script>
+<script src="../aset/visi.js"></script>
+<script>
+{
+/* ---------- Daun buatan 64 × 64 dengan kunci bercaknya ---------- */
+const N=64,NN=N*N;
+function daun(seed,tanah){
+  const R=acakan(seed),px=new Float32Array(NN*3),K=new Uint8Array(NN),B=[],a=-.6+(R()-.5)*.5,ca=Math.cos(a),sa=Math.sin(a),dalam=(x,y,s=0)=>{const u=(x-32)*ca+(y-32)*sa,v=-(x-32)*sa+(y-32)*ca,q=1-(u/30)**2;return q>0&&Math.abs(v)<18*q**.8-s};
+  while(B.length<8){const x=8+R()*48,y=8+R()*48,r=1.8+R()*2.1;if(dalam(x,y,r+1)&&B.every(b=>Math.hypot(b[0]-x,b[1]-y)>b[2]+r+2))B.push([x,y,r])}
+  for(let i=0;i<NN;i++){const x=i%N+.5,y=(i/N|0)+.5,v=Math.abs(-(x-32)*sa+(y-32)*ca),n=normal(R)*9;let c=tanah?[132,96,60]:[244,242,236],m=tanah?1.7:.4;
+    if(dalam(x,y)){c=v<.8?[128,178,98]:[72,142,62];m=1;for(const b of B){const d=Math.hypot(b[0]-x,b[1]-y);if(d<=b[2]){c=[138,96,52];K[i]=1}else if(d<b[2]+1.2)c=[158,160,72]}}
+    for(let k=0;k<3;k++)px[i*3+k]=Math.max(0,Math.min(255,c[k]+n*m+normal(R)*4))}
+  return{px,K};
+}
+const ukur=(P,K)=>{let a=0,i=0,p=0,k=0;for(let q=0;q<P.length;q++){a+=P[q]==K[q];i+=P[q]&K[q];p+=P[q];k+=K[q]}return{ak:a/P.length,iou:p+k-i?i/(p+k-i):1,dice:p+k?2*i/(p+k):1,p,k,i}};
+const lapis=(e,D,M,K)=>VISI.warnai(e,N,N,i=>{const c=[D.px[i*3],D.px[i*3+1],D.px[i*3+2]],w=K?(M[i]&&K[i]?[31,85,176]:M[i]?[247,205,60]:K[i]?[214,48,40]:null):M?.[i]?[31,85,176]:null;return w?c.map((v,k)=>v*.2+w[k]*.8):c});
+const tiga=u=>batang([['Akurasi',u.ak,pc(u.ak)+'%','gold'],['IoU',u.iou,koma(u.iou),'aksen'],['Dice',u.dice,koma(u.dice),'aksen']]);
+
+/* ---------- Mewarnai ---------- */
+const D0=daun(11,false),W=new Uint8Array(NN);let ks=1,banding=false,lalu;
+function gambarDaun(){
+  lapis($('dn'),D0,W,banding&&D0.K);const u=ukur(W,D0.K);$('db').innerHTML=tiga(u);$('dk').setAttribute('aria-pressed',banding);$('dh').disabled=!u.p;
+  $('dl').innerHTML=banding?'<span><i class="bl" style="background:#1f55b0"></i>tepat</span><span><i class="bl" style="background:#d63028"></i>terlewat</span><span><i class="bl" style="background:#f7cd3c"></i>kelebihan</span>':'';
+  $('ds').textContent=!u.p?`Kamu belum mewarnai apa pun, tetapi akurasinya sudah ${pc(u.ak)}%. Mengapa? Karena bercaknya hanya ${pc(u.k/NN)}% dari gambar.`:u.iou>.75?'Sangat teliti. Dua orang yang mewarnai daun yang sama pun jarang menghasilkan coretan yang persis sama.':u.iou>.5?'Sudah baik. Buka perbandingan untuk melihat bagian yang terlewat.':u.p>u.k*1.6?'Terlalu banyak bagian sehat yang ikut diwarnai. Coba kuas yang lebih kecil.':'Masih ada bercak yang terlewat. Lanjutkan mewarnai.';
+}
+pilih('ks',['Kuas kecil','Kuas sedang','Penghapus'],i=>ks=i,1);
+VISI.gores($('dp'),(x,y,awal)=>{const r=[.9,2,2.2][ks],a=awal?[x,y]:lalu,n=Math.ceil(Math.hypot(x-a[0],y-a[1]))||1;for(let t=0;t<=n;t++){const cx=a[0]+(x-a[0])*t/n,cy=a[1]+(y-a[1])*t/n;for(let j=Math.max(0,Math.floor(cy-r));j<=Math.min(N-1,cy+r);j++)for(let i=Math.max(0,Math.floor(cx-r));i<=Math.min(N-1,cx+r);i++)if(Math.hypot(i+.5-cx,j+.5-cy)<=r)W[j*N+i]=ks<2?1:0}lalu=[x,y];gambarDaun()});
+$('dk').onclick=()=>{banding=!banding;gambarDaun()};$('dh').onclick=()=>{W.fill(0);gambarDaun()};gambarDaun();
+
+/* ---------- Akurasi lawan IoU ---------- */
+function akurasi(){
+  const l=$('al').value/100,t=$('at').value/100,s=$('as').value/100,i=l*t,p=i+(1-l)*s,u={ak:i+(1-l)*(1-s),iou:i/(l+p-i),dice:2*i/(l+p)};
+  $('oal').textContent=pc(l)+'%';$('oat').textContent=pc(t)+'%';$('oas').textContent=pc(s)+'%';$('ab').innerHTML=tiga(u);
+  $('ah').textContent=!t?`Tidak ada bercak yang ditemukan, tetapi akurasinya ${pc(u.ak)}%. IoU langsung menunjukkan masalahnya.`:u.ak-u.iou>.35?'Akurasinya terlihat jauh lebih baik daripada kenyataannya. Bagian sehat yang luas menutupi kesalahannya.':'Makin luas bagian yang dicari dan makin tepat tandanya, makin dekat ketiga ukuran ini.';
+}
+$('al').oninput=$('at').oninput=$('as').oninput=akurasi;akurasi();
+
+/* ---------- Model per piksel: warna, warna sekitar, dan hasil kalinya ---------- */
+const D1=daun(23,false),D2=daun(37,true),D3=daun(58,true);let ld=0,md=null,label='';
+function fitur(D){
+  if(D.F)return D.F;const r=5,S=Array.from({length:3},(_,k)=>{const s=new Float64Array((N+1)*(N+1));for(let y=0;y<N;y++)for(let x=0;x<N;x++)s[(y+1)*(N+1)+x+1]=D.px[(y*N+x)*3+k]+s[y*(N+1)+x+1]+s[(y+1)*(N+1)+x]-s[y*(N+1)+x];return s});
+  return D.F=Array.from({length:NN},(_,i)=>{const x=i%N,y=i/N|0,x0=Math.max(0,x-r),x1=Math.min(N,x+r+1),y0=Math.max(0,y-r),y1=Math.min(N,y+r+1),v=[0,1,2].map(k=>D.px[i*3+k]/128-1).concat(S.map(s=>(s[y1*(N+1)+x1]-s[y0*(N+1)+x1]-s[y1*(N+1)+x0]+s[y0*(N+1)+x0])/((x1-x0)*(y1-y0))/128-1)),f=[...v];for(let a=0;a<6;a++)for(let b=a;b<6;b++)f.push(v[a]*v[b]);return f});
+}
+function hasilModel(){
+  [D0,D1,D2].forEach((D,j)=>{const P=md&&Uint8Array.from(fitur(D),f=>md.p(f)>.5);lapis($('c'+j),D,P,P&&D.K);$('h'+j).textContent=P?(u=>`IoU ${koma(u.iou)}, akurasi ${pc(u.ak)}%`)(ukur(P,D.K)):'Belum dilatih'});
+  if(!md){$('ls').textContent='Tekan Latih model. Bila kamu belum mewarnai daun di atas, model akan belajar dari kuncinya.';return}
+  const v=ukur(Uint8Array.from(fitur(D2),f=>md.p(f)>.5),D2.K).iou;
+  $('ls').textContent=label+(v<.5?'Di atas tanah, hasilnya buruk. Model belum pernah melihat tanah, dan warnanya mirip bercak. Coba tambahkan contoh daun di atas tanah.':'Setelah melihat contoh di atas tanah, model memakai warna sekitarnya untuk membedakan bercak dari tanah.');
+}
+function latihModel(){
+  const n=W.reduce((a,b)=>a+b,0),pakai=n>=20;label=pakai?`Belajar dari ${n} piksel yang kamu warnai. `:'Belajar dari kunci, karena coretanmu belum cukup. ';
+  const X=[...fitur(D0)],y=[...(pakai?W:D0.K)];if(ld){X.push(...fitur(D3));y.push(...D3.K)}
+  md=VISI.belajar(X,y,{langkah:400,laju:.12});hasilModel();
+}
+$('lt').onclick=()=>{$('lt').disabled=true;$('lt').textContent='Sedang belajar';setTimeout(()=>{latihModel();$('lt').disabled=false;$('lt').textContent='Latih lagi'},30)};
+pilih('ld',['Latihan: latar putih saja','Ditambah satu daun di atas tanah'],i=>{ld=i;if(md)latihModel();else hasilModel()});
+
+/* ---------- Semantik dan instans ---------- */
+let bm=0;const WB=[[226,92,60],[60,130,200],[240,185,50],[90,170,110],[150,100,190]];
+function buah(){
+  const w=100,h=50,j=+$('bj').value,C=Array.from({length:5},(_,i)=>[50+(i-2)*j*.86,i%2?31:19]),r=8,I=Int8Array.from({length:w*h},(_,q)=>{const x=q%w+.5,y=(q/w|0)+.5;let m=-1,d=99;C.forEach((c,i)=>{const e=Math.hypot(c[0]-x,c[1]-y);if(e<=r&&e<d){d=e;m=i}});return m}),G=new Int8Array(w*h).fill(-1);let g=0;
+  for(let q=0;q<w*h;q++)if(I[q]>=0&&G[q]<0){const t=[q];G[q]=g;while(t.length){const p=t.pop(),x=p%w;for(const[o,ok]of[[p-1,x>0],[p+1,x<w-1],[p-w,p>=w],[p+w,p<w*(h-1)]])if(ok&&I[o]>=0&&G[o]<0){G[o]=g;t.push(o)}}g++}
+  VISI.warnai($('bh'),w,h,q=>I[q]<0?[226,232,236]:WB[bm==0?0:bm==1?G[q]:I[q]]);$('obj').textContent=g==5?'renggang':g==1?'saling menempel':'sebagian menempel';
+  $('bn').textContent=['Semuanya "buah"',`${g} gumpalan`,'5 buah'][bm];$('bs').textContent=[`Luasnya bisa diukur, yaitu ${pc(I.filter(v=>v>=0).length/w/h)}% gambar. Jumlah buahnya tidak diketahui.`,g==5?'Benar, karena buahnya masih terpisah. Sekarang dekatkan.':'Salah hitung. Buah yang bersentuhan menyatu menjadi satu gumpalan.','Setiap buah punya warna sendiri, walaupun bersentuhan. Di simulasi ini jawabannya diambil dari kunci.'][bm];
+}
+$('bj').oninput=buah;pilih('bm',['Semantik','Hitung gumpalan','Instans'],i=>{bm=i;buah()});
+
+/* ---------- Mengecil lalu membesar ---------- */
+function kecil(){
+  const f=2**$('uk').value,M=D0.K,P=new Uint8Array(NN);for(let y=0;y<N;y+=f)for(let x=0;x<N;x+=f){let s=0;for(let j=0;j<f;j++)for(let i=0;i<f;i++)s+=M[(y+j)*N+x+i];if(s*2>=f*f)for(let j=0;j<f;j++)for(let i=0;i<f;i++)P[(y+j)*N+x+i]=1}
+  const g=(e,A)=>VISI.warnai(e,N,N,i=>A[i]?[31,85,176]:[226,232,236]),u=ukur(P,M);g($('u0'),M);g($('u1'),P);$('ouk').textContent=f==1?'tidak':`${f} kali, menjadi ${N/f} × ${N/f}`;
+  $('us').textContent=f==1?'Tidak ada yang hilang, tetapi jaringannya hanya melihat potongan kecil.':`IoU terhadap kunci: ${koma(u.iou)}. ${u.p?(f>2?'Tepinya kasar dan bercak kecil berubah bentuk atau hilang.':'Tepinya mulai kasar.'):'Semua bercaknya hilang.'}`;
+}
+$('uk').oninput=kecil;kecil();
+
+kuis([
+ {q:'Sebuah model memiliki akurasi piksel 98% dalam mencari retakan jalan. Retakannya hanya 2% dari gambar. Apa kesimpulannya?',a:['Modelnya hampir sempurna','Belum tentu baik. Periksa IoU atau Dice','Modelnya pasti rusak'],b:1,
+  p:['Berapa akurasi model yang tidak pernah menandai retakan?','','Angka itu juga bisa muncul dari model yang baik. Kita memerlukan ukuran lain.'],
+  k:'Model yang tidak menandai apa pun juga mendapat 98%, jadi akurasi tidak bisa membedakannya.'},
+ {q:'Kamu ingin tahu jumlah sel darah yang saling menempel. Cara mana yang paling sesuai?',a:['Klasifikasi gambar','Segmentasi semantik','Segmentasi instans'],b:2,
+  p:['Klasifikasi hanya memberi satu label untuk seluruh gambar.','Semua sel akan mendapat warna yang sama. Bagaimana menghitung yang menempel?',''],
+  k:'Segmentasi instans memisahkan setiap sel, walaupun selnya bersentuhan.'},
+ {q:'Mengapa U-Net mengirim rincian dari tahap awal langsung ke tahap akhir?',a:['Supaya tepi dan bagian kecil tidak hilang','Supaya gambarnya menjadi hitam putih','Supaya labelnya tidak diperlukan'],b:0,
+  p:['','Warna gambar tidak ada hubungannya dengan jalan pintas ini.','U-Net tetap belajar dari contoh yang sudah diwarnai.'],
+  k:'Tahap yang mengecil memahami isi gambar, dan jalan pintasnya mengembalikan letak yang teliti.'}]);
+}
+</script>
+</body>
+</html>

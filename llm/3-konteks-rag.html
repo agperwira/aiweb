@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Konteks, halusinasi, dan RAG</title>
+<meta name="claude:search" content="Bab tentang jendela konteks, halusinasi, dan retrieval-augmented generation (RAG) pada LLM, berbahasa Indonesia. Pembaca bertanya kepada kumpulan dokumen, melihat dokumen yang terambil dan prompt yang tersusun, mempersempit jendela konteks, mengatur kapan model mengaku tidak tahu, dan memotong dokumen. Tampilan putih bersih dengan daftar materi, kode Python, dan kuis.">
+<meta name="description" content="Tanyakan sesuatu kepada kumpulan dokumen dan lihat cara RAG mencari sumber sebelum menjawab. Pahami mengapa LLM lupa dan mengarang.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="Simulasi AI">
+<meta property="og:title" content="Konteks, halusinasi, dan RAG">
+<meta property="og:description" content="Tanyakan sesuatu kepada kumpulan dokumen dan lihat cara RAG mencari sumber sebelum menjawab. Pahami mengapa LLM lupa dan mengarang.">
+<link rel="icon" href="../aset/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../aset/gaya.css">
+</head>
+<body data-hal="llm/3-konteks-rag.html">
+<main>
+
+<section class="hero"><div class="in">
+  <h1>Beri sumbernya, baru minta jawabannya</h1>
+  <p class="lead">LLM tidak pernah membaca aturan perpustakaan di kotamu, tetapi ia tetap bisa menjawab dengan yakin. <b>RAG</b> (retrieval-augmented generation) mencarikan dokumen yang cocok lebih dulu, lalu menyertakannya bersama pertanyaan. Bandingkan keduanya.</p>
+  <div class="panel stack">
+    <div class="row" id="ct"></div>
+    <div><label for="tny">Pertanyaanmu tentang Perpustakaan Melati</label><input type="text" id="tny" maxlength="90" autocomplete="off" value="Hari Sabtu tutup jam berapa?" style="margin-top:6px"></div>
+    <div class="two top">
+      <div class="stack">
+        <h3>Tanpa dokumen</h3>
+        <div class="obrol"><p class="dia" id="ja"></p></div>
+        <h3>Dengan RAG</h3>
+        <div class="obrol"><p class="dia" id="jb" aria-live="polite"></p></div>
+        <p id="js" class="say"></p>
+      </div>
+      <div class="stack">
+        <h3>Dokumen yang paling cocok</h3>
+        <div class="bars" id="dk"></div>
+        <div id="cck"></div>
+        <div><label for="tk">Dokumen yang disertakan <output id="otk"></output></label><input type="range" id="tk" min="1" max="4" value="2"></div>
+      </div>
+    </div>
+    <p class="note">Perpustakaan ini rekaan. Pencariannya sungguh dihitung, tetapi tidak ada LLM di halaman ini. Jawaban RAG diambil langsung dari kalimat yang paling cocok, dan jawaban tanpa dokumen ditulis sebagai contoh.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two top">
+  <div>
+    <h2>Yang sebenarnya dibaca model</h2>
+    <p>RAG tidak mengubah modelnya. Yang berubah hanya teks yang dikirim, atau <b>prompt</b>. Prompt ini disusun dari pertanyaanmu di atas dalam tiga langkah:</p>
+    <ul class="isi"><li><b>Cari</b> dokumen yang paling mirip dengan pertanyaan.</li><li><b>Sisipkan</b> isinya ke dalam prompt.</li><li><b>Minta</b> model menjawab dari dokumen itu saja, dan mengaku bila tidak menemukannya.</li></ul>
+    <p>Pencarian pada simulasi memakai <a href="../nlp/2-representasi-teks.html">TF-IDF dan kemiripan kosinus</a>. Sistem sungguhan biasanya memakai embedding dari neural network.</p>
+  </div>
+  <pre id="prm" style="white-space:pre-wrap"></pre>
+</div></section>
+
+<section class="band wash"><div class="in two top">
+  <div class="panel stack">
+    <div class="obrol" id="jd"></div>
+    <div><label for="jw">Ukuran jendela konteks <output id="ojw"></output></label><input type="range" id="jw" min="30" max="150" step="5" value="150"></div>
+  </div>
+  <div>
+    <h2>Jendela konteks: ingatan yang ada batasnya</h2>
+    <p>Model tidak mengingat percakapan. Setiap kali kamu mengirim pesan, seluruh percakapan dikirim ulang. Bila panjangnya melebihi <b>jendela konteks</b>, bagian yang paling lama harus dibuang atau diringkas.</p>
+    <p>Persempit jendelanya dan perhatikan saran camilan di akhir percakapan.</p>
+    <p class="hasil" id="jwh" style="margin-top:18px"></p>
+    <p id="jws" class="say" aria-live="polite"></p>
+    <p class="note">Jumlah token diperkirakan dari jumlah kata. Jendela model sungguhan jauh lebih besar, dari ribuan sampai jutaan token.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <div>
+    <h2>Mengapa LLM mengarang</h2>
+    <p>LLM dilatih memilih kelanjutan yang <b>mungkin</b>, bukan yang sudah diperiksa kebenarannya. Saat tidak tahu, kalimat yang terdengar meyakinkan tetap mudah dibuat. Inilah yang disebut <b>halusinasi</b>.</p>
+    <p>Salah satu cara menguranginya adalah meminta model berkata "tidak tahu" saat keyakinannya rendah. Geser batasnya dan lihat pertukarannya.</p>
+    <p id="hls" class="say" aria-live="polite" style="margin-top:14px"></p>
+  </div>
+  <div class="stack">
+    <svg id="hlg" viewBox="0 0 440 176" role="img" aria-label="Enam puluh pertanyaan: dijawab benar, dijawab salah, atau tidak dijawab"></svg>
+    <div class="legenda"><span><i class="bl" style="background:var(--aksen)"></i>benar</span><span><i class="bl" style="background:var(--red)"></i>salah</span><span><i class="bl" style="background:var(--line)"></i>mengaku tidak tahu</span></div>
+    <div><label for="ab">Jawab hanya bila keyakinannya di atas <output id="oab"></output></label><input type="range" id="ab" min="0" max="95" step="5" value="0"></div>
+    <p class="note">Enam puluh pertanyaan ini data contoh.</p>
+  </div>
+</div></section>
+
+<section class="band field"><div class="in wide">
+  <div class="two top">
+    <h2>Dokumen panjang harus dipotong</h2>
+    <p>Sebelum dicari, dokumen dibagi menjadi potongan kecil (chunk). Potongan yang terlalu pendek memutus kalimat. Potongan yang terlalu panjang membawa banyak hal yang tidak perlu. <b>Tumpang tindih</b> mengulang beberapa kata di batas potongan agar maknanya tidak terputus.</p>
+  </div>
+  <div class="panel stack">
+    <div class="kolom" style="gap:4px 32px">
+      <div><label for="uk">Panjang potongan <output id="ouk"></output></label><input type="range" id="uk" min="6" max="40" value="11"></div>
+      <div><label for="tt">Tumpang tindih <output id="ott"></output></label><input type="range" id="tt" min="0" max="12" value="0"></div>
+    </div>
+    <div class="tiles" id="ptg"></div>
+    <p id="pts" class="say" aria-live="polite"></p>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Prompt, RAG, atau melatih ulang?</h2>
+  <p>Mulailah dari yang paling murah. Banyak kebutuhan sudah selesai di dua baris pertama.</p>
+  <table class="stackt" style="margin-top:18px">
+    <thead><tr><th>Cara</th><th>Cocok bila</th><th>Kurang cocok bila</th></tr></thead>
+    <tbody>
+    <tr><td>Memperbaiki prompt</td><td data-l="Cocok bila">Model sudah tahu, hanya arahannya yang kurang jelas</td><td data-l="Kurang cocok bila">Jawabannya memerlukan data yang tidak dimiliki model</td></tr>
+    <tr><td>RAG</td><td data-l="Cocok bila">Jawaban ada di dokumen yang sering berubah dan perlu disebut sumbernya</td><td data-l="Kurang cocok bila">Yang ingin diubah adalah gaya atau kebiasaan menjawab</td></tr>
+    <tr><td><a href="2-melatih-asisten.html">Melatih ulang</a></td><td data-l="Cocok bila">Perlu gaya, format, atau tugas khusus yang konsisten, dan contohnya banyak</td><td data-l="Kurang cocok bila">Faktanya sering berubah</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:18px">RAG tidak menghapus halusinasi sepenuhnya. Dokumen yang salah, usang, atau tidak terambil tetap menghasilkan jawaban yang keliru. Biasakan memeriksa sumbernya.</p>
+</div></section>
+
+<section class="band wash"><div class="in two top">
+  <div>
+    <h2>RAG mini dalam Python</h2>
+    <p>Kode ini mencari dokumen yang paling cocok, lalu menyusun prompt. Hasilnya bisa kamu tempel ke chatbot mana pun. Pada aplikasi sungguhan, prompt itu dikirim ke LLM lewat API.</p>
+    <button data-salin="kode" style="margin-top:18px">Salin kode</button>
+  </div>
+<pre id="kode">import math, re
+from collections import Counter
+
+dokumen = {
+    "Jam buka": "Senin sampai Jumat buka 09.00 sampai 20.00. Sabtu tutup 15.00.",
+    "Denda": "Buku terlambat dikenai denda Rp500 per hari.",
+    "Kartu": "Kartu anggota dibuat di meja depan tanpa biaya.",
+}
+kata = lambda teks: re.findall(r"\w+", teks.lower())
+ada_di = Counter(k for isi in dokumen.values() for k in set(kata(isi)))
+
+def vektor(teks):
+    return {k: n * math.log((len(dokumen) + 1) / ada_di[k])
+            for k, n in Counter(kata(teks)).items() if k in ada_di}
+
+def mirip(a, b):
+    kali = sum(a[k] * b.get(k, 0) for k in a)
+    panjang = math.hypot(*a.values()) * math.hypot(*b.values())
+    return kali / panjang if panjang else 0
+
+tanya = "Berapa denda buku yang terlambat?"
+nilai = {j: mirip(vektor(tanya), vektor(isi)) for j, isi in dokumen.items()}
+terbaik = max(nilai, key=nilai.get)
+
+if nilai[terbaik] &lt; 0.1:
+    print("Tidak ditemukan di dokumen.")
+else:
+    print(f"""Jawab hanya dari dokumen berikut. Bila tidak ada, katakan tidak tahu.
+[{terbaik}] {dokumen[terbaik]}
+Pertanyaan: {tanya}""")</pre>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Periksa pemahamanmu</h2>
+  <div class="kuis" id="kuis"></div>
+  <p class="tutup"><b>Tantangan:</b> pada simulasi pertama, tulis satu pertanyaan yang jawabannya ada di dokumen, tetapi gagal ditemukan dengan "Cocokkan kata". Jelaskan mengapa ia gagal.</p>
+</div></section>
+</main>
+
+<script src="../aset/situs.js"></script>
+<script>
+{
+/* ---------- Dokumen dan pencarian ---------- */
+const DOK=[['Jam buka',['Perpustakaan Melati buka Senin sampai Jumat pukul 09.00 sampai 20.00.','Pada hari Sabtu, perpustakaan tutup lebih awal, yaitu pukul 15.00.']],
+['Hari libur',['Perpustakaan libur setiap hari Minggu dan pada tanggal merah.']],
+['Kartu anggota',['Kartu anggota dibuat di meja depan dengan membawa kartu pelajar atau KTP.','Pembuatan kartu tidak dipungut bayaran.']],
+['Peminjaman',['Setiap anggota boleh meminjam paling banyak empat buku selama 14 hari.','Masa pinjam dapat diperpanjang satu kali lewat situs perpustakaan.']],
+['Denda',['Buku yang terlambat dikembalikan dikenai denda Rp500 per buku untuk setiap hari.']],
+['Buku hilang',['Buku yang hilang harus diganti dengan judul yang sama.']],
+['Ruang belajar',['Ruang belajar kelompok dapat dipesan paling lama dua jam.','Satu ruang memuat enam orang.']],
+['Komputer',['Delapan komputer di lantai dua dapat dipakai gratis selama satu jam.']]];
+const UMUM=new Set('yang dan di ke dari untuk pada dengan atau berapa apakah ada kalau apa apa bagaimana setiap boleh dapat yaitu saya aku kamu itu ini jam hari satu kali per lebih paling bisa tidak harus perpustakaan melati lama banyak sampai selama kah nya mana'.split(' '));
+/* Pemotong imbuhan sederhana. Cukup konsisten untuk pencarian, bukan untuk tata bahasa */
+const AW=['meng','peng','mem','pem','men','pen','me','pe','ber','ter','per','di','ke','se'];
+function pokok(k){
+  k=k.replace(/(nya|kah|lah)$/,'');for(const a of['kan','an','i'])if(k.endsWith(a)&&k.length-a.length>=4){k=k.slice(0,-a.length);break}
+  for(let r=0;r<2;r++)for(const a of AW)if(k.startsWith(a)&&k.length-a.length>=4){k=k.slice(a.length);break}
+  return{injam:'pinjam',minjam:'pinjam'}[k]||k;
+}
+/* Padanan makna, meniru kedekatan yang pada sistem sungguhan dihitung oleh embedding */
+const PADAN=['lambat telat molor','denda sanksi hukuman','bayar biaya bayaran ongkos tarif','gratis cuma','tutup selesai','buka mulai','libur cuti','anggota member daftar','kartu','komputer laptop pc','ruang tempat kamar','hilang lenyap','ganti tukar','pinjam sewa','panjang tambah','minggu ahad','kelompok bersama rombongan'].map(s=>s.split(' ').map(pokok));
+let makna=0;
+const inti=t=>kata(t).filter(k=>!UMUM.has(k)).map(pokok).map(k=>{if(!makna)return k;const p=PADAN.find(p=>p.includes(k));return p?p[0]:k});
+function cari(tanya){
+  const D=DOK.map(d=>inti(d[0]+' '+d[1].join(' '))),K=[...new Set(D.flat())],idf=K.map(k=>Math.log((D.length+1)/D.filter(d=>d.includes(k)).length)),v=a=>K.map((k,i)=>a.includes(k)?idf[i]:0),q=v(inti(tanya));
+  const bobotK=s=>{const a=inti(s);return K.reduce((t,k,i)=>t+(q[i]&&a.includes(k)?idf[i]:0),0)/Math.sqrt(a.length)};
+  return DOK.map((d,i)=>({j:d[0],s:d[1],n:cosinus(q,v(D[i])),k:d[1].reduce((a,b)=>bobotK(b)>bobotK(a)?b:a)})).sort((a,b)=>b.n-a.n);
+}
+const CT=[['Hari Sabtu tutup jam berapa?','Pada hari Sabtu, perpustakaan umumnya tutup pukul 13.00.'],['Berapa denda kalau buku terlambat?','Denda keterlambatannya Rp1.000 per hari.'],['Apa sanksinya kalau telat?','Keanggotaanmu akan dibekukan selama satu minggu.'],['Apakah ada kantin?','Ya, kantin ada di lantai satu dan buka sampai sore.']];
+const AMBANG=.1;
+function tanya(){
+  const t=$('tny').value.trim(),n=+$('tk').value,H=cari(t),P=H.slice(0,n).filter(h=>h.n>=AMBANG),c=CT.find(c=>c[0]==t);$('otk').textContent='paling banyak '+n;
+  [...$('ct').children].forEach((b,i)=>b.setAttribute('aria-pressed',CT[i][0]==t));
+  $('ja').textContent=!t?'...':c?c[1]:'Untuk pertanyaanmu sendiri, simulasi ini tidak punya contoh jawabannya. LLM tanpa dokumen akan menjawab dari pola umum yang pernah ia baca.';
+  $('jb').innerHTML=!t?'Tulis pertanyaan dulu.':P.length?`${esc(P[0].k)} <span class="note">(Sumber: ${P[0].j})</span>`:'Maaf, aku tidak menemukannya di dokumen perpustakaan.';
+  $('js').textContent=!t?'':P.length?(c?'Jawaban tanpa dokumen terdengar wajar, tetapi isinya karangan. Jawaban RAG bisa diperiksa di sumbernya.':'Jawaban RAG menyebut sumbernya, jadi kamu bisa memeriksanya.'):c==CT[2]&&!makna?'Padahal aturannya ada di dokumen Denda. Kata "sanksi" dan "telat" tidak tertulis di sana, jadi pencarian kata gagal. Coba pilih "Cocokkan makna".':'Tidak ada dokumen yang cukup cocok. Mengaku tidak tahu lebih baik daripada mengarang.';
+  $('dk').innerHTML=batang(H.slice(0,4).map((h,i)=>[h.j,h.n,P.includes(h)?pc(h.n)+'%, disertakan':pc(h.n)+'%',P.includes(h)?'aksen':'soft']));
+  $('prm').textContent=`Kamu adalah petugas informasi Perpustakaan Melati.\nJawab hanya dari dokumen di bawah ini.\nBila jawabannya tidak ada, katakan tidak tahu.\n\n${P.length?P.map(h=>`[${h.j}]\n${h.s.join(' ')}`).join('\n\n'):'(tidak ada dokumen yang cocok)'}\n\nPertanyaan: ${t||'...'}\nJawaban:`;
+}
+$('ct').innerHTML=CT.map(c=>`<button type="button">${c[0]}</button>`).join('');[...$('ct').children].forEach((b,i)=>b.onclick=()=>{$('tny').value=CT[i][0];tanya()});
+$('tny').oninput=$('tk').oninput=tanya;pilih('cck',['Cocokkan kata','Cocokkan makna'],i=>{makna=i;tanya()});
+
+/* ---------- Jendela konteks ---------- */
+const OB=[[0,'Halo, aku Sari. Aku alergi kacang.'],[1,'Halo Sari! Ada yang bisa kubantu?'],[0,'Aku mau menyiapkan bekal untuk tiga hari.'],[1,'Boleh. Kamu lebih suka nasi, roti, atau mi?'],[0,'Nasi saja, dan jangan terlalu pedas.'],[1,'Baik. Hari pertama nasi telur, hari kedua nasi ayam kecap, dan hari ketiga nasi tempe orek.'],[0,'Berapa lama menyiapkannya?'],[1,'Sekitar 25 menit setiap pagi. Bisa lebih cepat bila bumbunya disiapkan malam sebelumnya.'],[0,'Tambahkan satu camilan untukku.']].map(([p,t])=>[p,t,Math.ceil(t.split(' ').length*1.5)+3]);
+function jendela(){
+  const w=+$('jw').value,tot=OB.reduce((s,o)=>s+o[2],0);let s=0,a=OB.length;while(a&&s+OB[a-1][2]<=w)s+=OB[--a][2];
+  const ingat=a==0;$('ojw').textContent=w+' token';
+  $('jd').innerHTML=OB.map(([p,t],i)=>`<p class="${p?'dia':'aku'}${i<a?' lupa':''}">${t}</p>`).join('')+`<p class="dia" style="outline:3px solid var(--${ingat?'leaf':'red'})">${ingat?'Bagaimana kalau potongan buah atau puding susu? Aku hindari kacang karena kamu alergi.':'Bagaimana kalau kacang panggang? Praktis dan mengenyangkan.'}</p>`;
+  $('jwh').textContent=a?`${a} pesan terlama tidak terbaca`:'Semua pesan masih terbaca';
+  $('jws').textContent=ingat?`Percakapan ini memakai sekitar ${tot} token, jadi masih muat.`:'Pesan tentang alergi sudah keluar dari jendela. Model tidak tahu bahwa ia lupa, sehingga sarannya bisa berbahaya. Ulangi informasi penting bila percakapannya sudah panjang.';
+}
+$('jw').oninput=jendela;jendela();
+
+/* ---------- Mengaku tidak tahu ---------- */
+const RH=acakan(12),HL=Array.from({length:60},(_,i)=>{const k=.12+.86*(i+.5)/60;return{k,b:RH()<.08+.9*k}}).sort((a,b)=>b.k-a.k);
+function halu(){
+  const a=$('ab').value/100,J=HL.filter(h=>h.k>a),b=J.filter(h=>h.b).length,s=J.length-b,d=60-J.length;$('oab').textContent=pc(a)+'%';
+  $('hlg').innerHTML=HL.map((h,i)=>`<circle cx="${20+i%12*36}" cy="${18+(i/12|0)*35}" r="13" fill="var(--${h.k<=a?'line':h.b?'aksen':'red'})"/>`).join('');
+  $('hls').textContent=`${b} benar, ${s} salah, dan ${d} tidak dijawab. ${J.length?`Dari yang dijawab, ${pc(s/J.length)}% salah.`:''} ${a==0?'Model menjawab semuanya, termasuk yang tidak ia ketahui.':a<.6?'Kesalahannya berkurang, tetapi beberapa jawaban benar ikut hilang.':'Kesalahannya sedikit sekali, tetapi model menjadi terlalu sering menolak menjawab.'}`;
+}
+$('ab').oninput=halu;halu();
+
+/* ---------- Memotong dokumen ---------- */
+const PJ='Setiap anggota boleh meminjam paling banyak empat buku selama 14 hari. Masa pinjam dapat diperpanjang satu kali lewat situs. Buku yang terlambat dikembalikan dikenai denda Rp500 per buku untuk setiap hari. Buku yang hilang harus diganti dengan judul yang sama. Denda dibayar di meja depan pada jam buka.'.split(' '),KA=PJ.indexOf('terlambat'),KB=PJ.indexOf('Rp500');
+function potong(){
+  const n=+$('uk').value,o=Math.min(+$('tt').value,n-1),P=[];for(let i=0;i<PJ.length;i+=n-o){P.push([i,Math.min(PJ.length,i+n)]);if(i+n>=PJ.length)break}
+  $('ouk').textContent=n+' kata';$('ott').textContent=o+' kata';
+  const kena=P.map(([a,b])=>a<=KA&&b>KB),utuh=kena.some(Boolean),tot=P.reduce((s,[a,b])=>s+b-a,0);
+  $('ptg').innerHTML=P.map(([a,b],i)=>`<span class="tile${kena[i]?' hit':''}" style="font-weight:500;max-width:34ch">${PJ.slice(a,b).map((w,j)=>a+j>=KA&&a+j<=KB?`<b style="text-decoration:underline">${w}</b>`:w).join(' ')}</span>`).join('');
+  $('pts').textContent=(utuh?`Potongan yang disorot memuat jawabannya secara utuh: buku terlambat, denda Rp500.`:'Kalimat tentang denda terputus. Tidak ada satu potongan pun yang memuat kata "terlambat" sekaligus besar dendanya.')+(utuh&&n>30?' Namun potongannya panjang, sehingga banyak hal yang tidak perlu ikut terkirim.':'')+(o?` Tumpang tindih membuat ${tot-PJ.length} kata tersimpan lebih dari sekali.`:!utuh?' Coba tambah tumpang tindihnya.':'');
+}
+$('uk').oninput=$('tt').oninput=potong;potong();
+
+kuis([
+ {q:'Apa yang berubah pada LLM saat kita memakai RAG?',a:['Bobot modelnya dilatih ulang','Teks yang dikirim kepadanya, karena dokumennya disertakan','Ukuran jendela konteksnya'],b:1,
+  p:['Tidak ada pelatihan di sini. Lihat lagi prompt yang tersusun pada simulasi.','','Jendelanya tetap. Dokumen justru memakai sebagian tempatnya.'],
+  k:'Modelnya tetap sama. Ia hanya mendapat bahan yang tepat untuk dibaca.'},
+ {q:'Dalam percakapan panjang, chatbot melupakan nama yang kamu sebut di awal. Apa penyebab yang paling mungkin?',a:['Pesan awal sudah keluar dari jendela konteks','Modelnya sedang dilatih ulang','Temperaturnya terlalu rendah'],b:0,
+  p:['','Model tidak dilatih ulang di tengah percakapan.','Temperatur mengatur keberagaman kata, bukan ingatan.'],
+  k:'Model hanya tahu isi teks yang dikirim kepadanya saat itu.'},
+ {q:'Aturan perusahaan berubah setiap bulan, dan jawabannya harus menyebut sumber. Cara mana yang paling cocok?',a:['Melatih ulang model setiap bulan','Menaikkan temperatur','RAG dengan dokumen aturan terbaru'],b:2,
+  p:['Mahal, lambat, dan model tetap sulit menunjukkan sumbernya.','Temperatur tidak menambah pengetahuan baru.',''],
+  k:'Cukup ganti dokumennya. Jawabannya ikut terbarui dan bisa ditelusuri.'}]);
+}
+</script>
+</body>
+</html>

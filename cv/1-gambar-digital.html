@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gambar digital</title>
+<meta name="claude:search" content="Bab tentang gambar digital untuk computer vision, berbahasa Indonesia. Pembaca melukis di papan titik dan melihat angkanya berubah, memisahkan lapis merah, hijau, dan biru, menurunkan resolusi, serta mengatur terang dan kontras lewat histogram. Tampilan putih bersih dengan daftar materi, ilustrasi, kode Python, dan kuis.">
+<meta name="description" content="Lukis titik demi titik dan lihat angka di baliknya. Pahami piksel, warna RGB, resolusi, dan kontras.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="Simulasi AI">
+<meta property="og:title" content="Gambar digital">
+<meta property="og:description" content="Lukis titik demi titik dan lihat angka di baliknya. Pahami piksel, warna RGB, resolusi, dan kontras.">
+<link rel="icon" href="../aset/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../aset/gaya.css">
+</head>
+<body data-hal="cv/1-gambar-digital.html">
+<main>
+
+<section class="hero"><div class="in">
+  <h1>Bagi komputer, gambar hanyalah angka</h1>
+  <p class="lead">Kamu melihat kucing. Komputer menerima daftar angka: 0 untuk hitam, 255 untuk putih, dan sisanya abu-abu. Lukislah di papan kiri dan perhatikan angka di papan kanan.</p>
+  <div class="panel stack">
+    <div class="row" id="contoh"></div>
+    <div class="two top">
+      <div><h3>Yang kamu lihat</h3><svg id="papan" viewBox="0 0 432 432" role="img" aria-label="Papan lukis 12 kali 12 titik" style="margin-top:8px;cursor:crosshair"></svg></div>
+      <div><h3>Yang diterima komputer</h3><svg id="angka" viewBox="0 0 432 432" role="img" aria-label="Tabel angka kecerahan setiap titik" style="margin-top:8px"></svg></div>
+    </div>
+    <div class="two">
+      <div><label for="ku">Kecerahan kuas <output id="oku"></output></label><input type="range" id="ku" min="0" max="255" value="255"></div>
+      <p id="info" class="say" aria-live="polite"></p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <div>
+    <h2>Gambarnya sama, angkanya berubah</h2>
+    <p>Satu titik pada gambar disebut <b>piksel</b>. Mungkin kamu berpikir komputer cukup menghafal angka setiap piksel untuk mengenali sebuah gambar. Coba ubah sedikit gambar yang kamu lukis di atas.</p>
+    <div id="ub" style="margin-top:18px"></div>
+    <p class="hasil" id="ubh" style="margin-top:18px"></p>
+    <p id="ubs" aria-live="polite"></p>
+  </div>
+  <svg id="ubg" viewBox="0 0 440 230" role="img" aria-label="Gambar sebelum dan sesudah diubah"></svg>
+</div></section>
+
+<section class="band wash"><div class="in wide">
+  <div class="two top">
+    <h2>Warna adalah tiga lapis angka</h2>
+    <p>Gambar berwarna menyimpan tiga angka untuk setiap piksel: merah, hijau, dan biru, atau <b>RGB</b>. Setiap lapis disebut <b>kanal</b>. Mata kita melihat gabungannya, sedangkan komputer menerima ketiganya secara terpisah.</p>
+  </div>
+  <div class="two">
+    <div class="panel stack">
+      <h3>Campur satu piksel</h3>
+      <div id="cam" style="height:96px;border-radius:8px;border:1px solid var(--line)"></div>
+      <p class="hasil" id="camh"></p>
+      <div><label for="wr">Merah <output id="owr"></output></label><input type="range" id="wr" min="0" max="255" value="255"></div>
+      <div><label for="wg">Hijau <output id="owg"></output></label><input type="range" id="wg" min="0" max="255" value="180"></div>
+      <div><label for="wb">Biru <output id="owb"></output></label><input type="range" id="wb" min="0" max="255" value="0"></div>
+    </div>
+    <div class="panel stack">
+      <h3>Pisahkan kanal sebuah gambar</h3>
+      <div id="kan"></div>
+      <svg id="apel" viewBox="0 0 240 240" role="img" aria-label="Gambar apel dan kanal warnanya" style="max-width:300px"></svg>
+      <p id="kans" class="say" aria-live="polite"></p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <div class="stack">
+    <div id="rg"></div>
+    <canvas id="res" class="piksel" role="img" aria-label="Gambar pada resolusi terpilih" style="max-width:400px"></canvas>
+  </div>
+  <div>
+    <h2>Resolusi: berapa banyak piksel yang disimpan</h2>
+    <p>Makin banyak piksel, makin rinci gambarnya, dan makin banyak pula angka yang harus diolah. Turunkan resolusinya sampai kamu tidak lagi mengenali gambarnya.</p>
+    <div style="margin-top:18px"><label for="rs">Resolusi <output id="ors"></output></label><input type="range" id="rs" min="2" max="7" value="4"></div>
+    <p class="hasil" id="resh" style="margin-top:10px"></p>
+    <p id="ress" aria-live="polite"></p>
+  </div>
+</div></section>
+
+<section class="band field"><div class="in wide">
+  <div class="two top">
+    <h2>Mengolah gambar berarti menghitung</h2>
+    <div><p>Tombol terang dan kontras di aplikasi foto hanyalah hitungan yang diterapkan pada setiap piksel. <b>Histogram</b> menunjukkan banyaknya piksel pada setiap tingkat kecerahan, dari hitam di kiri sampai putih di kanan.</p>
+    <p class="rumus">baru = kontras × (lama − 128) + 128 + terang</p></div>
+  </div>
+  <div class="panel two">
+    <canvas id="olah" class="piksel" role="img" aria-label="Foto kucing setelah diolah"></canvas>
+    <div class="stack">
+      <svg id="hist" viewBox="0 0 440 170" role="img" aria-label="Histogram kecerahan"></svg>
+      <div><label for="tr">Terang <output id="otr"></output></label><input type="range" id="tr" min="-120" max="120" step="5" value="0"></div>
+      <div><label for="kt">Kontras <output id="okt"></output></label><input type="range" id="kt" min="0" max="300" step="10" value="100"></div>
+      <p id="ols" class="say" aria-live="polite"></p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Sebanyak apa angkanya?</h2>
+  <p>Bentuk data gambar biasa ditulis tinggi × lebar × kanal.</p>
+  <table class="stackt" style="margin-top:18px">
+    <thead><tr><th>Gambar</th><th>Bentuk</th><th>Jumlah angka</th></tr></thead>
+    <tbody>
+    <tr><td>Papan lukis di atas</td><td data-l="Bentuk">12 × 12 × 1</td><td data-l="Jumlah angka">144</td></tr>
+    <tr><td>Angka tulisan tangan MNIST</td><td data-l="Bentuk">28 × 28 × 1</td><td data-l="Jumlah angka">784</td></tr>
+    <tr><td>Masukan umum model pengenal gambar</td><td data-l="Bentuk">224 × 224 × 3</td><td data-l="Jumlah angka">150.528</td></tr>
+    <tr><td>Foto 12 megapiksel</td><td data-l="Bentuk">3.000 × 4.000 × 3</td><td data-l="Jumlah angka">36 juta</td></tr>
+    <tr><td>Satu detik video Full HD, 30 gambar per detik</td><td data-l="Bentuk">30 × 1.080 × 1.920 × 3</td><td data-l="Jumlah angka">sekitar 187 juta</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:18px">Karena itu, foto hampir selalu dikecilkan dulu sebelum masuk ke model.</p>
+</div></section>
+
+<section class="band wash"><div class="in two top">
+  <div>
+    <h2>Membaca foto dalam Python</h2>
+    <p>Siapkan sebuah foto bernama foto.jpg di folder yang sama. Kode ini menampilkan bentuk datanya, mengubahnya menjadi abu-abu, lalu menaikkan kontras dan terangnya.</p>
+    <button data-salin="kode" style="margin-top:18px">Salin kode</button>
+  </div>
+<pre id="kode"><span class="c"># pip install pillow numpy</span>
+from PIL import Image
+import numpy as np
+
+foto = Image.open("foto.jpg").convert("RGB")
+a = np.array(foto)
+print(a.shape)                 <span class="c"># (tinggi, lebar, 3)</span>
+print(a[0, 0])                 <span class="c"># RGB piksel kiri atas</span>
+
+abu = a @ [0.299, 0.587, 0.114]    <span class="c"># mata paling peka pada hijau</span>
+baru = 1.4 * (abu - 128) + 128 + 20
+baru = baru.clip(0, 255).astype(np.uint8)
+Image.fromarray(baru).save("olahan.png")
+
+kecil = np.array(foto.resize((32, 32)))
+print(kecil.size)              <span class="c"># 32 x 32 x 3 = 3072 angka</span></pre>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Periksa pemahamanmu</h2>
+  <div class="kuis" id="kuis"></div>
+  <p class="tutup"><b>Tantangan:</b> atur terang dan kontras sampai kucingnya hilang sama sekali. Setelah itu, jelaskan mengapa gambar yang sudah disimpan seperti itu tidak bisa dipulihkan.</p>
+</div></section>
+</main>
+
+<script src="../aset/situs.js"></script>
+<script src="../aset/visi.js"></script>
+<script>
+{
+/* ---------- Papan lukis ---------- */
+const POLA={Kucing:'............ .9........9. .99......99. .9999999999. .9999999999. .99.9999.99. .9999999999. .9999339999. ..99999999.. ...999999... ............ ............',
+Wajah:'............ ...999999... ..9......9.. .9........9. .9..9..9..9. .9........9. .9.5....5.9. .9..5555..9. ..9......9.. ...999999... ............ ............',
+Hati:'............ ............ ..999..999.. .9999999999. .9999999999. .9999999999. ..99999999.. ...999999... ....9999.... .....99..... ............ ............'};
+const baca=s=>[...s.replaceAll(' ','')].map(c=>c=='.'?0:Math.round(c*255/9));
+let G=baca(POLA.Kucing),pl=77,ubah=0;
+const kotak=(a,u,x0=0,y0=0)=>a.map((v,i)=>`<rect x="${x0+i%12*u}" y="${y0+(i/12|0)*u}" width="${u-1}" height="${u-1}" fill="rgb(${v},${v},${v})"/>`).join('');
+const tanda=()=>`<rect x="${pl%12*36-1}" y="${(pl/12|0)*36-1}" width="37" height="37" fill="none" stroke="var(--red)" stroke-width="4"/>`;
+function papan(){
+  $('papan').innerHTML=kotak(G,36)+tanda();
+  $('angka').innerHTML=G.map((v,i)=>`<rect x="${i%12*36}" y="${(i/12|0)*36}" width="35" height="35" fill="var(--${v?'field':'wash'})"/><text x="${i%12*36+17.5}" y="${(i/12|0)*36+24}" class="m" style="font-size:16px">${v}</text>`).join('')+tanda();
+  $('oku').textContent=$('ku').value;
+  const v=G[pl];$('info').textContent=`Piksel di baris ${(pl/12|0)+1}, kolom ${pl%12+1} bernilai ${v}${v==0?', yaitu hitam':v==255?', yaitu putih':', yaitu abu-abu'}. Seluruh gambar ini hanyalah 144 angka.`;
+  beda();
+}
+VISI.gores($('papan'),(x,y)=>{x=Math.floor(x/36);y=Math.floor(y/36);if(x<0||x>11||y<0||y>11)return;pl=y*12+x;G[pl]=+$('ku').value;papan()});
+$('angka').onclick=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform($('angka').getScreenCTM().inverse()),x=Math.floor(p.x/36),y=Math.floor(p.y/36);if(x>=0&&x<12&&y>=0&&y<12){pl=y*12+x;papan()}};
+$('contoh').innerHTML=[...Object.keys(POLA),'Kosongkan'].map(k=>`<button type="button">${k}</button>`).join('');
+[...$('contoh').children].forEach(b=>b.onclick=()=>{G=POLA[b.textContent]?baca(POLA[b.textContent]):Array(144).fill(0);papan()});
+$('ku').oninput=()=>$('oku').textContent=$('ku').value;
+
+/* ---------- Perubahan kecil ---------- */
+const RB=acakan(4),BIN=Array.from({length:144},()=>Math.round((RB()-.5)*70));
+const UB=[['Geser 2 kolom',a=>a.map((_,i)=>i%12>1?a[i-2]:0)],['Lebih terang',a=>a.map(v=>Math.min(255,v+60))],['Beri bintik',a=>a.map((v,i)=>Math.max(0,Math.min(255,v+BIN[i])))]];
+function beda(){
+  const b=UB[ubah][1](G),n=G.filter((v,i)=>v!=b[i]).length,kosong=G.every(v=>!v);
+  $('ubg').innerHTML=panah('pub')+kotak(G,15.5)+kotak(b,15.5,252)+'<path d="M196 93H238" stroke="var(--ink)" stroke-width="3" marker-end="url(#pub)"/><text x="93" y="214" class="m">sebelum</text><text x="345" y="214" class="m">sesudah</text>';
+  $('ubh').textContent=`${n} dari 144 angka berubah`;
+  $('ubs').textContent=kosong?'Papanmu masih kosong. Lukis sesuatu dulu di atas.':'Matamu tetap mengenali gambar yang sama. Bila hanya mencocokkan angka satu per satu, komputer akan menganggapnya gambar lain. Karena itu, computer vision mencari pola, bukan mencocokkan piksel.';
+}
+pilih('ub',UB.map(u=>u[0]),i=>{ubah=i;beda()});papan();
+
+/* ---------- RGB ---------- */
+function campur(){
+  const [r,g,b]=['wr','wg','wb'].map(i=>+$(i).value);['wr','wg','wb'].forEach(i=>$('o'+i).textContent=$(i).value);
+  $('cam').style.background=`rgb(${r},${g},${b})`;
+  const mx=Math.max(r,g,b),mn=Math.min(r,g,b),s=mx-mn;let h=0;if(s)h=60*(mx==r?((g-b)/s+6)%6:mx==g?(b-r)/s+2:(r-g)/s+4);
+  const nama=mx<30?'hitam':s<25?(mx>230?'putih':'abu-abu'):h<15||h>=345?(mn>120?'merah muda':'merah'):h<45?(mx<160?'cokelat':'jingga'):h<70?'kuning':h<165?'hijau':h<200?'biru kehijauan':h<255?'biru':h<290?'ungu':'merah keunguan';
+  $('camh').textContent=`(${r}, ${g}, ${b}) tampak ${nama}`;
+}
+for(const i of['wr','wg','wb'])$(i).oninput=campur;campur();
+const WR={'.':[214,234,250],r:[214,45,38],g:[62,150,70],b:[110,70,40],w:[255,190,180]},AP=[...'............ ......b.gg.. .....b.gg... ...rrbrrr... ..rrrrrrrr.. ..rwrrrrrr.. ..rwrrrrrr.. ..rrrrrrrr.. ..rrrrrrrr.. ...rrrrrr... ....rrrr.... ............'.replaceAll(' ','')];
+pilih('kan',['Berwarna','Merah','Hijau','Biru'],k=>{
+  $('apel').innerHTML=AP.map((c,i)=>{const w=WR[c],v=k?[w[k-1],w[k-1],w[k-1]]:w;return `<rect x="${i%12*20}" y="${(i/12|0)*20}" width="20.300" height="20.300" fill="rgb(${v})"/>`}).join('');
+  $('kans').textContent=['Gabungan ketiga kanal. Pilih satu kanal untuk melihat isinya. Makin terang, makin besar angkanya.','Di kanal merah, apel dan langit sama terangnya, yaitu 214. Bentuk apelnya nyaris hilang.','Di kanal hijau, apel tampak gelap dan daunnya lebih terang, sehingga keduanya mudah dibedakan.','Di kanal biru, langit sangat terang sedangkan apelnya gelap. Kanal ini paling jelas memisahkan apel dari latarnya.'][k];
+});
+
+/* ---------- Resolusi ---------- */
+let rgb='Kucing';
+function resolusi(){
+  const n=2**$('rs').value;VISI.pasang($('res'),VISI.lukis(rgb,n));$('ors').textContent=`${n} × ${n}`;
+  $('resh').textContent=`${(n*n*3).toLocaleString('id')} angka`;
+  $('ress').textContent=n<8?'Hanya tersisa beberapa petak warna. Hampir mustahil ditebak.':n<16?'Bentuk besarnya mulai terasa, terutama bila kamu menyipitkan mata.':n<32?'Sudah bisa dikenali, padahal angkanya kurang dari seribu.':n<64?'Bagian-bagian besarnya sudah jelas. Banyak kumpulan data latihan memakai ukuran sekecil ini.':'Rinciannya halus, tetapi setiap kali sisinya digandakan, jumlah angkanya menjadi empat kali lipat.';
+}
+pilih('rg',VISI.nama,i=>{rgb=VISI.nama[i];resolusi()});$('rs').oninput=resolusi;
+
+/* ---------- Terang, kontras, histogram ---------- */
+const FT=VISI.abu(VISI.lukis('Kucing',96));
+function olah(){
+  const t=+$('tr').value,k=$('kt').value/100,a=FT.map(v=>Math.round(Math.max(0,Math.min(255,k*(v-128)+128+t)))),H=Array(32).fill(0);
+  a.forEach(v=>H[v>>3]++);VISI.tampil($('olah'),a);$('otr').textContent=koma(t,0);$('okt').textContent=koma(k,1)+' kali';
+  const m=Math.max(...H),L=a.filter(v=>v==0||v==255).length/a.length,u=new Set(a).size;
+  $('hist').innerHTML=H.map((h,i)=>`<rect x="${8+i*13.2}" y="${135-h/m*122}" width="12" height="${h/m*122+1}" fill="var(--${(i==0||i==31)&&h?'red':'aksen'})"/>`).join('')+'<path d="M8 136.500H431" stroke="var(--ink)" stroke-width="1.500"/><text x="8" y="158" class="k">0, hitam</text><text x="431" y="158" class="e k">255, putih</text>';
+  $('ols').textContent=u==1?'Semua piksel bernilai sama. Kucingnya lenyap.':L>.12?`${pc(L)}% piksel mentok di 0 atau 255. Rincian di bagian itu hilang dan tidak bisa dikembalikan.`:k<.6?'Semua angka berkumpul di tengah, sehingga gambarnya tampak pudar.':k>1.3?'Angkanya menyebar menjauhi tengah, sehingga bagian gelap dan terang makin berbeda.':t>20?'Seluruh histogram bergeser ke kanan, menuju putih.':t<-20?'Seluruh histogram bergeser ke kiri, menuju hitam.':'Ini gambar asalnya. Geser pengaturnya dan perhatikan histogramnya.';
+}
+$('tr').oninput=$('kt').oninput=olah;olah();
+
+kuis([
+ {q:'Sebuah foto berwarna berukuran 100 × 100 piksel. Berapa angka yang diterima komputer?',a:['10.000','30.000','300'],b:1,
+  p:['Itu banyaknya piksel. Berapa angka yang disimpan setiap piksel berwarna?','','Kalikan dulu tinggi dan lebarnya untuk mendapat jumlah piksel.'],
+  k:'Ada 10.000 piksel, dan setiap piksel menyimpan tiga angka: merah, hijau, dan biru.'},
+ {q:'Sebuah piksel bernilai (255, 255, 0). Apa warnanya?',a:['Kuning','Ungu','Abu-abu'],b:0,
+  p:['','Ungu memerlukan biru, padahal angka birunya 0.','Abu-abu muncul bila ketiga angkanya sama.'],
+  k:'Merah dan hijau yang sama-sama penuh, tanpa biru, terlihat sebagai kuning.'},
+ {q:'Mengapa mencocokkan piksel satu per satu tidak cukup untuk mengenali kucing?',a:['Komputer tidak bisa membandingkan angka','Foto selalu berukuran terlalu besar','Pergeseran atau cahaya yang sedikit berbeda sudah mengubah banyak angka'],b:2,
+  p:['Membandingkan angka justru sangat mudah bagi komputer.','Pada gambar 12 × 12 pun masalahnya tetap ada. Ingat percobaan menggeser gambar.',''],
+  k:'Kucing yang sama bisa menghasilkan angka yang sangat berbeda, jadi yang perlu dicari adalah polanya.'}]);
+}
+</script>
+</body>
+</html>

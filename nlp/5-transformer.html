@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Transformer</title>
+<meta name="claude:search" content="Bab tentang arsitektur Transformer dan mekanisme attention, berbahasa Indonesia. Pembaca menekan kata untuk melihat ke mana perhatiannya tertuju, menghitung query, key, dan value, melihat pola posisi, menjelajahi isi satu blok, serta mengatur temperatur saat model memilih kata berikutnya. Tampilan putih bersih dengan daftar materi, ilustrasi, dan kuis.">
+<meta name="description" content="Tekan sebuah kata dan lihat ke mana perhatiannya tertuju. Pahami query, key, value, dan temperatur.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="Simulasi AI">
+<meta property="og:title" content="Transformer">
+<meta property="og:description" content="Tekan sebuah kata dan lihat ke mana perhatiannya tertuju. Pahami query, key, value, dan temperatur.">
+<link rel="icon" href="../aset/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../aset/gaya.css">
+</head>
+<body data-hal="nlp/5-transformer.html">
+<main>
+
+<section class="hero"><div class="in">
+  <h1>Semua kata saling memperhatikan</h1>
+  <p class="lead">Pada tahun 2017, Transformer meninggalkan cara membaca satu per satu. Setiap kata boleh melihat langsung semua kata lain, lalu memutuskan mana yang penting baginya. Tekan sebuah kata, dan ubah akhir kalimatnya.</p>
+  <div class="panel two">
+    <svg id="att" viewBox="0 0 400 350" role="img" aria-label="Perhatian dari satu kata ke kata lain"></svg>
+    <div class="stack">
+      <h3>Akhir kalimat</h3>
+      <div id="akhir"></div>
+      <p class="hasil" id="atth"></p>
+      <p class="say" id="atts" aria-live="polite"></p>
+      <p class="note">Skor pada contoh ini disusun tangan agar polanya mudah dilihat, lalu diubah menjadi persen dengan rumus attention yang asli (softmax).</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <div>
+    <h2>Tidak perlu lagi mengantre</h2>
+    <p>RNN harus menyelesaikan kata pertama sebelum menyentuh kata kedua. Transformer mengolah semua kata serentak dalam satu lapisan, sehingga GPU dapat bekerja penuh. Inilah alasan utama model dapat dilatih dengan teks sebesar internet.</p>
+    <p>Kecepatan itu ada harganya. Setiap kata melihat semua kata, sehingga jumlah pasangan tumbuh kuadrat. Teks yang dua kali lebih panjang memerlukan empat kali lebih banyak perhitungan attention.</p>
+  </div>
+  <div class="stack">
+    <svg id="lomba" viewBox="0 0 440 200" role="img" aria-label="Perbandingan langkah RNN dan Transformer"></svg>
+    <div><label for="ln">Panjang kalimat <output id="oln"></output></label><input type="range" id="ln" min="4" max="24" value="12"></div>
+    <button class="main" id="lgo">Mulai membaca</button>
+    <p id="lss" aria-live="polite"></p>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in wide">
+  <div class="two top">
+    <h2>Query, key, dan value: cara kerja perpustakaan</h2>
+    <p>Attention bekerja seperti mencari buku. Setiap kata membuat tiga vektor dari dirinya, masing-masing dengan peran yang berbeda.</p>
+  </div>
+  <div class="scroll lebar"><svg viewBox="0 0 960 250" role="img" aria-label="Analogi perpustakaan: query dicocokkan dengan key, lalu value diambil">
+    <defs><marker id="pq" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs>
+    <rect x="0" y="54" width="250" height="118" rx="14" fill="var(--field)"/><text x="125" y="104" class="m b" style="font-size:24px">"Siapa yang</text><text x="125" y="136" class="m b" style="font-size:24px">terlalu lelah?"</text><text x="125" y="34" class="m b" style="font-size:26px">Query</text><text x="125" y="212" class="m" style="font-size:21px">yang dicari</text>
+    <path d="M262 113h62" stroke="var(--ink)" stroke-width="4" marker-end="url(#pq)"/>
+    <path d="M340 180H620" stroke="var(--ink)" stroke-width="7"/>
+    <g stroke="var(--ink)" stroke-width="3"><rect x="352" y="60" width="78" height="118" rx="5" fill="var(--red)"/><rect x="438" y="78" width="78" height="100" rx="5" fill="var(--bg)"/><rect x="524" y="70" width="86" height="108" rx="5" fill="var(--bg)"/></g>
+    <text transform="translate(399 119) rotate(-90)" class="m b" style="font-size:22px;fill:var(--bg)">kucing</text><text transform="translate(485 128) rotate(-90)" class="m b" style="font-size:22px">jalan</text><text transform="translate(575 124) rotate(-90)" class="m b" style="font-size:22px">karena</text>
+    <text x="480" y="34" class="m b" style="font-size:26px">Key</text><text x="480" y="212" class="m" style="font-size:21px">label pada punggung buku</text>
+    <path d="M632 113h62" stroke="var(--ink)" stroke-width="4" marker-end="url(#pq)"/>
+    <path d="M710 66q62-20 120 8q58-28 120-8v106q-62-18-120 8q-58-26-120-8z" fill="var(--bg)" stroke="var(--ink)" stroke-width="4"/><path d="M830 74v106" stroke="var(--ink)" stroke-width="3"/><g stroke="var(--red)" stroke-width="5" stroke-linecap="round"><path d="M730 92q40-8 80 4M730 114q40-8 80 4M730 136q30-6 56 0M850 96q40-12 80-4M850 118q40-12 80-4M850 140q30-9 54-5"/></g>
+    <text x="830" y="34" class="m b" style="font-size:26px">Value</text><text x="830" y="212" class="m" style="font-size:21px">isi yang diambil</text>
+  </svg></div>
+  <p class="note geser">Geser gambar ke samping untuk melihat seluruhnya.</p>
+  <p class="rumus">Attention(Q, K, V) = softmax(Q·Kᵀ ÷ √d) · V</p>
+  <div class="two top">
+    <div class="stack">
+      <h3>Hitung untuk kata</h3><div id="qk"></div>
+      <div class="scroll"><table id="qt"></table></div>
+    </div>
+    <div class="stack"><ol style="margin:0;padding-left:1.2em;display:grid;gap:8px">
+      <li><b>Cocokkan.</b> Kalikan query dengan setiap key. Makin searah, makin besar skornya.</li><li><b>Redam.</b> Bagi dengan √d, di sini √2, agar skor tidak terlalu besar pada vektor yang panjang.</li><li><b>Ubah menjadi persen.</b> Softmax membuat jumlah seluruhnya 100%.</li><li><b>Campur.</b> Rata-ratakan value menurut persentase itu.</li></ol>
+      <p class="hasil" id="qh"></p><p id="qs" aria-live="polite"></p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <svg id="mh" viewBox="0 0 400 350" role="img" aria-label="Pola perhatian tiap head"></svg>
+  <div>
+    <h2>Banyak kepala, banyak sudut pandang</h2>
+    <p>Satu perhitungan attention hanya menangkap satu jenis hubungan. Karena itu Transformer menjalankan beberapa sekaligus, yang disebut <i>multi-head attention</i>. Setiap head memiliki bobot query, key, dan value sendiri, lalu hasilnya digabungkan.</p>
+    <div id="mhp" style="margin-top:18px"></div>
+    <p id="mhs" style="margin-top:18px" aria-live="polite"></p>
+    <p class="note">Tiga pola ini contoh yang disederhanakan. Pada model nyata, peran setiap head muncul sendiri dari pelatihan dan sering tidak serapi ini.</p>
+  </div>
+</div></section>
+
+<section class="band field"><div class="in two">
+  <div>
+    <h2>Posisi harus diberitahukan</h2>
+    <p>Karena semua kata dibaca serentak, Transformer tidak tahu mana yang lebih dulu. Baginya, "anjing menggigit orang" dan "orang menggigit anjing" berisi kata yang sama.</p>
+    <p>Solusinya adalah menambahkan sidik jari posisi pada setiap vektor kata. Makalah aslinya memakai gelombang sinus dan kosinus dengan panjang yang berbeda-beda. Kolom kiri berubah cepat, kolom kanan berubah lambat, sehingga setiap baris memiliki pola unik.</p>
+    <p class="note">Banyak model terbaru memakai cara lain, misalnya rotary position embedding (RoPE), dengan tujuan yang sama.</p>
+  </div>
+  <div class="panel stack">
+    <svg id="pos" viewBox="0 0 440 300" role="img" aria-label="Peta panas positional encoding"></svg>
+    <div><label for="pp">Posisi kata <output id="opp"></output></label><input type="range" id="pp" min="0" max="19" value="3"></div>
+    <p class="note" id="pps"></p>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <div>
+    <h2>Isi satu blok Transformer</h2>
+    <p>Attention hanyalah satu komponen. Tekan setiap bagian untuk mengetahui tugasnya. Blok di dalam bingkai ditumpuk berkali-kali, misalnya 12 kali pada BERT base.</p>
+    <p class="hasil" id="blh" style="margin-top:22px"></p>
+    <p id="bls" aria-live="polite"></p>
+  </div>
+  <svg id="blok" viewBox="0 0 440 480" role="img" aria-label="Susunan blok Transformer" class="kecil"></svg>
+</div></section>
+
+<section class="band wash"><div class="in wide">
+  <div class="two top">
+    <h2>Menulis: menebak satu kata berikutnya, berulang-ulang</h2>
+    <div><p>Model seperti GPT dilatih menebak kata selanjutnya. Agar tidak mencontek, kata yang belum ditulis ditutup dengan <i>mask</i>. Saat menulis, model memberi peluang untuk setiap kandidat, memilih satu, lalu mengulanginya.</p>
+    <p><b>Temperatur</b> mengatur keberaniannya. Nilai rendah hampir selalu memilih kandidat teratas, sedangkan nilai tinggi memberi kesempatan kepada kandidat lain.</p></div>
+  </div>
+  <div class="two top">
+    <svg id="mask" viewBox="0 0 440 330" role="img" aria-label="Mask segitiga, setiap kata hanya melihat kata sebelumnya"></svg>
+    <div class="stack">
+      <p class="hasil">Pagi ini aku minum <span id="pilk" style="text-decoration:underline;text-decoration-color:var(--red)">...</span></p>
+      <div class="bars" id="kand"></div>
+      <div><label for="tmp">Temperatur <output id="otmp"></output></label><input type="range" id="tmp" min="1" max="25" value="10"></div>
+      <div class="row"><button class="main" id="amb">Pilih satu kata</button><button id="amb50">Pilih 50 kali</button></div>
+      <p id="ambs" aria-live="polite"></p>
+      <p class="note">Skor kandidat adalah angka contoh.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Tiga keluarga Transformer</h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:36px;margin-top:26px" id="kel"></div>
+</div></section>
+
+<section class="band wash"><div class="in two top">
+  <div>
+    <h2>Attention dalam sepuluh baris</h2>
+    <p>Rumus di atas dapat ditulis langsung dengan NumPy. Angkanya sama dengan tabel pada bagian query, key, dan value, jadi kamu bisa mencocokkan hasilnya.</p>
+    <button data-salin="kode" style="margin-top:18px">Salin kode</button>
+  </div>
+<pre id="kode">import numpy as np
+
+def attention(Q, K, V):
+    skor = Q @ K.T / np.sqrt(K.shape[-1])
+    skor = skor - skor.max(axis=-1, keepdims=True)
+    bobot = np.exp(skor) / np.exp(skor).sum(axis=-1, keepdims=True)
+    return bobot @ V, bobot
+
+<span class="c"># baris: kucing, minum, susu</span>
+Q = np.array([[1.0, 0.5], [2.0, 1.0], [0.5, 1.5]])
+K = np.array([[1.5, 0.2], [0.3, 0.8], [1.0, 1.6]])
+V = np.array([[1.0, 0.0], [0.0, 1.0], [0.8, 0.6]])
+
+hasil, bobot = attention(Q, K, V)
+print(bobot.round(2))
+print(hasil.round(2))</pre>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Periksa pemahamanmu</h2>
+  <div class="kuis" id="kuis"></div>
+  <p class="tutup">Tantangan: jelaskan query, key, dan value dengan analogi buatanmu sendiri, tanpa menyebut perpustakaan.</p>
+</div></section>
+</main>
+
+<script src="../aset/situs.js"></script>
+<script>
+{
+/* ---------- Komponen busur perhatian ---------- */
+function busur(id,W,skor,sel,fn){
+  const p=softmax(skor),R=36,Y=i=>22+i*R,h=W.length*R+8,e=$(id),m=Math.max(...p);
+  e.setAttribute('viewBox',`0 0 400 ${h}`);
+  e.innerHTML=W.map((_,i)=>i==sel?`<circle cx="118" cy="${Y(i)}" r="${4+p[i]*8}" fill="none" stroke="var(--red)" stroke-width="2.500"/>`:`<path d="M112 ${Y(sel)}Q${88-Math.abs(i-sel)*22} ${(Y(i)+Y(sel))/2} 112 ${Y(i)}" fill="none" stroke="var(--red)" stroke-linecap="round" stroke-width="${1+p[i]*13}" opacity="${.25+.75*p[i]/m}"/>`).join('')
+  +W.map((w,i)=>`<g class="kt" aria-label="${w}"><rect x="126" y="${Y(i)-16}" width="126" height="32" rx="8" fill="var(--${i==sel?'ink':'wash'})"/><text x="138" y="${Y(i)+6}" class="b" style="font-size:16px;${i==sel?'fill:var(--bg)':''}">${w}</text></g><rect x="264" y="${Y(i)-8}" width="${Math.max(2,p[i]*88)}" height="16" rx="5" fill="var(--red)"/><text x="${272+Math.max(2,p[i]*88)}" y="${Y(i)+5}" class="${p[i]==m?'b':''}">${pc(p[i])}%</text>`).join('');
+  if(fn)tekan(e,'.kt',fn);
+  return p;
+}
+/* ---------- Kucing dan jalan ---------- */
+const KAL=a=>['Kucing','itu','tidak','menyeberangi','jalan','karena','ia','terlalu',a];
+const REL=a=>[{1:1.6,3:1.4,8:a?-.5:1.6},{0:2.6},{3:2.4},{0:2,4:2.2,2:1.4},{3:1.8,8:a?1.8:-.5},{3:1.4,8:1.6},a?{4:3.2,0:.9,8:1.3}:{0:3.2,4:.9,8:1.3},{8:2.5},a?{4:2.1,6:1.8,7:1.5}:{0:2.1,6:1.8,7:1.5}];
+let ak=0,sl=6;
+const TERANG=['menyerap makna dari kata kerjanya dan kata sifat yang menjelaskannya','menunjuk kembali ke "Kucing"','menempel pada tindakan yang diingkari','mencari pelaku dan sasarannya','mencari tindakan yang mengenainya','menghubungkan akibat dan sebabnya','','memperkuat kata sifat sesudahnya','mencari siapa atau apa yang diterangkannya'];
+function att(){
+  const W=KAL(['lelah','lebar'][ak]),r=REL(ak)[sl],p=busur('att',W,W.map((_,i)=>i==sl?.8:(r[i]??0)),sl,i=>{sl=i;att()}),t=p.map((v,i)=>[v,i]).filter(x=>x[1]!=sl).sort((a,b)=>b[0]-a[0])[0][1];
+  $('atth').textContent=`"${W[sl]}" paling memperhatikan "${W[t]}"`;
+  $('atts').textContent=sl==6?(ak?'Yang dapat terlalu lebar adalah jalan, bukan kucing. Satu kata di akhir kalimat mengubah makna "ia".':'Yang dapat merasa lelah adalah kucing. Sekarang ganti akhirnya menjadi "lebar" dan lihat perubahannya.'):`Kata ini ${TERANG[sl]}.`;
+}
+pilih('akhir',['terlalu lelah','terlalu lebar'],i=>{ak=i;sl=6;att()});
+
+/* ---------- Lomba membaca ---------- */
+let ljl=0;
+function lomba(t){
+  const n=+$('ln').value,L=430/n,b=(y,isi)=>Array.from({length:n},(_,i)=>`<rect x="${5+i*L}" y="${y}" width="${L*.84}" height="44" rx="${Math.min(7,L*.25)}" fill="var(--${isi(i)?'red':'line'})"/>`).join('');
+  $('oln').textContent=n+' kata';
+  $('lomba').innerHTML=`<text x="5" y="20" class="b" style="font-size:17px">RNN: ${Math.min(t,n)} dari ${n} langkah</text>${b(30,i=>i<t)}<text x="5" y="122" class="b" style="font-size:17px">Transformer: ${Math.min(t,1)} dari 1 langkah per lapisan</text>${b(132,()=>t>0)}`;
+  $('lss').textContent=`Untuk ${n} kata, setiap lapisan attention membandingkan ${n} × ${n} = ${n*n} pasangan.`;
+}
+$('ln').oninput=()=>{ljl++;lomba(0)};
+$('lgo').onclick=()=>{const id=++ljl,n=+$('ln').value;if(calm)return lomba(n);let t=0;const f=()=>{if(id!=ljl)return;lomba(++t);if(t<n)setTimeout(f,220)};lomba(0);setTimeout(f,300)};lomba(3);
+
+/* ---------- Query, key, value ---------- */
+const QW=['kucing','minum','susu'],Q=[[1,.5],[2,1],[.5,1.5]],KY=[[1.5,.2],[.3,.8],[1,1.6]],VL=[[1,0],[0,1],[.8,.6]];
+pilih('qk',QW,i=>{
+  const d=KY.map(k=>Q[i][0]*k[0]+Q[i][1]*k[1]),s=d.map(x=>x/Math.SQRT2),p=softmax(s),h=[0,1].map(j=>p.reduce((a,v,k)=>a+v*VL[k][j],0)),t=p.indexOf(Math.max(...p)),vv=v=>`[${koma(v[0],1)}; ${koma(v[1],1)}]`;
+  $('qt').innerHTML=`<thead><tr><th>Kata</th><th class="n">Q · K</th><th class="n">÷ √2</th><th class="n">Softmax</th><th>Value</th></tr></thead><tbody>`+QW.map((w,k)=>`<tr><td><b>${w}</b></td><td class="n">${koma(d[k])}</td><td class="n">${koma(s[k])}</td><td class="n"><b>${pc(p[k])}%</b></td><td style="white-space:nowrap">${vv(VL[k])}</td></tr>`).join('')+'</tbody>';
+  $('qh').textContent=`Hasil: [${koma(h[0])}; ${koma(h[1])}]`;
+  $('qs').textContent=`Query "${QW[i]}" adalah ${vv(Q[i])}. Vektor barunya paling banyak dipengaruhi oleh "${QW[t]}". Kini vektor "${QW[i]}" membawa informasi dari kata-kata di sekitarnya. Inilah jawaban atas masalah kata "bisa" di bab 3.`;
+},1);
+
+/* ---------- Multi-head ---------- */
+const MW=KAL('lelah'),MS=[['Rujukan',6,i=>({0:3.4,4:.9})[i]??0,'Head ini mencari siapa yang dimaksud oleh kata ganti.'],['Tetangga dekat',6,i=>3-Math.abs(i-6)*1.3,'Head ini memperhatikan kata yang bersebelahan, berguna untuk mengenali frasa.'],['Tindakan',6,i=>({3:3,2:2.2,8:1.2})[i]??0,'Head ini mencari kata kerja dan pengingkarnya.']];
+pilih('mhp',MS.map(m=>m[0]),i=>{busur('mh',MW,MW.map((_,j)=>MS[i][2](j)),MS[i][1]);$('mhs').textContent=MS[i][3]+' Yang ditampilkan adalah perhatian dari kata "ia".'});
+
+/* ---------- Positional encoding ---------- */
+const PE=(p,i)=>{const a=p/10000**(2*Math.floor(i/2)/16);return i%2?Math.cos(a):Math.sin(a)};
+function posisi(){
+  const s=+$('pp').value;$('opp').textContent='ke-'+(s+1);
+  $('pos').innerHTML=Array.from({length:20},(_,p)=>Array.from({length:16},(_,i)=>{const v=PE(p,i);return `<rect x="${30+i*25}" y="${4+p*13}" width="24.500" height="12.500" fill="var(--${v>0?'red':'blue'})" opacity="${(Math.abs(v)*.9+.05).toFixed(2)}"/>`}).join('')).join('')+`<rect x="28" y="${2+s*13}" width="404" height="16.500" rx="3" fill="none" stroke="var(--ink)" stroke-width="4"/><text x="22" y="${15+s*13}" text-anchor="end" class="b">${s+1}</text><text x="30" y="290">berubah cepat</text><text x="430" y="290" text-anchor="end">berubah lambat</text>`;
+  $('pps').textContent=`Empat angka pertama posisi ini: ${[0,1,2,3].map(i=>koma(PE(s,i))).join('; ')}. Merah berarti positif, biru berarti negatif.`;
+}
+$('pp').oninput=posisi;posisi();
+
+/* ---------- Blok Transformer ---------- */
+const BL=[['Peluang kata berikutnya',8,'red','Lapisan akhir','Vektor terakhir diubah menjadi skor untuk setiap kata dalam kosakata, lalu softmax menjadikannya peluang.'],
+['Add & norm',92,'wash','Jalan pintas dan normalisasi','Masukan dijumlahkan kembali dengan hasilnya agar informasi awal tidak hilang, kemudian nilainya diratakan supaya pelatihan stabil.'],
+['Feed-forward',146,'field','Mengolah setiap kata','Sebuah neural network kecil diterapkan pada setiap kata secara terpisah. Bila attention mengumpulkan informasi, bagian inilah yang mengolahnya.'],
+['Add & norm',212,'wash','Jalan pintas dan normalisasi','Langkah yang sama diterapkan setelah attention. Jalan pintas inilah yang memungkinkan puluhan blok ditumpuk.'],
+['Multi-head attention',266,'field','Mengumpulkan konteks','Setiap kata mengambil informasi dari kata lain, melalui beberapa head sekaligus.'],
+['Embedding + posisi',352,'ink','Titik awal','Setiap token diubah menjadi vektor, lalu ditambah sidik jari posisinya.'],
+['Token',424,'wash','Masukan','Kalimat yang sudah dipotong menjadi token, seperti yang kamu lakukan di bab 1.']];
+let bl=4;
+function blok(){
+  $('blok').innerHTML=panah('pt')+`<rect x="52" y="78" width="330" height="248" rx="18" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="9 7"/><text x="396" y="208" class="b" style="font-size:22px">× N</text>`+[[420,404],[350,316],[264,256],[210,196],[144,136],[90,60]].map(([a,b])=>`<path d="M220 ${a}V${b}" stroke="var(--ink)" stroke-width="3" marker-end="url(#pt)"/>`).join('')+`<g fill="none" stroke="var(--red)" stroke-width="4"><path d="M220 338H72V232H92" marker-end="url(#pt)"/><path d="M220 203H72V112H92" marker-end="url(#pt)"/></g>`+BL.map(([t,y,c],i)=>`<g class="kt" aria-label="${t}"><rect x="98" y="${y}" width="244" height="44" rx="10" fill="var(--${c})" stroke="var(--ink)" stroke-width="${i==bl?6:1.5}"/><text x="220" y="${y+28}" class="m b" style="font-size:17px;${c=='ink'||c=='red'?'fill:var(--bg)':''}">${t}</text></g>`).join('');
+  tekan($('blok'),'.kt',i=>{bl=i;blok()});$('blh').textContent=BL[bl][3];$('bls').textContent=BL[bl][4]+(bl==1||bl==3?' Garis merah pada gambar adalah jalan pintasnya.':'');
+}
+blok();
+
+/* ---------- Mask dan temperatur ---------- */
+const MK=['Pagi','ini','aku','minum','kopi'];
+$('mask').innerHTML=MK.map((w,i)=>`<text x="66" y="${68+i*54}" text-anchor="end" class="b" style="font-size:16px">${w}</text><text x="${106+i*68}" y="24" class="m b" style="font-size:16px">${w}</text>`+MK.map((_,j)=>`<rect x="${76+j*68}" y="${38+i*54}" width="61" height="47" rx="8" fill="var(--${j<=i?'red':'line'})" ${j<=i?'opacity=".85"':''}/>${j>i?`<path d="M${98+j*68} ${53+i*54}l17 17m0-17l-17 17" stroke="var(--soft)" stroke-width="3"/>`:''}`).join('')).join('')+'<text x="76" y="326">Merah: boleh dilihat. Silang: ditutup.</text>';
+const KD=[['kopi',3.2],['teh',2.9],['air',2.4],['susu',2],['jamu',1.2],['bensin',-1.5]];
+const peluang=()=>softmax(KD.map(k=>k[1]/(+$('tmp').value/10)));
+function temp(){$('otmp').textContent=koma($('tmp').value/10,1);$('kand').innerHTML=batang(peluang().map((p,i)=>[KD[i][0],p,p<.001?'<0,1%':koma(p*100,1)+'%']))}
+const undi=()=>{let r=Math.random();const p=peluang();for(let i=0;i<p.length;i++)if((r-=p[i])<0)return i;return 0};
+$('tmp').oninput=()=>{temp();$('ambs').textContent=''};
+$('amb').onclick=()=>{$('pilk').textContent=KD[undi()][0];$('ambs').textContent='Tekan lagi. Dengan temperatur di atas nol, hasilnya bisa berbeda walaupun kalimat awalnya sama.'};
+$('amb50').onclick=()=>{const c=KD.map(()=>0);for(let i=0;i<50;i++)c[undi()]++;$('ambs').textContent='Dari 50 kali: '+KD.map((k,i)=>[k[0],c[i]]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).map(x=>`${x[0]} ${x[1]}`).join(', ')+'.'};temp();
+
+/* ---------- Tiga keluarga ---------- */
+const KL=[['Encoder','BERT, IndoBERT',()=>1,'Setiap kata melihat ke kiri dan ke kanan. Unggul untuk memahami teks: klasifikasi, pencarian, dan penandaan entitas.'],['Decoder','GPT, Llama',(i,j)=>j<=i,'Setiap kata hanya melihat ke belakang. Unggul untuk menghasilkan teks, dan menjadi dasar sebagian besar asisten AI.'],['Encoder-decoder','T5, BART',(i,j)=>i<3?j<3:j<=i,'Encoder membaca masukan secara utuh, kemudian decoder menulis sambil melihat hasilnya. Cocok untuk penerjemahan dan peringkasan.']];
+$('kel').innerHTML=KL.map(([t,m,f,d])=>`<div><svg viewBox="0 0 156 156" aria-hidden="true" style="max-width:170px">${Array.from({length:36},(_,k)=>{const i=Math.floor(k/6),j=k%6;return `<rect x="${j*26}" y="${i*26}" width="23" height="23" rx="4" fill="var(--${f(i,j)?'red':'line'})"/>`}).join('')}</svg><h3 style="margin-top:14px;font-size:22px">${t}</h3><p><b>${m}</b></p><p style="margin-top:6px">${d}</p></div>`).join('');
+
+kuis([
+ {q:'Apa yang dihitung dari hasil kali query dan key?',a:['Seberapa relevan suatu kata bagi kata yang sedang diolah','Posisi kata di dalam kalimat','Jumlah kata dalam kosakata'],b:0,
+  p:['','Posisi ditambahkan lewat positional encoding, bukan dari query dan key.','Ukuran kosakata sudah tetap sejak awal. Query ibarat pertanyaan, dan key ibarat label untuk dicocokkan.'],
+  k:'Skor itu kemudian diubah menjadi persentase oleh softmax.'},
+ {q:'Apa yang terjadi bila informasi posisi dihilangkan dari encoder?',a:['Model menjadi lebih lambat','Model tidak dapat membedakan urutan kata','Tidak ada yang berubah'],b:1,
+  p:['Kecepatannya hampir tidak berubah. Pikirkan kalimat yang katanya diacak.','','Bandingkan "Budi mengejar Ani" dengan "Ani mengejar Budi".'],
+  k:'Attention memperlakukan masukan sebagai himpunan, bukan urutan.'},
+ {q:'Kamu ingin jawaban yang konsisten dan mudah ditebak. Temperatur sebaiknya...',a:['tinggi','tidak berpengaruh','rendah'],b:2,
+  p:['Temperatur tinggi meratakan peluang, sehingga jawabannya makin beragam.','Coba lagi penggeser temperatur di atas dan perhatikan batang peluangnya.',''],
+  k:'Temperatur rendah memusatkan peluang pada kandidat teratas.'}]);
+}
+</script>
+</body>
+</html>

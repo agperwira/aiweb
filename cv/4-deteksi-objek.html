@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deteksi objek</title>
+<meta name="claude:search" content="Bab tentang deteksi objek dalam computer vision, berbahasa Indonesia. Pembaca menarik kotak di sekitar kendaraan, melihat nilai IoU, mengatur ambang keyakinan dan NMS untuk membuang kotak ganda, serta mencoba kisi seperti pada YOLO. Tampilan putih bersih dengan daftar materi, kode Python, dan kuis.">
+<meta name="description" content="Tarik kotak di sekitar kendaraan, ukur ketepatannya, lalu bereskan mobil yang ditandai lima kotak.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="Simulasi AI">
+<meta property="og:title" content="Deteksi objek">
+<meta property="og:description" content="Tarik kotak di sekitar kendaraan, ukur ketepatannya, lalu bereskan mobil yang ditandai lima kotak.">
+<link rel="icon" href="../aset/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../aset/gaya.css">
+</head>
+<body data-hal="cv/4-deteksi-objek.html">
+<main>
+
+<section class="hero"><div class="in">
+  <h1>Bukan hanya apa, tetapi juga di mana</h1>
+  <p class="lead">CNN pada bab sebelumnya memberi satu jawaban untuk satu gambar. Jalan raya berisi banyak hal sekaligus. <b>Deteksi objek</b> menandai setiap benda dengan kotak. Coba lakukan sendiri: tarik kotak yang pas di sekitar kendaraan.</p>
+  <div class="panel stack">
+    <div id="sas"></div>
+    <div class="two top luas">
+      <svg id="jl" viewBox="0 0 480 270" tabindex="0" role="application" aria-label="Pemandangan jalan. Tarik untuk membuat kotak, atau pakai tombol panah untuk menggeser dan Shift dengan panah untuk mengubah ukuran" style="cursor:crosshair;border-radius:8px;overflow:hidden"></svg>
+      <div class="stack">
+        <p class="hasil" id="jh" aria-live="polite"></p>
+        <p id="js" class="say"></p>
+        <div class="row"><button id="jk" aria-pressed="false">Lihat kotak kunci</button><button id="ju">Hapus kotak</button></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <div>
+    <h2>IoU: seberapa pas kotaknya</h2>
+    <p>Bagi luas daerah yang tumpang tindih dengan luas gabungan kedua kotak. Hasilnya disebut <b>IoU</b>, singkatan dari <i>intersection over union</i>. Nilai 1 berarti persis sama, dan 0 berarti tidak bersentuhan.</p>
+    <p>Kotak yang terlalu besar juga dihukum, karena gabungannya ikut membesar. Banyak pengujian menganggap tebakan benar bila IoU-nya paling sedikit 0,5.</p>
+    <div style="margin-top:18px"><label for="ig">Geser tebakan <output id="oig"></output></label><input type="range" id="ig" min="0" max="110" value="25"></div>
+    <div><label for="iu">Ukuran sisi tebakan <output id="oiu"></output></label><input type="range" id="iu" min="50" max="180" value="100"></div>
+  </div>
+  <div class="stack">
+    <svg id="iv" viewBox="0 0 440 250" role="img" aria-label="Kotak kunci dan kotak tebakan yang tumpang tindih"></svg>
+    <p class="rumus" id="ih"></p>
+    <p id="is" class="say" aria-live="polite"></p>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in wide">
+  <div class="two top"><h2>Satu mobil, banyak kotak</h2><p>Model deteksi mengusulkan banyak kotak sekaligus, masing-masing dengan nilai keyakinan. Tugasmu ada dua: membuang usulan yang lemah, lalu membuang kotak ganda. Usahakan semua kendaraan ditandai tepat satu kali.</p></div>
+  <div class="panel two top luas">
+    <div class="stack">
+      <svg id="nv" viewBox="0 0 480 270" role="img" aria-label="Usulan kotak dari model pada pemandangan jalan" style="border-radius:8px;overflow:hidden"></svg>
+      <p class="legenda"><span><i class="bl" style="background:#1c8a4d"></i>tepat</span><span><i class="bl" style="background:#f0b429"></i>ganda</span><span><i class="bl" style="background:#d1352b"></i>keliru</span></p>
+    </div>
+    <div class="stack">
+      <div><label for="nk">Keyakinan paling rendah <output id="onk"></output></label><input type="range" id="nk" min="5" max="95" step="5" value="10"></div>
+      <div id="nm"></div>
+      <div><label for="nb">Buang bila IoU lebih dari <output id="onb"></output></label><input type="range" id="nb" min="5" max="95" step="5" value="45"></div>
+      <p class="hasil" id="nh"></p>
+      <p id="ns" class="say" aria-live="polite"></p>
+      <p class="note">Kotak usulannya data contoh. Penyaringannya dihitung sungguhan di halaman ini.</p>
+    </div>
+  </div>
+  <p><b>NMS</b> (<i>non-maximum suppression</i>) bekerja sederhana: ambil kotak yang paling yakin, buang semua kotak lain yang terlalu mirip dengannya, lalu ulangi untuk kotak yang tersisa.</p>
+</div></section>
+
+<section class="band"><div class="in two">
+  <div class="stack">
+    <svg id="kv" viewBox="0 0 480 270" role="img" aria-label="Pemandangan jalan yang dibagi menjadi kisi" style="border-radius:8px;overflow:hidden"></svg>
+    <div><label for="ks">Kisi <output id="oks"></output></label><input type="range" id="ks" min="1" max="16" value="4"></div>
+  </div>
+  <div>
+    <h2>Sekali lihat dengan kisi</h2>
+    <p>Cara lama memotong gambar menjadi ribuan bagian, lalu memeriksanya satu per satu. Keluarga model <b>YOLO</b> (<i>you only look once</i>) membagi gambar menjadi kisi dan menebak semua kotak dalam satu kali jalan.</p>
+    <p>Petak yang memuat titik tengah sebuah benda bertugas menandai benda itu. Di simulasi ini, setiap petak hanya boleh menandai satu benda.</p>
+    <p class="hasil" id="kh" style="margin-top:18px"></p>
+    <p id="kt" class="say" aria-live="polite"></p>
+    <p class="note">Model masa kini memakai beberapa ukuran kisi sekaligus, supaya benda besar dan kecil sama-sama tertangani.</p>
+  </div>
+</div></section>
+
+<section class="band field"><div class="in">
+  <h2>Kesalahan mana yang lebih mahal?</h2>
+  <p>Menaikkan batas keyakinan mengurangi tanda yang keliru, tetapi membuat lebih banyak benda terlewat. Pilihannya bergantung pada kegunaannya. Istilah precision dan recall dijelaskan di <a href="../dasar/3-evaluasi-model.html">Evaluasi model</a>.</p>
+  <table class="stackt" style="margin-top:18px">
+    <thead><tr><th>Kegunaan</th><th>Yang harus dihindari</th><th>Batas keyakinan</th></tr></thead>
+    <tbody>
+    <tr><td>Rem darurat mobil</td><td data-l="Hindari">Orang yang terlewat</td><td data-l="Batas">Lebih rendah, lalu diperiksa dengan sensor lain</td></tr>
+    <tr><td>Menghitung kendaraan di jalan</td><td data-l="Hindari">Hitungan ganda</td><td data-l="Batas">Sedang, dengan NMS yang baik</td></tr>
+    <tr><td>Tilang otomatis</td><td data-l="Hindari">Menuduh orang yang tidak bersalah</td><td data-l="Batas">Tinggi, dan tetap diperiksa petugas</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section class="band wash"><div class="in two top">
+  <div>
+    <h2>IoU dan NMS dalam Python</h2>
+    <p>Setiap kotak ditulis sebagai kiri, atas, kanan, dan bawah. Kode ini tidak memerlukan pustaka tambahan. Untuk ribuan kotak, pustaka seperti torchvision menyediakan versi yang jauh lebih cepat.</p>
+    <button data-salin="kode" style="margin-top:18px">Salin kode</button>
+  </div>
+<pre id="kode">def iou(a, b):
+    lebar = max(0, min(a[2], b[2]) - max(a[0], b[0]))
+    tinggi = max(0, min(a[3], b[3]) - max(a[1], b[1]))
+    irisan = lebar * tinggi
+    luas = lambda k: (k[2] - k[0]) * (k[3] - k[1])
+    return irisan / (luas(a) + luas(b) - irisan)
+
+def nms(usulan, yakin=0.5, batas=0.45):
+    sisa = sorted((u for u in usulan if u[0] &gt;= yakin), reverse=True)
+    hasil = []
+    while sisa:
+        terbaik = sisa.pop(0)            <span class="c"># yang paling yakin</span>
+        hasil.append(terbaik)
+        sisa = [u for u in sisa if iou(u[1], terbaik[1]) &lt;= batas]
+    return hasil
+
+usulan = [                               <span class="c"># keyakinan, kotak</span>
+    (0.94, (40, 150, 190, 222)),
+    (0.81, (52, 146, 196, 226)),         <span class="c"># mobil yang sama</span>
+    (0.88, (200, 170, 262, 232)),
+    (0.79, (236, 166, 298, 228)),        <span class="c"># motor di sebelahnya</span>
+    (0.21, (330, 14, 430, 62)),
+]
+for yakin, kotak in nms(usulan):
+    print(yakin, kotak)
+print("IoU mobil:", round(iou(usulan[0][1], usulan[1][1]), 2))</pre>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Periksa pemahamanmu</h2>
+  <div class="kuis" id="kuis"></div>
+  <p class="tutup"><b>Tantangan:</b> foto rak buku atau meja makanmu. Hitung berapa kotak yang diperlukan, lalu cari dua benda yang kotaknya akan sangat tumpang tindih.</p>
+</div></section>
+</main>
+
+<script src="../aset/situs.js"></script>
+<script src="../aset/visi.js"></script>
+<script>
+{
+/* ---------- Pemandangan jalan. Warna ilustrasi tetap di mode terang dan gelap ---------- */
+const mobil=(x,y,w,h,c)=>`<g transform="translate(${x} ${y}) scale(${w/150} ${h/72})"><path d="M0 50Q0 30 18 28L38 6Q42 0 52 0H96Q106 0 112 7L128 27Q150 30 150 48V60H0z" fill="${c}"/><path d="M34 27L48 10H72V27zM79 10H98L112 27H79z" fill="#d6ecf7"/><circle cx="34" cy="58" r="14" fill="#1b2733"/><circle cx="34" cy="58" r="6" fill="#aab6c0"/><circle cx="116" cy="58" r="14" fill="#1b2733"/><circle cx="116" cy="58" r="6" fill="#aab6c0"/></g>`;
+const motor=(x,y,c)=>`<g transform="translate(${x} ${y})"><circle cx="11" cy="51" r="11" fill="#1b2733"/><circle cx="11" cy="51" r="4" fill="#aab6c0"/><circle cx="51" cy="51" r="11" fill="#1b2733"/><circle cx="51" cy="51" r="4" fill="#aab6c0"/><path d="M8 44L20 32H40L46 24H54L51 48H26z" fill="${c}"/><path d="M20 34Q18 16 32 15L44 26L41 30L33 26L36 40L30 46z" fill="#33506e"/><circle cx="33" cy="8" r="8" fill="#f0b429"/></g>`;
+const angkot=(x,y,w,h)=>`<g transform="translate(${x} ${y}) scale(${w/140} ${h/84})"><path d="M0 12Q0 0 12 0H112Q122 0 127 10L140 40V72H0z" fill="#2f8f83"/><path d="M10 12H36V36H10zM42 12H68V36H42zM74 12H108L120 36H74z" fill="#d6ecf7"/><path d="M0 46H140V52H0z" fill="#f7d774"/><circle cx="32" cy="70" r="14" fill="#1b2733"/><circle cx="32" cy="70" r="6" fill="#aab6c0"/><circle cx="110" cy="70" r="14" fill="#1b2733"/><circle cx="110" cy="70" r="6" fill="#aab6c0"/></g>`;
+const BD=[['Mobil merah',[40,150,190,222]],['Motor kiri',[200,170,262,232]],['Motor kanan',[236,166,298,228]],['Angkot',[318,112,458,196]],['Mobil jauh',[214,106,250,124]]];
+const JL='<rect width="480" height="270" fill="#bfe0ef"/><path d="M0 92Q70 60 140 88T300 80T480 92V130H0z" fill="#8dbb8a"/><rect y="112" width="480" height="158" fill="#8a949c"/><path d="M0 114H480" stroke="#e9eef1" stroke-width="4"/><path d="M0 142H480" stroke="#f4f6f7" stroke-width="3" stroke-dasharray="26 18"/><path d="M0 256H480" stroke="#e9eef1" stroke-width="5"/><path d="M376 62H384V112H376z" fill="#5c6770"/><rect x="330" y="14" width="100" height="50" rx="4" fill="#fdf6e3" stroke="#5c6770" stroke-width="3"/>'+mobil(346,22,68,32,'#7b5ea7')+mobil(214,106,36,18,'#3a4d8f')+angkot(318,112,140,84)+mobil(40,150,150,72,'#c8382c')+motor(236,166,'#1f55b0')+motor(200,170,'#22724a');
+const iou=(a,b)=>{const w=Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0])),h=Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1])),L=k=>(k[2]-k[0])*(k[3]-k[1]);return w*h/(L(a)+L(b)-w*h)||0};
+const kotak=(k,c,t='',x='')=>`<rect x="${k[0]}" y="${k[1]}" width="${k[2]-k[0]}" height="${k[3]-k[1]}" fill="none" stroke="#fff" stroke-width="6"/><rect x="${k[0]}" y="${k[1]}" width="${k[2]-k[0]}" height="${k[3]-k[1]}" fill="none" stroke="${c}" stroke-width="3.500" ${x}/>`+(t?`<rect x="${k[0]-3}" y="${k[1]-20}" width="42" height="20" fill="${c}"/><text x="${k[0]+18}" y="${k[1]-5}" class="m b" style="font-size:14px;fill:${c=='#f0b429'?'#152231':'#fff'}">${t}</text>`:'');
+
+/* ---------- Menarik kotak ---------- */
+let sas=0,tk=null,dari,kunci=false;
+function tarik(){
+  const K=BD[sas][1];$('jl').innerHTML=JL+(kunci?kotak(K,'#152231','','stroke-dasharray="7 5"'):'')+(tk?kotak(tk,'#1f55b0'):'');$('jk').setAttribute('aria-pressed',kunci);$('ju').disabled=!tk;
+  if(!tk){$('jh').textContent=`Tandai: ${BD[sas][0].toLowerCase()}`;$('js').textContent='Mulai dari satu sudut, lalu tarik ke sudut seberangnya. Sertakan seluruh rodanya.';return}
+  const v=iou(tk,K),L=k=>(k[2]-k[0])*(k[3]-k[1]);$('jh').textContent=`IoU ${koma(v)}`;
+  $('js').textContent=v>=.9?'Sangat pas. Orang yang memberi label sungguhan pun jarang setepat ini.':v>=.75?'Pas. Hampir semua pengujian akan menerimanya.':v>=.5?'Cukup, karena sudah melewati batas 0,5. Rapatkan lagi tepinya.':v>0?(L(tk)>L(K)*1.4?'Kotaknya terlalu besar, jadi banyak bagian jalan yang ikut masuk.':L(tk)<L(K)*.7?'Kotaknya terlalu kecil, sehingga sebagian kendaraan tertinggal.':'Letaknya belum tepat.')+(sas==4?' Pada benda kecil, meleset beberapa titik saja sudah sangat berpengaruh.':''):'Kotakmu belum menyentuh sasarannya.';
+}
+pilih('sas',BD.map(b=>b[0]),i=>{sas=i;tk=null;kunci=false;tarik()});
+VISI.gores($('jl'),(x,y,awal)=>{x=Math.max(0,Math.min(480,x));y=Math.max(0,Math.min(270,y));if(awal)dari=[x,y];const k=[Math.min(x,dari[0]),Math.min(y,dari[1]),Math.max(x,dari[0]),Math.max(y,dari[1])];tk=k[2]-k[0]>4&&k[3]-k[1]>4?k:null;tarik()});
+$('jl').onkeydown=e=>{const d={ArrowLeft:[-4,0],ArrowRight:[4,0],ArrowUp:[0,-4],ArrowDown:[0,4]}[e.key];if(!d)return;e.preventDefault();tk=tk||[200,100,280,160];const k=[...tk];if(!e.shiftKey){k[0]+=d[0];k[1]+=d[1]}k[2]+=d[0];k[3]+=d[1];if(k[0]>=0&&k[1]>=0&&k[2]<=480&&k[3]<=270&&k[2]-k[0]>6&&k[3]-k[1]>6)tk=k;tarik()};
+$('jk').onclick=()=>{kunci=!kunci;tarik()};$('ju').onclick=()=>{tk=null;tarik()};
+
+/* ---------- IoU ---------- */
+function irisan(){
+  const g=+$('ig').value/100,u=+$('iu').value/100,s=120,a=[70,65,70+s,65+s],b=[70+g*s,125-u*s/2,70+g*s+u*s,125+u*s/2],w=Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0])),h=Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1])),I=w*h/s/s,U=1+u*u-I,v=I/U;
+  $('oig').textContent=pc(g)+'% lebar kotak';$('oiu').textContent=pc(u)+'%';
+  $('iv').innerHTML=`<rect x="${a[0]}" y="${a[1]}" width="${s}" height="${s}" fill="var(--field)" stroke="var(--aksen)" stroke-width="3"/><rect x="${b[0]}" y="${b[1]}" width="${u*s}" height="${u*s}" fill="var(--red)" fill-opacity=".16" stroke="var(--red)" stroke-width="3"/>${w&&h?`<rect x="${Math.max(a[0],b[0])}" y="${Math.max(a[1],b[1])}" width="${w}" height="${h}" fill="var(--sun)" stroke="#152231" stroke-width="1.500"/>`:''}<text x="4" y="${a[1]+18}" class="b" style="fill:var(--aksen)">Kunci</text><text x="${b[2]+8}" y="${b[1]+18}" class="b" style="fill:var(--red)">Tebakan</text>`;
+  $('ih').textContent=`${koma(I)} ÷ ${koma(U)} = ${koma(v)}`;$('is').textContent=v<.005?'Kedua kotak tidak tumpang tindih, jadi nilainya nol.':`Luas kuning dibagi luas seluruh daerah berwarna. ${v>=.5?'Tebakan ini dianggap benar pada batas 0,5.':'Tebakan ini dianggap meleset pada batas 0,5.'}${v<.5&&u>1.4&&b[0]<=a[0]?' Kunci tertutup seluruhnya, tetapi kotaknya terlalu besar.':''}`;
+}
+$('ig').oninput=$('iu').oninput=irisan;irisan();
+
+/* ---------- Ambang dan NMS ---------- */
+const US=[[.94,[42,149,189,223]],[.83,[52,144,198,226]],[.72,[30,152,176,220]],[.58,[44,138,204,216]],[.31,[60,160,150,226]],[.88,[199,168,262,233]],[.67,[205,174,268,236]],[.36,[192,164,254,226]],[.79,[238,165,299,228]],[.49,[244,170,304,234]],[.91,[317,110,459,197]],[.76,[308,116,450,202]],[.55,[326,104,468,190]],[.44,[213,105,251,125]],[.27,[209,103,246,122]],[.37,[344,20,416,56]],[.18,[120,66,176,106]]];
+let nm=0;
+function saringKotak(){
+  const q=$('nk').value/100,bt=$('nb').value/100;$('onk').textContent=pc(q)+'%';$('onb').textContent=koma(bt);$('nb').disabled=!nm;
+  let s=US.filter(u=>u[0]>=q).sort((a,b)=>b[0]-a[0]),o=[];if(nm)while(s.length){const t=s.shift();o.push(t);s=s.filter(u=>iou(u[1],t[1])<=bt)}else o=s;
+  /* Setiap kunci hanya boleh dicocokkan dengan satu tebakan, dimulai dari yang paling yakin */
+  const ada=new Set();let gd=0,kl=0;const w=o.map(([,k])=>{const c=BD.map((b,i)=>[iou(k,b[1]),i]).sort((a,b)=>b[0]-a[0]).filter(x=>x[0]>=.5);if(!c.length){kl++;return'#d1352b'}const f=c.find(x=>!ada.has(x[1]));if(!f){gd++;return'#f0b429'}ada.add(f[1]);return'#1c8a4d'}),n=ada.size,lw=5-n;
+  $('nv').innerHTML=JL+o.map((u,i)=>kotak(u[1],w[i],pc(u[0])+'%')).reverse().join('');
+  $('nh').textContent=`${n} dari 5 kendaraan ditandai`;
+  $('ns').textContent=`${gd} kotak ganda, ${kl} keliru. `+(!gd&&!kl&&!lw?'Sempurna. Semua kendaraan ditandai tepat satu kali.':gd&&!nm?'Coba nyalakan NMS untuk membuang kotak ganda.':gd?'Batas IoU-nya terlalu longgar, sehingga kotak yang mirip masih lolos.':lw&&nm&&bt<.25?'Batas IoU terlalu ketat. Motor yang berdekatan dianggap satu benda.':lw?`${lw} kendaraan terlewat. Batas keyakinannya mungkin terlalu tinggi.`:'Salah satu yang keliru adalah gambar mobil di papan iklan. Naikkan batas keyakinannya sedikit.');
+}
+pilih('nm',['Tanpa NMS','Dengan NMS'],i=>{nm=i;saringKotak()});$('nk').oninput=$('nb').oninput=saringKotak;
+
+/* ---------- Kisi ---------- */
+function kisi(){
+  const s=+$('ks').value,w=480/s,h=270/s,P={};BD.forEach(([n,k])=>{const x=(k[0]+k[2])/2,y=(k[1]+k[3])/2,c=(x/w|0)+','+(y/h|0);(P[c]=P[c]||[]).push([n,x,y])});$('oks').textContent=`${s} × ${s}`;
+  $('kv').innerHTML=JL+Object.entries(P).map(([c,b])=>{const[i,j]=c.split(',');return `<rect x="${i*w}" y="${j*h}" width="${w}" height="${h}" fill="${b.length>1?'#d1352b':'#1c8a4d'}" fill-opacity=".5"/>`}).join('')+`<path d="${Array.from({length:s+1},(_,i)=>`M${i*w} 0V270M0 ${i*h}H480`).join('')}" stroke="#152231" stroke-opacity=".55" stroke-width="1.200"/>`+Object.values(P).flat().map(b=>`<circle cx="${b[1]}" cy="${b[2]}" r="5" fill="#fff" stroke="#152231" stroke-width="2"/>`).join('');
+  const n=Object.keys(P).length,r=Object.values(P).find(b=>b.length>1);$('kh').textContent=`${n} dari 5 kendaraan tertangani`;
+  $('kt').textContent=r?`Petak merah memuat ${r.length} titik tengah: ${r.map(b=>b[0].toLowerCase()).join(', ')}. Hanya satu yang bisa ditandai.`:`Setiap titik tengah punya petaknya sendiri. Ada ${s*s} petak yang harus dihitung, dan sebagian besar kosong.`;
+}
+$('ks').oninput=kisi;kisi();
+
+kuis([
+ {q:'Kotak tebakan menutupi seluruh mobil, tetapi luasnya empat kali luas kotak kunci. Berapa IoU-nya?',a:['1, karena mobilnya tertutup seluruhnya','0,25','4'],b:1,
+  p:['Irisannya memang seluruh kotak kunci. Sekarang bagi dengan luas gabungannya.','','IoU tidak pernah lebih dari 1, karena irisan tidak bisa melebihi gabungan.'],
+  k:'Irisannya 1 bagian dan gabungannya 4 bagian, jadi 1 ÷ 4 = 0,25.'},
+ {q:'Sebuah mobil ditandai lima kotak yang hampir sama. Apa yang membereskannya?',a:['NMS','Menambah ukuran gambar','Menurunkan batas keyakinan'],b:0,
+  p:['','Gambar yang lebih besar tidak mengurangi jumlah usulannya.','Batas yang lebih rendah justru meloloskan lebih banyak kotak.'],
+  k:'NMS mempertahankan kotak yang paling yakin dan membuang kotak lain yang terlalu mirip.'},
+ {q:'Dua orang berdiri berdekatan, tetapi hanya satu yang ditandai setelah NMS. Apa penyebab yang mungkin?',a:['Batas keyakinannya terlalu rendah','Kedua kotaknya terlalu tumpang tindih dibandingkan batas IoU','Gambarnya berwarna'],b:1,
+  p:['Batas yang rendah meloloskan lebih banyak kotak, bukan membuangnya.','','Warna tidak dipakai oleh NMS. Apa yang dibandingkannya?'],
+  k:'NMS hanya melihat kemiripan kotak, jadi dua benda yang berhimpitan bisa dianggap satu.'}]);
+}
+</script>
+</body>
+</html>

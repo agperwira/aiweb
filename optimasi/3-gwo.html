@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grey wolf optimizer (GWO)</title>
+<meta name="claude:search" content="Materi grey wolf optimizer (GWO) berbahasa Indonesia untuk tingkat lanjut. Pembaca menggerakkan kawanan serigala pada peta jejak mangsa, mengenal peran alpha, beta, delta, dan omega, serta melihat awan kemungkinan posisi menyempit saat nilai a turun. Tampilan putih bersih dengan daftar materi, ilustrasi, kode Python, dan kuis.">
+<meta name="description" content="Gerakkan kawanan serigala yang mengikuti tiga pemimpin untuk mengepung jawaban terbaik. Dilengkapi kode Python.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="Simulasi AI">
+<meta property="og:title" content="Grey wolf optimizer (GWO)">
+<meta property="og:description" content="Gerakkan kawanan serigala yang mengikuti tiga pemimpin untuk mengepung jawaban terbaik. Dilengkapi kode Python.">
+<link rel="icon" href="../aset/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../aset/gaya.css">
+</head>
+<body data-hal="optimasi/3-gwo.html">
+<main>
+
+<section class="hero"><div class="in">
+  <h1>GWO: berburu mengikuti tiga pemimpin</h1>
+  <p class="lead"><i>Grey wolf optimizer</i> (GWO) meniru serigala abu-abu yang berburu bersama. Tidak seekor pun tahu letak mangsa. Kawanan menganggap tiga serigala terbaiknya paling dekat dengan mangsa, lalu mengepung daerah itu.</p>
+  <div class="panel two">
+    <svg id="lan" viewBox="0 0 400 400" role="img" aria-label="Peta jejak mangsa dengan posisi kawanan serigala"></svg>
+    <div class="stack">
+      <p class="hasil" id="ph"></p><p class="say" id="ps" aria-live="polite" style="min-height:5em"></p>
+      <div class="legenda"><span><b class="bl" style="background:var(--red)"></b>alfa</span><span><b class="bl" style="background:var(--gold)"></b>beta</span><span><b class="bl" style="background:var(--leaf)"></b>delta</span><span><b class="bl" style="background:var(--ink)"></b>omega</span></div>
+      <div class="bars" id="pb"></div>
+      <div><label for="pn">Jumlah serigala <output id="opn"></output></label><input type="range" id="pn" min="5" max="40" value="15"></div>
+      <div class="row"><button class="main" id="pj">Mulai berburu</button><button id="pl">Satu langkah</button><button id="p0">Ulang</button></div>
+      <p class="note">Makin pekat birunya, makin kuat jejak mangsanya. Silang kuning adalah tempat terbaik sejauh ini. Data ini contoh.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <svg id="pir" viewBox="0 0 400 300" role="img" aria-label="Tingkatan kawanan serigala"></svg>
+  <div>
+    <h2>Empat tingkat dalam kawanan</h2>
+    <p>Tingkatannya ditentukan ulang pada setiap langkah berdasarkan fitness. Seekor omega bisa menjadi alfa bila menemukan tempat yang lebih baik.</p>
+    <div id="pip" style="margin-top:18px"></div>
+    <p id="pis" aria-live="polite" style="margin-top:18px;min-height:5em"></p>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in wide">
+  <div class="two top">
+    <h2>Ke mana serigala melangkah?</h2>
+    <div><p>Setiap pemimpin mengusulkan satu tempat. Posisi baru adalah <b>rata-rata ketiga usulan</b> itu. Karena ada bilangan acak, hasilnya bukan satu titik, melainkan sebuah awan kemungkinan.</p>
+    <p>Geser nilai <b>a</b> dan perhatikan awannya. Tekan gambar untuk memindahkan serigala.</p></div>
+  </div>
+  <div class="panel two">
+    <svg id="aw" viewBox="0 0 400 340" role="img" aria-label="Awan 200 kemungkinan posisi serigala berikutnya" style="cursor:crosshair"></svg>
+    <div class="stack">
+      <p class="hasil" id="ah"></p>
+      <p id="as" class="say" aria-live="polite" style="min-height:5em"></p>
+      <div><label for="aa">Nilai a <output id="oaa"></output></label><input type="range" id="aa" min="0" max="2" step="0.1" value="1"></div>
+      <div class="legenda"><span><b class="bl" style="background:var(--aksen)"></b>200 kemungkinan posisi berikutnya</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two top">
+  <div>
+    <h2>Rumusnya, dari jarak ke usulan</h2>
+    <p class="rumus" style="margin-top:18px">D = |C · X<sub>pemimpin</sub> − X|</p>
+    <p class="rumus" style="margin-top:10px">usulan = X<sub>pemimpin</sub> − A · D</p>
+    <p class="rumus" style="margin-top:10px">X baru = (usulan α + usulan β + usulan δ) ÷ 3</p>
+  </div>
+  <ul class="isi">
+    <li><b>A = 2a · r₁ − a</b>, jadi nilainya acak di antara −a dan a. Bila |A| di bawah 1, usulannya berada di antara serigala dan pemimpin. Bila di atas 1, serigala terdorong menjauh untuk menjelajah.</li>
+    <li><b>C = 2 · r₂</b>, jadi nilainya acak antara 0 dan 2. C mengubah seberapa kuat posisi pemimpin diperhitungkan, seperti rintangan di jalan berburu.</li>
+    <li><b>a</b> turun lurus dari 2 ke 0 selama pencarian. Inilah satu-satunya jadwal yang perlu diatur, dan itu sebabnya GWO dianggap mudah dipakai.</li>
+  </ul>
+</div></section>
+
+<section class="band wash"><div class="in two">
+  <div>
+    <h2>Dari menjelajah ke mengepung</h2>
+    <p>Setiap titik adalah satu nilai A yang mungkin muncul. Di luar pita tengah, serigala menjelajah. Di dalam pita, serigala mengepung.</p>
+    <p id="js" aria-live="polite" style="min-height:5em"></p>
+    <div><label for="jl">Kemajuan pencarian <output id="ojl"></output></label><input type="range" id="jl" min="0" max="100" value="20"></div>
+  </div>
+  <svg id="jad" viewBox="0 0 400 260" role="img" aria-label="Sebaran nilai A sepanjang pencarian"></svg>
+</div></section>
+
+<section class="band"><div class="in two top">
+  <div>
+    <h2>Kelebihannya</h2>
+    <ul class="isi"><li>Pengaturannya sedikit: jumlah serigala dan jumlah langkah.</li><li>Tiga pemimpin membuat kawanan tidak bergantung pada satu jawaban saja.</li><li>Kodenya pendek dan mudah dijelaskan.</li></ul>
+  </div>
+  <div>
+    <h2>Kelemahannya</h2>
+    <ul class="isi"><li>Pada paruh kedua |A| selalu di bawah 1, jadi kawanan yang sudah salah tempat sulit pindah.</li><li>Rumusnya condong ke titik nol, yaitu pusat wilayah pencarian. Hasilnya tampak hebat bila jawabannya kebetulan di sana. Lihat buktinya pada <a href="6-adu-metode.html#bias">Uji pusat</a>.</li><li>Para peneliti juga menunjukkan bahwa gagasannya sangat dekat dengan PSO.</li></ul>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in two top">
+  <div>
+    <h2>GWO dari nol dalam Python</h2>
+    <p>Petanya sama dengan simulasi pertama. Koordinatnya dari −50 sampai 50, dan puncak tertingginya di sekitar x = 24 dan y = 20. Ganti angka pada <code>default_rng</code> beberapa kali. Sesekali kawanan akan terjebak di puncak lain.</p>
+    <button data-salin="kode" style="margin-top:18px">Salin kode</button>
+  </div>
+<pre id="kode"><span class="c"># pip install numpy</span>
+import numpy as np
+rng = np.random.default_rng(1)
+
+PUNCAK = [(24, 20, 0.99, 11), (-22, 16, 0.78, 15),
+          (-12, -28, 0.70, 14), (30, -28, 0.60, 12)]
+
+def jejak(p):
+    return sum(t * np.exp(-((p[:, 0]-x)**2 + (p[:, 1]-y)**2) / (2*l**2))
+               for x, y, t, l in PUNCAK)
+
+n, langkah = 30, 60
+X = rng.uniform(-50, 50, (n, 2))
+pemimpin, nilai = np.empty((0, 2)), np.empty(0)
+
+for t in range(langkah):
+    f = jejak(X)
+    semua, fs = np.vstack([pemimpin, X]), np.r_[nilai, f]
+    urut = fs.argsort()[::-1][:3]        <span class="c"># alfa, beta, delta</span>
+    pemimpin, nilai = semua[urut], fs[urut]
+    a = 2 * (1 - t / langkah)            <span class="c"># turun dari 2 ke 0</span>
+    usulan = []
+    for P in pemimpin:
+        A = 2 * a * rng.random((n, 2)) - a
+        C = 2 * rng.random((n, 2))
+        usulan.append(P - A * np.abs(C * P - X))
+    X = np.clip(np.mean(usulan, axis=0), -50, 50)
+
+print("Tempat terbaik:", pemimpin[0].round(1))
+print("Kekuatan jejak:", round(nilai[0] * 100))</pre>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Periksa pemahamanmu</h2>
+  <div class="kuis" id="kuis"></div>
+  <p class="tutup"><b>Tantangan:</b> jelaskan dengan kata-katamu sendiri, apa yang hilang bila serigala hanya mengikuti alfa dan mengabaikan beta serta delta?</p>
+</div></section>
+</main>
+
+<script src="../aset/situs.js"></script>
+<script src="../aset/optimasi.js"></script>
+<script>
+{
+/* ---------- Perburuan ---------- */
+const T=50,WP=['red','gold','leaf','ink'],kepala=(w,s=1)=>`<path transform="scale(${s})" d="M-9-11L-3-6H3L9-11L9 1L0 11L-9 1z" fill="var(--${w})" stroke="var(--bg)" stroke-width="1.800" stroke-linejoin="round"/>`;
+let K,bn=4,stop=()=>{};
+function pG(akhir){
+  const u=[...K.B].sort((a,b)=>b.f-a.f),a=2*(1-K.t/T);
+  OPT.gambar($('lan'),K,b=>{const r=Math.min(3,u.indexOf(b));return kepala(WP[r],r<3?1.25:.9)});
+  $('opn').textContent=$('pn').value;$('ph').textContent=`Langkah ${K.t} dari ${T}: terbaik ${OPT.nilai(K.g.f)} dari 100`;
+  $('pb').innerHTML=batang([['Nilai a',a/2,koma(a,2),'aksen']]);
+  $('ps').textContent=!K.t?'Kawanan tersebar acak. Tiga serigala terbaik diberi warna.':akhir||K.t>=T?(OPT.dekat(K)?'Kawanan mengepung puncak tertinggi.':'Kawanan mengepung puncak yang lebih rendah. Tekan "Ulang", atau tambah jumlah serigalanya.'):a>1?'Nilai a masih di atas 1. Sebagian serigala melompat jauh untuk menjelajah.':'Nilai a sudah di bawah 1. Semua serigala merapat ke daerah para pemimpin.';
+  $('pl').disabled=$('pj').disabled=K.t>=T;
+}
+const mulai=()=>{stop();K=OPT.buat('GWO',{n:+$('pn').value,D:2,lo:-50,hi:50,f:OPT.peta,R:acakan(bn*31),T});pG()};
+$('p0').onclick=()=>{bn++;mulai()};$('pn').oninput=mulai;$('pl').onclick=()=>{stop();K.maju();pG()};
+$('pj').onclick=()=>{stop();stop=OPT.jalan(K,T-K.t,pG)};mulai();
+
+/* ---------- Tingkatan ---------- */
+const TK=[['Alfa (α)','Jawaban terbaik saat ini. Usulannya ikut menentukan langkah semua serigala.'],['Beta (β)','Jawaban terbaik kedua. Ia menjadi pembanding, supaya kawanan tidak hanya menuruti satu arah.'],['Delta (δ)','Jawaban terbaik ketiga. Bersama alfa dan beta, ia menandai daerah tempat mangsa diperkirakan berada.'],['Omega (ω)','Semua serigala lain. Mereka mengikuti tiga pemimpin sambil memeriksa daerah di sekitarnya.']];
+const gp=i=>{$('pir').innerHTML=[0,1,2,3].map(j=>{const a=[0,46,92,138][j],b=a+42,y=14+j*70,g=j==3?1.12:1;return `<path d="M${200-a} ${y}H${200+a}L${200+b*g} ${y+62}H${200-b*g}z" fill="var(--${WP[j]})" opacity="${i==j?1:.3}" ${j?'':'stroke="none"'}/><text x="200" y="${y+42}" class="m b" style="fill:var(--bg);font-size:20px">${'αβδω'[j]}</text>`}).join('');tekan($('pir'),'path',i=>s(i))};
+const s=pilih('pip',TK.map(t=>t[0]),i=>{$('pis').textContent=TK[i][1];gp(i)});
+
+/* ---------- Awan kemungkinan. Titik nol di tengah gambar ---------- */
+const PM=[[64,-44],[92,12],[28,20]];let W=[-120,70];
+function aG(){
+  const a=+$('aa').value,R=acakan(12),q=(p,d)=>{const A=2*a*R()-a,C=2*R();return p[d]-A*Math.abs(C*p[d]-W[d])},C=Array.from({length:200},()=>[0,1].map(d=>PM.reduce((s,p)=>s+q(p,d),0)/3)),m=PM.reduce((s,p)=>[s[0]+p[0]/3,s[1]+p[1]/3],[0,0]);
+  $('oaa').textContent=koma(a,1);
+  $('aw').innerHTML=`<defs><clipPath id="ca"><rect width="400" height="340" rx="8"/></clipPath></defs><rect width="400" height="340" rx="8" fill="var(--wash)"/><g clip-path="url(#ca)"><g transform="translate(200 170)">`+C.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.500" fill="var(--aksen)" opacity=".45"/>`).join('')+PM.map((p,i)=>`<path d="M${W}L${p}" stroke="var(--${WP[i]})" stroke-width="1.500" stroke-dasharray="5 5"/>`).join('')+PM.map((p,i)=>`<g transform="translate(${p})">${kepala(WP[i],1.5)}<text x="20" y="6" class="b">${'αβδ'[i]}</text></g>`).join('')+`<g transform="translate(${W})">${kepala('ink',1.5)}<text y="34" class="m b">serigala</text></g></g></g>`;
+  const r=C.reduce((s,p)=>s+Math.hypot(p[0]-m[0],p[1]-m[1]),0)/200,j=Math.hypot(W[0]-m[0],W[1]-m[1]);
+  $('ah').textContent=a>1?'Menjelajah':a>.3?'Mulai merapat':'Mengepung';
+  $('as').textContent=a==0?'Tidak ada lagi unsur acak. Serigala langsung menuju titik tengah ketiga pemimpin.':`Rata-rata posisi barunya berjarak ${pc(r/j)}% dari jarak semula ke titik tengah para pemimpin. `+(a>1?'Awannya lebar, sehingga tempat yang jauh pun masih mungkin dicoba.':'Makin kecil a, makin sempit awannya.');
+}
+$('aa').oninput=aG;$('aw').onclick=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform($('aw').getScreenCTM().inverse());W=[Math.max(-184,Math.min(184,p.x-200)),Math.max(-154,Math.min(130,p.y-170))];aG()};aG();
+
+/* ---------- Jadwal A ---------- */
+const RA=acakan(3),TA=Array.from({length:420},()=>{const t=RA();return[t,(RA()*2-1)*2*(1-t)]});
+$('jl').oninput=()=>{const t=$('jl').value/100,a=2*(1-t),X=v=>40+v*350,Y=v=>120-v*52,p=a>1?1-1/a:0;$('ojl').textContent=pc(t)+'%';
+  $('jad').innerHTML=`<rect x="40" y="${Y(1)}" width="350" height="104" fill="var(--field)" opacity=".7"/><path d="M40 ${Y(2)}L390 ${Y(0)}L40 ${Y(-2)}" fill="none" stroke="var(--soft)" stroke-width="2"/>`+TA.map(([x,v])=>`<circle cx="${X(x).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="3" fill="var(--${Math.abs(v)>1?'red':'aksen'})" opacity="${Math.abs(x-t)<.05?1:.3}"/>`).join('')+`<path d="M${X(t)} 8V232" stroke="var(--ink)" stroke-width="2.500"/>`+[-2,-1,0,1,2].map(v=>`<text x="32" y="${Y(v)+5}" class="e">${String(v).replace('-','−')}</text>`).join('')+`<text x="386" y="${Y(1)+20}" class="e b" style="fill:var(--aksen)">mengepung</text><text x="386" y="${Y(1)-12}" class="e b" style="fill:var(--red)">menjelajah</text><text x="40" y="254" class="k">awal</text><text x="390" y="254" class="e k">akhir</text>`;
+  $('js').textContent=`Pada saat ini a = ${koma(a,2)}. `+(p?`Sekitar ${pc(p)}% nilai A masih mendorong serigala menjelajah.`:'Tidak ada lagi nilai A di luar pita. Kawanan hanya mengepung.')};$('jl').oninput();
+
+kuis([
+ {q:'Apa yang menentukan posisi baru seekor serigala?',a:['Rata-rata usulan alfa, beta, dan delta','Hanya posisi alfa','Tempat terbaik yang pernah ia datangi sendiri'],b:0,
+  p:['','Alfa memang yang terbaik, tetapi ia tidak memimpin sendirian.','Itu cara PSO. Serigala tidak menyimpan ingatan pribadi.'],
+  k:'Tidak seperti PSO, serigala tidak mengingat tempat terbaiknya sendiri. Ia mengikuti tiga pemimpin.'},
+ {q:'Apa akibatnya bila a sudah di bawah 1?',a:['Serigala makin sering melompat jauh','Kawanan hanya mengepung dan tidak lagi menjelajah','Alfa berhenti diperbarui'],b:1,
+  p:['Lompatan menjauh memerlukan |A| di atas 1. Berapa nilai |A| terbesar saat a di bawah 1?','','Pemimpin tetap diperbarui setiap kali ada jawaban yang lebih baik.'],
+  k:'Nilai |A| tidak mungkin lagi melebihi 1, jadi semua langkah mendekat ke daerah pemimpin.'},
+ {q:'GWO tampak sangat hebat pada soal yang jawabannya di titik nol. Apa sikap yang tepat?',a:['Langsung memakainya untuk semua masalah','Menambah jumlah serigala','Mengujinya lagi dengan jawaban yang digeser dari titik nol'],b:2,
+  p:['Hasil pada satu jenis soal belum tentu berlaku pada soal lain.','Lebih banyak serigala tidak mengubah kecenderungan rumusnya.',''],
+  k:'Rumus GWO condong ke titik nol, jadi pengujian yang adil perlu menggeser letak jawabannya.'}]);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pengantar NLP</title>
+<meta name="claude:search" content="Bab pengantar natural language processing berbahasa Indonesia untuk tingkat lanjut. Pembaca mengolah kalimatnya sendiri menjadi token dan angka, melihat contoh makna ganda dan sarkasme, membandingkan tugas NLP, dan menjalankan tokenisasi BPE langkah demi langkah. Tampilan putih bersih dengan daftar materi, ilustrasi, dan kuis.">
+<meta name="description" content="Ubah kalimatmu menjadi token dan angka, langkah demi langkah, untuk melihat cara komputer membaca bahasa.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="Simulasi AI">
+<meta property="og:title" content="Pengantar NLP">
+<meta property="og:description" content="Ubah kalimatmu menjadi token dan angka, langkah demi langkah, untuk melihat cara komputer membaca bahasa.">
+<link rel="icon" href="../aset/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../aset/gaya.css">
+</head>
+<body data-hal="nlp/1-pengantar.html">
+<main>
+
+<section class="hero"><div class="in">
+  <h1>Bagaimana komputer membaca bahasa manusia</h1>
+  <p class="lead"><i>Natural language processing</i> (NLP) adalah cabang AI yang membuat komputer mampu mengolah, memahami, dan menghasilkan bahasa manusia. Tantangan pertamanya mendasar: komputer hanya mengenal angka. Ketik sebuah kalimat, lalu ikuti perjalanannya.</p>
+  <div class="panel stack">
+    <div><label for="teks">Kalimatmu</label><input type="text" id="teks" maxlength="90" value="Film INI seruuu bgt!!! Aku nonton 2 kali"></div>
+    <div id="tahap"></div>
+    <div class="tiles" id="ban" style="min-height:66px"></div>
+    <p class="say" id="tjelas" aria-live="polite"></p>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <div>
+    <h2>NLP bekerja ke dua arah</h2>
+    <p>Arah pertama adalah <b>memahami</b> (<i>natural language understanding</i>, NLU): mengubah kalimat menjadi makna yang dapat diproses. Contohnya mengenali bahwa sebuah ulasan bernada kecewa.</p>
+    <p>Arah kedua adalah <b>menghasilkan</b> (<i>natural language generation</i>, NLG): mengubah makna atau data menjadi kalimat yang wajar. Contohnya menulis ringkasan rapat.</p>
+    <p>Chatbot memerlukan keduanya. Ia harus menangkap maksud pertanyaanmu, lalu menyusun jawabannya.</p>
+  </div>
+  <svg viewBox="0 0 420 270" role="img" aria-label="Kalimat pengguna dipahami menjadi maksud, lalu maksud diubah menjadi kalimat jawaban">
+    <defs><marker id="p1" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs>
+    <path d="M10 18h206a12 12 0 0 1 12 12v32a12 12 0 0 1-12 12H60l-16 16v-16H10a12 12 0 0 1-12-12V30a12 12 0 0 1 12-12z" fill="var(--field)"/>
+    <text x="12" y="52" class="b" style="font-size:14px">Besok Bandung hujan, nggak?</text>
+    <path d="M240 46h84q18 0 18 18v18" fill="none" stroke="var(--ink)" stroke-width="3" marker-end="url(#p1)"/>
+    <text x="285" y="32" class="m b">Memahami</text>
+    <rect x="256" y="92" width="164" height="92" rx="12" fill="var(--ink)"/>
+    <g style="font-size:14px"><text x="270" y="118" style="fill:var(--bg)">maksud: cuaca</text><text x="270" y="143" style="fill:var(--bg)">lokasi: Bandung</text><text x="270" y="168" style="fill:var(--bg)">waktu: besok</text></g>
+    <path d="M342 188v18q0 22-18 22h-78" fill="none" stroke="var(--ink)" stroke-width="3" marker-end="url(#p1)"/>
+    <text x="352" y="250" class="m b">Menghasilkan</text>
+    <path d="M10 196h206a12 12 0 0 1 12 12v40a12 12 0 0 1-12 12H10a12 12 0 0 1-12-12v-40a12 12 0 0 1 12-12z" fill="var(--wash)"/>
+    <text x="14" y="223" class="b">Kemungkinan besar hujan.</text><text x="14" y="246">Sebaiknya bawa payung.</text>
+  </svg>
+</div></section>
+
+<section class="band wash"><div class="in two top">
+  <div>
+    <h2>Mengapa bahasa sulit bagi mesin</h2>
+    <p>Bahasa pemrograman dirancang agar setiap perintah memiliki satu arti. Bahasa manusia tidak. Kita mengisi bagian yang tidak terucap dengan konteks, pengalaman, dan nada bicara. Mesin tidak memiliki semua itu sejak awal.</p>
+    <p>Pilih satu kesulitan untuk melihat contohnya.</p>
+    <div id="sulit" style="margin-top:18px"></div>
+  </div>
+  <div class="stack">
+    <p class="hasil" id="skal"></p>
+    <svg id="sgbr" viewBox="0 0 420 200" role="img" aria-label="Ilustrasi kesulitan bahasa"></svg>
+    <p id="sjelas" aria-live="polite"></p>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two top">
+  <div>
+    <h2>Satu kalimat, banyak tugas</h2>
+    <p>Istilah NLP mencakup banyak tugas yang berbeda. Masukannya sama-sama teks, tetapi bentuk keluarannya beragam: sebuah label, penanda pada kata, atau kalimat baru.</p>
+    <p>Mengenali bentuk keluaran adalah langkah pertama saat merancang sistem NLP, karena bentuk itulah yang menentukan jenis model dan data latihnya.</p>
+  </div>
+  <div class="stack">
+    <div id="tugas"></div>
+    <p style="font-size:21px;line-height:1.7" id="tkal"></p>
+    <p class="hasil" id="tout"></p>
+    <p id="tket" aria-live="polite"></p>
+  </div>
+</div></section>
+
+<section class="band field"><div class="in wide">
+  <div class="two top">
+    <div>
+      <h2>Token: potongan terkecil yang dibaca model</h2>
+      <p>Sebelum menjadi angka, teks dipotong menjadi <b>token</b>. Memotong per kata terasa alami, tetapi kosakatanya membengkak dan kata baru tidak dikenali. Memotong per huruf selalu berhasil, tetapi setiap potongan nyaris tidak bermakna.</p>
+    </div>
+    <div>
+      <p>Model modern mengambil jalan tengah, yaitu <b>subkata</b>. Salah satu caranya adalah <i>byte pair encoding</i> (BPE): mulai dari huruf, cari pasangan bersebelahan yang paling sering muncul, gabungkan, lalu ulangi.</p>
+      <p>Jalankan sendiri. Perhatikan bagaimana <i>makan</i>, <i>minum</i>, dan imbuhan muncul tanpa pernah diajari tata bahasa.</p>
+    </div>
+  </div>
+  <div class="panel stack">
+    <div class="row"><button class="main" id="bpe1">Gabungkan satu pasangan</button><button id="bpe0">Ulang dari huruf</button></div>
+    <p class="say" id="bpes" aria-live="polite"></p>
+    <div id="bpek" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px 24px"></div>
+    <div><label for="bpet">Coba potong kata yang tidak ada di data latih</label><input type="text" id="bpet" maxlength="24" value="memakan" style="max-width:320px"></div>
+    <div class="tiles" id="bpeo"></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Dari aturan buatan tangan ke model bahasa besar</h2>
+  <p>Setiap lompatan menjawab kelemahan generasi sebelumnya. Bab-bab berikutnya mengikuti urutan yang sama.</p>
+  <svg id="garis" viewBox="0 0 1000 70" role="img" aria-label="Garis waktu NLP dari 1966 sampai 2022" style="margin-top:28px"></svg>
+  <div id="era" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:26px 36px;margin-top:20px"></div>
+</div></section>
+
+<section class="band wash"><div class="in">
+  <h2>Periksa pemahamanmu</h2>
+  <div class="kuis" id="kuis"></div>
+  <p class="tutup">Tantangan: jelaskan kepada temanmu mengapa kata "tidak" sebaiknya jangan dibuang saat menganalisis sentimen.</p>
+</div></section>
+</main>
+
+<script src="../aset/situs.js"></script>
+<script>
+{
+/* ---------- Perjalanan kalimat ---------- */
+const GAUL={bgt:'banget',gak:'tidak',ga:'tidak',nggak:'tidak',tdk:'tidak',yg:'yang',dgn:'dengan',krn:'karena',jg:'juga',sdh:'sudah',udah:'sudah',bsk:'besok',gpp:'tidak apa-apa',aja:'saja'};
+const UMUM=new Set('yang dan di ke dari ini itu aku kamu saya dia ia kami kita mereka adalah pada untuk dengan juga saja sih kok ya akan'.split(' '));
+let langkah=0;
+const bersih=s=>s.toLowerCase().replace(/([a-z])\1{2,}/g,'$1').replace(/[^\p{L}\p{N}\s-]/gu,' ').split(/\s+/).filter(Boolean).map(w=>Object.hasOwn(GAUL,w)?GAUL[w]:w).join(' ');
+function jalan(){
+  const mentah=$('teks').value,b=bersih(mentah),t=b.split(' ').filter(Boolean),inti=t.filter(w=>!UMUM.has(w)),kos=[...new Set(inti)];
+  const T=(w,c='',s='')=>`<span class="tile ${c}">${esc(w)}${s!==''?`<small>${s}</small>`:''}</span>`;
+  $('ban').innerHTML=!mentah.trim()?'':[()=>T(mentah),()=>T(b||'(kosong)','hit'),()=>t.map(w=>T(w)).join(''),()=>t.map(w=>T(w,UMUM.has(w)?'off':'hit')).join(''),()=>inti.map(w=>T(w,'on',kos.indexOf(w)+1)).join('')][langkah]();
+  $('tjelas').textContent=!mentah.trim()?'Ketik sebuah kalimat terlebih dahulu.':[
+    'Inilah teks mentah. Bagi komputer, "INI" dan "ini" adalah dua hal yang berbeda, begitu pula "seru" dan "seruuu".',
+    'Huruf dikecilkan, tanda baca dihapus, huruf berulang dirapikan, dan singkatan umum dikembalikan ke bentuk lengkapnya.',
+    `Kalimat dipotong menjadi ${t.length} token. Proses ini disebut tokenisasi.`,
+    'Kata yang sangat umum (stopword) disisihkan karena jarang membedakan isi teks. Langkah ini lazim pada metode klasik, tetapi Transformer justru memakai semua kata.',
+    `Setiap kata unik mendapat nomor. Kalimatmu kini menjadi [${inti.map(w=>kos.indexOf(w)+1).join(', ')}]. Nomor ini baru sekadar identitas dan belum memuat makna. Itulah persoalan yang dibahas di bab 2.`][langkah];
+}
+$('teks').oninput=jalan;
+pilih('tahap',['Teks mentah','Bersihkan','Potong','Saring','Jadi angka'],i=>{langkah=i;jalan()},3);
+
+/* ---------- Kesulitan bahasa ---------- */
+const ular=`<path d="M22 130q22-46 46 0t46 0t40-26" fill="none" stroke="var(--leaf)" stroke-width="17" stroke-linecap="round"/><ellipse cx="160" cy="92" rx="21" ry="15" fill="var(--leaf)" transform="rotate(-24 160 92)"/><circle cx="163" cy="86" r="3" fill="var(--bg)"/><path d="M179 84l14-6m-6 3l8 6" stroke="var(--red)" stroke-width="3" fill="none"/><path d="M182 104q-9 14 0 18q9-4 0-18" fill="var(--gold)"/>`;
+const renang=`<circle cx="318" cy="86" r="17" fill="#c68a5e"/><path d="M301 84q0-18 17-18t17 16z" fill="var(--red)"/><path d="M302 112q-24-44-48-8" fill="none" stroke="#c68a5e" stroke-width="12" stroke-linecap="round"/><path d="M232 118q12-10 24 0t24 0t24 0t24 0t24 0t24 0t24 0v32H232z" fill="var(--blue)"/><path d="M232 132q12-10 24 0t24 0t24 0t24 0t24 0t24 0t24 0" fill="none" stroke="var(--bg)" stroke-width="3" opacity=".6"/>`;
+const SULIT=[
+ ['Makna ganda','Ular itu punya bisa. Aku bisa berenang.',ular+renang+'<text x="105" y="182" class="m b">bisa = racun</text><text x="316" y="182" class="m b">bisa = mampu</text>','Hurufnya sama, maknanya berbeda. Pembaca memilih arti yang tepat dari kata di sekitarnya, dan model pun harus belajar melakukan hal serupa.'],
+ ['Struktur ganda','Istri Pak Lurah yang baru itu ramah.',`<text x="58" y="106" class="m b" style="font-size:20px">Istri</text><text x="190" y="106" class="m b" style="font-size:20px">Pak Lurah</text><text x="340" y="106" class="m b" style="font-size:20px">yang baru</text><path d="M340 82Q200-10 58 80" fill="none" stroke="var(--red)" stroke-width="4"/><path d="M340 118Q265 174 190 120" fill="none" stroke="var(--blue)" stroke-width="4"/><text x="200" y="22" class="m">istrinya yang baru</text><text x="265" y="172" class="m">lurahnya yang baru</text>`,'Siapa yang baru? Kedua pembacaan sah secara tata bahasa. Yang ambigu bukan katanya, melainkan hubungan antarkata.'],
+ ['Rujukan','Budi menelepon Andi karena ia terlambat.',orang(70,54,'#ffd23f','Budi')+orang(350,54,'#4f8fe0','Andi')+`<text x="210" y="98" class="m b" style="font-size:26px">ia?</text><path d="M180 90H112M240 90h68" stroke="var(--red)" stroke-width="4" stroke-dasharray="8 7"/>`,'"Ia" bisa merujuk pada Budi atau Andi. Menentukan rujukan (coreference resolution) sering memerlukan pengetahuan tentang dunia, bukan hanya tata bahasa.'],
+ ['Sarkasme','Bagus sekali, internetnya mati lagi.',`<text x="0" y="52" class="b">Kata-katanya</text><rect x="130" y="34" width="280" height="26" rx="13" fill="var(--line)"/><rect x="130" y="34" width="226" height="26" rx="13" fill="var(--blue)"/><text x="0" y="122" class="b">Maksudnya</text><rect x="130" y="104" width="280" height="26" rx="13" fill="var(--line)"/><rect x="130" y="104" width="34" height="26" rx="13" fill="var(--red)"/><text x="130" y="166" class="k">negatif</text><text x="410" y="166" class="k" text-anchor="end">positif</text>`,'Sistem yang hanya menghitung kata positif akan tertipu oleh "bagus sekali". Penulisnya justru sedang kesal.'],
+ ['Ragam tulis','gpp, bsk aku otw jam 7an',`<path d="M14 10h188a14 14 0 0 1 14 14v26a14 14 0 0 1-14 14H40l-16 14V64H14A14 14 0 0 1 0 50V24a14 14 0 0 1 14-14z" fill="var(--field)"/><text x="18" y="43" class="b">gpp, bsk aku otw jam 7an</text><path d="M210 82v22m-9-9l9 10l9-10" stroke="var(--ink)" stroke-width="3" fill="none"/><rect x="100" y="116" width="320" height="70" rx="14" fill="var(--bg)"/><text x="118" y="146" class="b">Tidak apa-apa. Besok aku</text><text x="118" y="170" class="b">berangkat sekitar pukul tujuh.</text>`,'Singkatan, campuran bahasa, dan salah ketik adalah hal biasa dalam percakapan. Model yang hanya dilatih dengan teks baku akan kesulitan membacanya.']];
+pilih('sulit',SULIT.map(s=>s[0]),i=>{const s=SULIT[i];$('skal').textContent=s[1];$('sgbr').innerHTML=s[2];$('sjelas').textContent=s[3]});
+
+/* ---------- Tugas NLP ---------- */
+const K='Rina Wijaya membuka toko roti di Bandung pada 12 Mei dan langsung ramai pembeli.';
+const tanda=(w,l,c)=>`<mark style="background:var(--${c});color:var(--bg);padding:3px 7px;border-radius:6px;font-weight:700">${w}</mark> <small>(${l})</small>`;
+const TUGAS=[
+ ['Klasifikasi',K,'Topik: bisnis','Satu teks menghasilkan satu label. Penyaring spam di bab 6 termasuk jenis ini.'],
+ ['Penandaan entitas',`${tanda('Rina Wijaya','orang','red')} membuka toko roti di ${tanda('Bandung','lokasi','blue')} pada ${tanda('12 Mei','tanggal','leaf')} dan langsung ramai pembeli.`,'3 entitas ditemukan','Setiap token mendapat label. Disebut named entity recognition (NER), dan berguna untuk mengambil data dari dokumen.'],
+ ['Penerjemahan',K,'Rina Wijaya opened a bakery in Bandung on May 12, and it was busy right away.','Satu rangkaian kata menjadi rangkaian lain yang panjang dan urutannya boleh berbeda.'],
+ ['Peringkasan',K,'Toko roti baru Rina di Bandung langsung ramai.','Model harus memilih informasi penting, lalu menuliskannya kembali secara singkat.'],
+ ['Tanya jawab',K+' <b>Di mana tokonya?</b>','Bandung','Jawaban dapat diambil langsung dari teks, atau disusun menjadi kalimat baru.']];
+pilih('tugas',TUGAS.map(t=>t[0]),i=>{const t=TUGAS[i];$('tkal').innerHTML=t[1];$('tout').textContent=t[2];$('tket').textContent=t[3]});
+
+/* ---------- BPE ---------- */
+const KORPUS={makan:5,minum:4,makanan:3,minuman:3,dimakan:2,diminum:2};
+let urai,gab;
+const satukan=(a,[x,y])=>{const o=[];for(let i=0;i<a.length;i++)if(a[i]==x&&a[i+1]==y){o.push(x+y);i++}else o.push(a[i]);return o};
+function hitungPasangan(){const c={};for(const w in KORPUS)urai[w].forEach((t,i)=>{const n=urai[w][i+1];if(n){const k=t+' '+n;c[k]=(c[k]||0)+KORPUS[w]}});return Object.entries(c).sort((a,b)=>b[1]-a[1])[0]}
+function tampilBpe(){
+  const p=hitungPasangan(),akhir=gab[gab.length-1],baru=akhir&&akhir.join('');
+  $('bpes').textContent=(akhir?`Gabungan ke-${gab.length}: "${akhir[0]}" + "${akhir[1]}" menjadi "${baru}". `:'Semua kata masih berupa huruf. ')+(p?`Pasangan tersering berikutnya: "${p[0].replace(' ','" + "')}", muncul ${p[1]} kali.`:'Semua kata sudah utuh, tidak ada lagi yang bisa digabungkan.');
+  $('bpe1').disabled=!p;
+  $('bpek').innerHTML=Object.entries(KORPUS).map(([w,n])=>`<div><div class="note">muncul ${n} kali</div><div class="tiles" style="gap:3px">${urai[w].map(t=>`<span class="tile ${t==baru?'hit':''}" style="padding:5px 8px">${t}</span>`).join('')}</div></div>`).join('');
+  let a=[...$('bpet').value.toLowerCase().replace(/[^a-z]/g,'')];gab.forEach(g=>a=satukan(a,g));
+  $('bpeo').innerHTML=a.map(t=>`<span class="tile on">${t}</span>`).join('');
+}
+const maju=()=>{const p=hitungPasangan();if(!p)return;const g=p[0].split(' ');gab.push(g);for(const w in urai)urai[w]=satukan(urai[w],g);tampilBpe()};
+const mulai=()=>{urai=Object.fromEntries(Object.keys(KORPUS).map(w=>[w,[...w]]));gab=[];tampilBpe()};
+$('bpe1').onclick=maju;$('bpe0').onclick=mulai;$('bpet').oninput=tampilBpe;mulai();maju();maju();
+
+/* ---------- Garis waktu ---------- */
+const ERA=[[1966,'Aturan','ELIZA menjawab dengan pola kalimat buatan tangan. Tampak pintar, tetapi tidak memahami apa pun.'],[1990,'Statistik','Sejak 1990-an, peluang dihitung dari kumpulan teks besar. Bab 2 dan 6 memakai gagasan ini.'],[2013,'Vektor kata','Word2vec menempatkan kata yang mirip pada posisi berdekatan. Dibahas di bab 3.'],[2014,'Seq2seq','RNN dan LSTM dipakai untuk menerjemahkan kalimat utuh. Dibahas di bab 4.'],[2017,'Transformer','Makalah "Attention Is All You Need" mengganti urutan dengan perhatian. Dibahas di bab 5.'],[2022,'Asisten AI','ChatGPT membawa model bahasa besar berbasis Transformer ke masyarakat luas.']];
+const X=y=>40+(y-1966)/(2022-1966)*900;
+$('garis').innerHTML=`<path d="M0 16H1000" stroke="var(--ink)" stroke-width="4"/>`+ERA.map(([y])=>`<circle cx="${X(y)}" cy="16" r="10" fill="var(--red)" stroke="var(--bg)" stroke-width="3"/>`).join('')+[[1966,'1966'],[1990,'1990-an'],[2013,'2013'],[2022,'2022']].map(([y,t])=>`<text x="${X(y)}" y="58" class="m b" style="font-size:22px">${t}</text>`).join('');
+$('era').innerHTML=ERA.map(([y,t,d])=>`<div><h3>${y==1990?'1990-an':y}: ${t}</h3><p style="font-size:16px">${d}</p></div>`).join('');
+
+kuis([
+ {q:'Sistem menerima ulasan produk dan menandai setiap nama merek di dalamnya. Tugas apakah ini?',a:['Klasifikasi teks','Penandaan entitas (NER)','Peringkasan'],b:1,
+  p:['Klasifikasi memberi satu label untuk seluruh teks. Di sini yang ditandai adalah kata tertentu.','','Peringkasan menghasilkan teks baru yang lebih pendek.'],
+  k:'Keluarannya berupa label pada kata tertentu, bukan satu label untuk seluruh teks.'},
+ {q:'Mengapa model modern memilih token subkata?',a:['Agar kata baru tetap bisa dipecah menjadi potongan yang dikenal','Agar setiap kata selalu menjadi satu token','Agar tanda baca bisa dibuang'],b:0,
+  p:['','Itu token kata. Subkata boleh memecah satu kata menjadi beberapa bagian.','Tanda baca tetap bisa menjadi token. Pikirkan kata yang belum pernah dilihat model.'],
+  k:'Kosakata tetap terkendali, sementara kata yang belum pernah dilihat masih dapat diuraikan.'},
+ {q:'Kata "seru" mendapat nomor 2 dan "nonton" nomor 4. Apa artinya?',a:['"nonton" dua kali lebih penting','Kedua kata bermakna mirip','Tidak ada, nomornya hanya identitas'],b:2,
+  p:['Nomor 4 tidak berarti dua kali nomor 2. Bayangkan nomor absen siswa.','Nomor yang berdekatan tidak berarti maknanya dekat. Bayangkan nomor absen siswa.',''],
+  k:'Nomor kosakata tidak memuat besaran maupun makna. Karena itu kita memerlukan representasi yang lebih baik.'}]);
+}
+</script>
+</body>
+</html>

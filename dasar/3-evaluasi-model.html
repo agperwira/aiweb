@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Evaluasi model</title>
+<meta name="claude:search" content="Materi evaluasi model machine learning dan deep learning berbahasa Indonesia, termasuk overfitting dan underfitting. Pembaca mengubah kerumitan model dan melihat kesalahan latih serta validasi, membaca kurva pelatihan, membagi data, menjalankan validasi silang, dan mengatur ambang pada kurva ROC. Tampilan putih bersih dengan daftar materi dan kuis.">
+<meta name="description" content="Lihat bedanya memahami dan menghafal. Coba overfitting, validasi silang, dan kurva ROC secara langsung.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="Simulasi AI">
+<meta property="og:title" content="Evaluasi model">
+<meta property="og:description" content="Lihat bedanya memahami dan menghafal. Coba overfitting, validasi silang, dan kurva ROC secara langsung.">
+<link rel="icon" href="../aset/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../aset/gaya.css">
+</head>
+<body data-hal="dasar/3-evaluasi-model.html">
+<main>
+
+<section class="hero"><div class="in">
+  <h1>Model yang baik memahami, bukan menghafal</h1>
+  <p class="lead">Model dinilai dari jawabannya pada data yang belum pernah dilihat. Ubah kerumitan model di bawah ini. Terlalu sederhana membuatnya <i>underfit</i>, terlalu rumit membuatnya <i>overfit</i>.</p>
+  <div class="panel two">
+    <svg id="fit" viewBox="0 0 460 350" role="img" aria-label="Hubungan jam belajar dan nilai beserta kurva model"></svg>
+    <div class="stack">
+      <p class="hasil" id="fh"></p><p class="say" id="fs" aria-live="polite"></p>
+      <div><label for="fd">Kerumitan model (derajat) <output id="ofd"></output></label><input type="range" id="fd" min="1" max="11" value="10"></div>
+      <div class="bars" id="fb"></div>
+      <div class="row"><button class="main" id="futama">Cari yang terbaik</button></div>
+      <p class="note">Titik biru dipakai untuk melatih. Kotak merah adalah data validasi: tidak ikut dilatihkan, dan dipakai untuk memilih kerumitan yang pas. Kesalahan diukur dalam poin nilai (RMSE). Data ini contoh.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in wide">
+  <div><h2>Tiga siswa, tiga cara belajar</h2><p>Bayangkan tiga siswa yang bersiap menghadapi ujian dengan soal latihan yang sama.</p></div>
+  <div id="sis" class="kolom"></div>
+</div></section>
+
+<section class="band wash"><div class="in two">
+  <svg id="kur" viewBox="0 0 460 320" role="img" aria-label="Kesalahan latih dan validasi menurut kerumitan model"></svg>
+  <div>
+    <h2>Kesalahan latih selalu tampak membaik</h2>
+    <p>Grafik ini merangkum semua derajat pada simulasi di atas. Makin rumit modelnya, makin kecil kesalahan pada data latih. Pada data validasi, kesalahannya turun lalu naik lagi.</p>
+    <p>Titik terendah pada garis merah adalah keseimbangan yang dicari. Di sebelah kirinya model terlalu kaku (<i>bias</i> tinggi). Di sebelah kanannya model terlalu peka terhadap kebetulan dalam data latih (<i>variance</i> tinggi).</p>
+    <p class="note">Garis tegak mengikuti derajat yang sedang kamu pilih di atas.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Mengenali gejala dan memilih obatnya</h2>
+  <p>Bandingkan kesalahan pada data latih dan data validasi. Selisih keduanya adalah petunjuk utama.</p>
+  <table class="stackt" style="margin-top:18px">
+    <thead><tr><th>Keadaan</th><th>Kesalahan latih</th><th>Kesalahan validasi</th><th>Yang dapat dicoba</th></tr></thead>
+    <tbody>
+    <tr><td>Underfit</td><td data-l="Kesalahan latih">Tinggi</td><td data-l="Kesalahan validasi">Tinggi</td><td data-l="Yang dapat dicoba">Model yang lebih mampu, fitur yang lebih baik, pelatihan lebih lama, atau regularisasi dikurangi</td></tr>
+    <tr><td>Seimbang</td><td data-l="Kesalahan latih">Rendah</td><td data-l="Kesalahan validasi">Rendah, sedikit di atas latih</td><td data-l="Yang dapat dicoba">Pertahankan, lalu periksa sekali pada data uji</td></tr>
+    <tr><td>Overfit</td><td data-l="Kesalahan latih">Sangat rendah</td><td data-l="Kesalahan validasi">Jauh lebih tinggi</td><td data-l="Yang dapat dicoba">Tambah data, sederhanakan model, pakai regularisasi, dropout, atau early stopping</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section class="band wash"><div class="in wide">
+  <div class="two top">
+    <h2>Overfitting pada deep learning terlihat dari kurvanya</h2>
+    <div><p>Neural network memiliki banyak bobot, sehingga mudah menghafal. Karena itu, loss latih dan validasi dipantau di setiap epoch. Saat loss validasi mulai naik sementara loss latih terus turun, jaringan sedang menghafal.</p>
+    <p>Ketiga kurva ini berasal dari jaringan 24 neuron yang dilatih langsung di perangkatmu.</p></div>
+  </div>
+  <div class="panel stack">
+    <div id="dlp"></div>
+    <svg id="dlg" viewBox="0 0 900 340" role="img" aria-label="Kurva loss latih dan validasi"></svg>
+    <p class="hasil" id="dlh"></p><p id="dls" aria-live="polite"></p>
+  </div>
+  <div class="kolom">
+    <div><h3>Early stopping</h3><p>Hentikan pelatihan saat loss validasi tidak lagi membaik, lalu pakai bobot terbaik.</p></div>
+    <div><h3>Weight decay (L2)</h3><p>Bobot besar diberi hukuman, sehingga kurvanya lebih halus.</p></div>
+    <div><h3>Dropout</h3><p>Sebagian neuron dimatikan secara acak saat latihan agar jaringan tidak bergantung pada segelintir neuron.</p></div>
+    <div><h3>Augmentasi data</h3><p>Data diperbanyak dengan variasi yang wajar, misalnya gambar diputar sedikit.</p></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <div>
+    <h2>Bagi data sebelum mulai melatih</h2>
+    <ul class="isi"><li><b>Data latih</b> dipakai untuk belajar, seperti soal latihan.</li><li><b>Data validasi</b> dipakai untuk memilih model dan pengaturannya, seperti uji coba.</li><li><b>Data uji</b> dipakai sekali di akhir, seperti ujian sesungguhnya.</li></ul>
+    <p>Bila data uji ikut memengaruhi keputusan, nilainya tidak lagi jujur. Kesalahan ini disebut <b>kebocoran data</b> (<i>data leakage</i>). Contoh yang sering terjadi: menghitung rata-rata seluruh data untuk normalisasi sebelum data dibagi.</p>
+  </div>
+  <div class="stack">
+    <svg id="bag" viewBox="0 0 460 236" role="img" aria-label="Pembagian seratus data"></svg>
+    <div><label for="bp">Porsi data latih <output id="obp"></output></label><input type="range" id="bp" min="40" max="96" step="2" value="70"></div>
+    <p id="bgs" aria-live="polite"></p>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in two">
+  <div class="stack">
+    <div id="cvp"></div>
+    <svg id="cv" viewBox="0 0 460 262" role="img" aria-label="Validasi silang lima lipatan"></svg>
+    <p class="hasil" id="cvh"></p>
+  </div>
+  <div>
+    <h2>Validasi silang: setiap data mendapat giliran</h2>
+    <p>Pada data kecil, hasil satu kali pembagian bisa kebetulan. <i>K-fold cross-validation</i> membagi data menjadi beberapa lipatan. Setiap lipatan bergiliran menjadi data validasi, lalu nilainya dirata-ratakan.</p>
+    <p>Perhatikan juga sebarannya. Bila nilai antarlipatan sangat berbeda, model belum stabil.</p>
+    <p id="cvs" aria-live="polite"></p>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <div>
+    <h2>Ukuran untuk regresi</h2>
+    <ul class="isi"><li><b>MAE</b>: rata-rata besar kesalahan. Mudah dijelaskan kepada siapa pun.</li><li><b>RMSE</b>: kesalahan dikuadratkan dulu, sehingga kesalahan besar dihukum lebih berat.</li><li><b>R²</b>: seberapa jauh model lebih baik daripada selalu menebak nilai rata-rata. Nilai 1 berarti sempurna, dan 0 berarti tidak lebih baik.</li></ul>
+    <p>Perbesar kesalahan pada kamar terakhir, lalu bandingkan reaksi MAE dan RMSE.</p>
+  </div>
+  <div class="stack">
+    <svg id="rg" viewBox="0 0 460 250" role="img" aria-label="Kesalahan taksiran enam kamar"></svg>
+    <div><label for="ro">Kesalahan pada kamar ke-6 <output id="oro"></output></label><input type="range" id="ro" min="0" max="600" step="10" value="50"></div>
+    <div class="bars" id="rm"></div>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in wide">
+  <div class="two top">
+    <h2>Ukuran untuk klasifikasi</h2>
+    <div><p>Sebuah tes memberi skor 0 sampai 100% kepada 200 orang, dan 80 di antaranya memang sakit. Geser ambangnya. Menangkap lebih banyak orang sakit berarti juga salah menuduh lebih banyak orang sehat.</p>
+    <p class="note">Data ini simulasi untuk belajar, bukan alat pemeriksaan kesehatan.</p></div>
+  </div>
+  <div class="panel stack">
+    <div class="two top">
+      <div class="stack">
+        <svg id="hs" viewBox="0 0 460 270" role="img" aria-label="Sebaran skor orang sakit dan sehat"></svg>
+        <div><label for="th">Ambang <output id="oth"></output></label><input type="range" id="th" min="2" max="98" value="50"></div>
+        <table id="cm"></table>
+      </div>
+      <div class="stack">
+        <svg id="roc" viewBox="0 0 460 350" role="img" aria-label="Kurva ROC"></svg>
+        <div class="bars" id="cmb"></div>
+      </div>
+    </div>
+    <p id="cms" aria-live="polite"></p>
+    <p><b>Kurva ROC</b> menggambarkan semua kemungkinan ambang sekaligus. Luas di bawahnya disebut <b>AUC</b>. Nilai 1 berarti sempurna, sedangkan 0,5 setara dengan menebak secara acak.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Memilih ukuran yang sesuai</h2>
+  <table class="stackt" style="margin-top:18px">
+    <thead><tr><th>Situasi</th><th>Utamakan</th><th>Alasannya</th></tr></thead>
+    <tbody>
+    <tr><td>Penyaringan penyakit</td><td data-l="Utamakan">Recall</td><td data-l="Alasannya">Melewatkan orang sakit berakibat fatal</td></tr>
+    <tr><td>Penyaring spam</td><td data-l="Utamakan">Presisi</td><td data-l="Alasannya">Pesan penting jangan sampai terbuang</td></tr>
+    <tr><td>Data timpang, misalnya penipuan</td><td data-l="Utamakan">F1, presisi, dan recall</td><td data-l="Alasannya">Akurasi mudah menipu bila satu kelas sangat sedikit</td></tr>
+    <tr><td>Kelas seimbang dan kesalahan setara</td><td data-l="Utamakan">Akurasi</td><td data-l="Alasannya">Sederhana dan mudah dijelaskan</td></tr>
+    <tr><td>Menaksir harga atau waktu</td><td data-l="Utamakan">MAE atau RMSE</td><td data-l="Alasannya">Pilih RMSE bila kesalahan besar sangat merugikan</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:18px">Contoh penerapan presisi dan recall pada teks tersedia di bab <a href="../nlp/6-spam-classifier.html">Spam classifier</a>.</p>
+</div></section>
+
+<section class="band wash"><div class="in two top">
+  <div>
+    <h2>Menemukan overfitting dengan Python</h2>
+    <p>Kode ini mencoba beberapa derajat dan membandingkan kesalahan latih dengan kesalahan validasi silang. Cari derajat dengan kesalahan validasi terkecil.</p>
+    <button data-salin="kode" style="margin-top:18px">Salin kode</button>
+  </div>
+<pre id="kode"><span class="c"># pip install scikit-learn</span>
+import numpy as np
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import KFold, cross_validate
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import PolynomialFeatures, StandardScaler
+
+rng = np.random.default_rng(1)
+jam = rng.uniform(0, 20, 28).reshape(-1, 1)
+nilai = 48 + 5.6 * jam[:, 0] - 0.19 * jam[:, 0]**2 + rng.normal(0, 5, 28)
+
+lipatan = KFold(5, shuffle=True, random_state=0)
+for derajat in [1, 2, 5, 9]:
+    model = make_pipeline(StandardScaler(),
+                          PolynomialFeatures(derajat), LinearRegression())
+    skor = cross_validate(model, jam, nilai, cv=lipatan,
+                          scoring="neg_root_mean_squared_error",
+                          return_train_score=True)
+    latih = -skor["train_score"].mean()
+    validasi = -skor["test_score"].mean()
+    print(f"derajat {derajat}: latih {latih:.1f}, validasi {validasi:.1f}")</pre>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Periksa pemahamanmu</h2>
+  <div class="kuis" id="kuis"></div>
+  <p class="tutup"><b>Tantangan:</b> jelaskan overfit dan underfit kepada temanmu dengan contoh selain ujian sekolah.</p>
+</div></section>
+</main>
+
+<script src="../aset/situs.js"></script>
+<script>
+{
+/* ---------- Data jam belajar dan nilai ---------- */
+const RD=acakan(78),asli=x=>48+5.6*x-.19*x*x,buat=n=>Array.from({length:n},(_,i)=>{const x=+(20*(i+.15+.7*RD())/n).toFixed(1);return[x,+Math.min(100,Math.max(20,asli(x)+normal(RD)*5)).toFixed(0)]});
+const LT=buat(14),UJ=buat(14);
+/* Regresi polinomial dengan basis Chebyshev supaya stabil pada derajat tinggi */
+const cheb=(x,d)=>{const z=x/10-1,t=[1,z];for(let i=2;i<=d;i++)t.push(2*z*t[i-1]-t[i-2]);return t.slice(0,d+1)};
+function cocok(P,d){
+  const n=d+1,A=Array.from({length:n},()=>Array(n+1).fill(0));
+  for(const[x,y]of P){const t=cheb(x,d);for(let i=0;i<n;i++){for(let j=0;j<n;j++)A[i][j]+=t[i]*t[j];A[i][n]+=t[i]*y}}
+  for(let i=0;i<n;i++)A[i][i]+=1e-7;
+  for(let i=0;i<n;i++){let p=i;for(let r=i;r<n;r++)if(Math.abs(A[r][i])>Math.abs(A[p][i]))p=r;[A[i],A[p]]=[A[p],A[i]];for(let r=0;r<n;r++)if(r!=i){const m=A[r][i]/A[i][i];for(let c=i;c<=n;c++)A[r][c]-=m*A[i][c]}}
+  return A.map((r,i)=>r[n]/r[i]);
+}
+const tebak=(w,x)=>cheb(x,w.length-1).reduce((s,t,i)=>s+t*w[i],0),rmse=(w,P)=>Math.sqrt(P.reduce((s,[x,y])=>s+(tebak(w,x)-y)**2,0)/P.length);
+const MD=Array.from({length:11},(_,i)=>{const w=cocok(LT,i+1);return{w,l:rmse(w,LT),u:rmse(w,UJ)}}),BAIK=MD.reduce((b,m,i)=>m.u<MD[b].u?i:b,0);
+function fit(){
+  const d=+$('fd').value,m=MD[d-1],X=v=>44+v*20.3,Y=v=>300-(v-30)*3.9,st=d==1?0:m.u>MD[BAIK].u*1.2?2:1;
+  $('ofd').textContent=d;let p='';for(let v=0;v<=20.01;v+=.1)p+=`${p?'L':'M'}${X(v).toFixed(1)} ${Math.max(-900,Math.min(1200,Y(tebak(m.w,v)))).toFixed(1)}`;
+  $('fit').innerHTML=`<defs><clipPath id="cf"><rect x="44" y="10" width="410" height="290"/></clipPath></defs>`+[40,60,80,100].map(v=>`<path d="M44 ${Y(v)}H454" stroke="var(--line)"/><text x="36" y="${Y(v)+5}" class="e">${v}</text>`).join('')+[0,5,10,15,20].map(v=>`<text x="${X(v)}" y="320" class="m">${v}</text>`).join('')+`<text x="250" y="344" class="m k">jam belajar per minggu</text><text x="44" y="8" class="k">nilai ujian</text><path d="M44 300H454" stroke="var(--ink)" stroke-width="1.500"/><path d="${p}" fill="none" stroke="var(--ink)" stroke-width="3.500" clip-path="url(#cf)"/>`+LT.map(([x,y])=>`<circle cx="${X(x)}" cy="${Y(y)}" r="7" fill="var(--blue)" stroke="var(--bg)" stroke-width="2"/>`).join('')+UJ.map(([x,y])=>`<rect x="${X(x)-6}" y="${Y(y)-6}" width="12" height="12" fill="var(--red)" stroke="var(--bg)" stroke-width="2"/>`).join('');
+  $('fh').textContent=['Underfit: terlalu sederhana','Seimbang','Overfit: mulai menghafal'][st];
+  $('fs').textContent=['Garis lurus tidak mampu mengikuti lengkungan data. Kesalahannya besar, baik pada data latih maupun data validasi.','Kurvanya mengikuti pola umum tanpa mengejar setiap titik.','Kurvanya berbelok demi mengejar titik biru, tetapi meleset jauh dari kotak merah.'][st];
+  $('fb').innerHTML=batang([['Kesalahan latih',m.l/20,koma(m.l,1),'blue'],['Kesalahan validasi',m.u/20,koma(m.u,1),'red']]);
+  kurva(d);
+}
+function kurva(d){
+  const X=v=>50+(v-1)*39,Y=v=>262-v/18*240,g=k=>MD.map((m,i)=>`${i?'L':'M'}${X(i+1)} ${Y(m[k])}`).join('');
+  $('kur').innerHTML=[0,5,10,15].map(v=>`<path d="M44 ${Y(v)}H450" stroke="var(--line)"/><text x="34" y="${Y(v)+5}" class="e">${v}</text>`).join('')+`<path d="M${X(d)} 14V262" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 5"/><path d="${g('l')}" fill="none" stroke="var(--blue)" stroke-width="4" stroke-linejoin="round"/><path d="${g('u')}" fill="none" stroke="var(--red)" stroke-width="4" stroke-linejoin="round"/><circle cx="${X(d)}" cy="${Y(MD[d-1].l)}" r="7" fill="var(--blue)"/><circle cx="${X(d)}" cy="${Y(MD[d-1].u)}" r="7" fill="var(--red)"/><text x="${X(6)}" y="${Y(MD[5].u)-14}" class="m b" style="fill:var(--red)">validasi</text><text x="${X(6)}" y="${Y(MD[5].l)+24}" class="m b" style="fill:var(--blue)">latih</text>`+[1,3,5,7,9,11].map(v=>`<text x="${X(v)}" y="284" class="m">${v}</text>`).join('')+`<text x="246" y="310" class="m k">derajat kerumitan</text><text x="44" y="8" class="k">kesalahan (poin nilai)</text>`;
+}
+$('fd').oninput=fit;$('futama').onclick=()=>{$('fd').value=BAIK+1;fit()};fit();
+
+/* ---------- Tiga siswa ---------- */
+const lbr=(x,y,n)=>`<rect x="${x}" y="${y}" width="58" height="72" rx="4" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><path d="M${x+10} ${y+16}h38M${x+10} ${y+28}h38M${x+10} ${y+40}h24" stroke="var(--line)" stroke-width="4"/><text x="${x+29}" y="${y+64}" class="m b" style="font-size:17px;fill:var(--${n<70?'red':'leaf'})">${n}</text>`;
+$('sis').innerHTML=[['Underfit','#8fa3b5',50,48,'Belum memahami materi. Nilai latihannya rendah, dan nilai ujiannya pun rendah.'],['Seimbang','#4f8fe0',90,87,'Memahami konsepnya. Soal baru dengan angka berbeda tetap dapat dikerjakan.'],['Overfit','#d96a4f',100,52,'Menghafal kunci jawaban. Latihannya sempurna, tetapi ia bingung saat soalnya diganti.']].map(([t,c,a,b,d])=>`<div><svg viewBox="0 0 260 140" role="img" aria-label="${t}: nilai latihan ${a}, nilai ujian ${b}" style="max-width:300px">${orang(40,42,c)}${lbr(100,36,a)}${lbr(188,36,b)}<text x="129" y="26" class="m" style="font-size:14px">latihan</text><text x="217" y="26" class="m" style="font-size:14px">ujian</text></svg><h3 style="margin-top:6px">${t}</h3><p>${d}</p></div>`).join('');
+
+/* ---------- Kurva pelatihan neural network 1-24-1 ---------- */
+function jaringan(N,wd){
+  const R=acakan(5),H=24,E=3000,f=x=>.9-1.5*x*x+.6*x,mk=n=>Array.from({length:n},()=>{const x=R()*2-1;return[x,f(x)+normal(R)*.28]}),V=mk(60),L=mk(N),K=3*H+1,p=Array.from({length:K},(_,i)=>i<2*H?normal(R)*(i%2?3:4):normal(R)*.15),m=Array(K).fill(0),v=Array(K).fill(0);
+  const o=x=>{let s=p[3*H];for(let i=0;i<H;i++)s+=p[2*H+i]*Math.tanh(p[2*i]*x+p[2*i+1]);return s},ms=P=>P.reduce((s,[x,y])=>s+(o(x)-y)**2,0)/P.length,h=[];
+  for(let e=0;e<=E;e++){
+    if(e%20==0)h.push([ms(L),ms(V)]);const G=Array(K).fill(0);
+    for(const[x,y]of L){const d=2*(o(x)-y)/N;G[3*H]+=d;for(let i=0;i<H;i++){const a=Math.tanh(p[2*i]*x+p[2*i+1]);G[2*H+i]+=d*a;const q=d*p[2*H+i]*(1-a*a);G[2*i]+=q*x;G[2*i+1]+=q}}
+    for(let i=0;i<K;i++){m[i]=.9*m[i]+.1*G[i];v[i]=.999*v[i]+.001*G[i]**2;p[i]-=.01*(m[i]/(1-.9**(e+1))/(Math.sqrt(v[i]/(1-.999**(e+1)))+1e-8)+wd*p[i])}
+  }return h;
+}
+const simpan={},DL=[['Tanpa pencegahan',14,0],['Weight decay',14,.15],['Data lebih banyak',80,0]];
+pilih('dlp',DL.map(d=>d[0]),i=>{
+  const h=simpan[i]??=jaringan(DL[i][1],DL[i][2]),v=h.map(q=>q[1]),mi=v.indexOf(Math.min(...v)),kc=innerWidth<=600,LB=kc?460:900,X=k=>50+k/150*(LB-64),Y=y=>290-Math.min(.62,y)/.6*270,g=j=>h.map((q,k)=>`${k?'L':'M'}${X(k).toFixed(1)} ${Y(q[j]).toFixed(1)}`).join(''),ak=h[150],fz=kc?17:19;
+  $('dlg').setAttribute('viewBox',`0 0 ${LB} 340`);
+  $('dlg').innerHTML=`<style>#dlg text{font-size:${fz}px}</style>`+[0,.2,.4,.6].map(y=>`<path d="M50 ${Y(y)}H${LB-14}" stroke="var(--line)"/><text x="42" y="${Y(y)+6}" class="e">${koma(y,1)}</text>`).join('')+`<path d="M${X(mi)} 14V290" stroke="var(--ink)" stroke-width="2" stroke-dasharray="7 6"/><path d="${g(0)}" fill="none" stroke="var(--blue)" stroke-width="3.500"/><path d="${g(1)}" fill="none" stroke="var(--red)" stroke-width="3.500"/><circle cx="${X(mi)}" cy="${Y(v[mi])}" r="8" fill="var(--red)"/><text x="${X(mi)+(mi>110?-10:10)}" y="30" class="${mi>110?'e':''}">terbaik, epoch ${mi*20}</text>`+[0,1000,2000,3000].map(e=>`<text x="${X(e/20)}" y="314" class="${e==3000?'e':'m'}">${e.toLocaleString('id')}</text>`).join('')+`<text x="${LB-16}" y="${Y(ak[1])+(ak[1]>ak[0]?-12:24)}" class="e b" style="fill:var(--red)">validasi</text><text x="${LB-16}" y="${Y(ak[0])+(ak[0]<.06?-26:ak[1]>ak[0]?22:-12)}" class="e b" style="fill:var(--blue)">latih</text><text x="${LB/2}" y="337" class="m k">epoch</text>`;
+  $('dlh').textContent=`Loss akhir: latih ${koma(ak[0])}, validasi ${koma(ak[1])}`;
+  $('dls').textContent=['Dengan 14 data saja, loss latih mendekati nol sementara validasi memburuk. Berhenti di garis tegak memberi hasil jauh lebih baik. Itulah gagasan early stopping.','Hukuman pada bobot besar menahan jaringan agar tidak mengejar setiap titik. Selisih kedua kurva mengecil.','Dengan 80 data, menghafal menjadi sulit. Kedua kurva berjalan berdampingan. Menambah data yang baik sering menjadi obat paling ampuh.'][i];
+});
+
+/* ---------- Pembagian data ---------- */
+function bagi(){
+  const l=+$('bp').value,v=(100-l)/2;$('obp').textContent=l+'%';
+  $('bag').innerHTML=Array.from({length:100},(_,k)=>`<rect x="${k%20*23}" y="${Math.floor(k/20)*36}" width="19" height="30" rx="4" fill="var(--${k<l?'blue':k<l+v?'gold':'red'})"/>`).join('')+[['blue',l+' latih'],['gold',v+' validasi'],['red',v+' uji']].map(([c,t],i)=>`<rect x="${i*150}" y="202" width="16" height="16" rx="3" fill="var(--${c})"/><text x="${i*150+24}" y="216">${t}</text>`).join('');
+  $('bgs').textContent=l<55?'Data latihnya sedikit, sehingga model kekurangan bahan belajar.':l>86?'Data ujinya terlalu sedikit. Satu jawaban salah saja sudah sangat mengubah nilai, jadi hasilnya kurang dapat dipercaya. Porsi sekecil ini hanya wajar bila datanya sangat besar.':'Pembagian ini lazim untuk data berukuran kecil sampai sedang.';
+}
+$('bp').oninput=bagi;bagi();
+
+/* ---------- Validasi silang ---------- */
+const SEM=[...LT,...UJ],RC=acakan(3),ur=SEM.map((_,i)=>[RC(),i]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]),CD=[1,2,6,10];
+pilih('cvp',CD.map(d=>'Derajat '+d),i=>{
+  const s=[0,1,2,3,4].map(k=>{const u=ur.filter((_,j)=>j%5==k).map(j=>SEM[j]),l=ur.filter((_,j)=>j%5!=k).map(j=>SEM[j]);return rmse(cocok(l,CD[i]),u)}),r=s.reduce((a,b)=>a+b,0)/5;
+  $('cv').innerHTML=s.map((v,k)=>`<text x="0" y="${52+k*44}">Putaran ${k+1}</text>`+[0,1,2,3,4].map(j=>`<rect x="${90+j*56}" y="${30+k*44}" width="52" height="34" rx="5" fill="var(--${j==k?'red':'field'})"/>`).join('')+`<text x="450" y="${52+k*44}" class="e b">${koma(v,1)}</text>`).join('')+'<rect x="90" y="4" width="14" height="14" rx="3" fill="var(--red)"/><text x="110" y="16" class="k">lipatan validasi</text><text x="450" y="16" class="e k">kesalahan</text>';
+  $('cvh').textContent=`Rata-rata ${koma(r,1)}, antara ${koma(Math.min(...s),1)} dan ${koma(Math.max(...s),1)}`;
+  $('cvs').textContent=['Rata-ratanya tinggi karena garis lurus terlalu kaku. Ini tanda underfit.','Rata-ratanya paling rendah di antara empat pilihan ini, jadi derajat 2 yang dipilih.','Rata-ratanya naik lagi dibandingkan derajat 2. Kerumitan tambahan tidak membantu.','Rata-ratanya kembali setinggi derajat 1, kali ini karena overfit.'][i];
+},1);
+
+/* ---------- Ukuran regresi ---------- */
+const HR=[900,1100,1250,1400,1600,1850],KE=[50,-80,30,-60,40];
+function ureg(){
+  const o=+$('ro').value,e=[...KE,o],mae=e.reduce((s,v)=>s+Math.abs(v),0)/6,rm=Math.sqrt(e.reduce((s,v)=>s+v*v,0)/6),rt=HR.reduce((a,b)=>a+b)/6,r2=1-e.reduce((s,v)=>s+v*v,0)/HR.reduce((s,v)=>s+(v-rt)**2,0),Y=v=>178-v*.27;
+  $('oro').textContent=`Rp ${o} ribu`;
+  $('rg').innerHTML=`<path d="M10 178H450" stroke="var(--ink)" stroke-width="1.500"/>`+e.map((v,i)=>`<rect x="${26+i*73}" y="${Math.min(178,Y(v))}" width="44" height="${Math.max(2,Math.abs(v)*.27)}" rx="4" fill="var(--${i==5?'red':'blue'})"/><text x="${48+i*73}" y="${v<0?Y(v)+16:Y(v)-7}" class="m">${v>0?'+':''}${koma(v,0)}</text><text x="${48+i*73}" y="240" class="m k">ke-${i+1}</text>`).join('');
+  $('rm').innerHTML=batang([['MAE',mae/280,`Rp ${Math.round(mae)} ribu`,'blue'],['RMSE',rm/280,`Rp ${Math.round(rm)} ribu`,'red'],['R²',r2,koma(r2),'gold']]);
+}
+$('ro').oninput=ureg;ureg();
+
+/* ---------- Klasifikasi dan ROC ---------- */
+const RS=acakan(21),jp=v=>Math.max(.01,Math.min(.99,v)),SK=[...Array.from({length:80},()=>[jp(.62+normal(RS)*.14),1]),...Array.from({length:120},()=>[jp(.36+normal(RS)*.14),0])];
+const hit=a=>{const n=(y,z)=>SK.filter(s=>s[1]==y&&(s[0]>=a)==z).length;return{tp:n(1,true),fn:n(1,false),fp:n(0,true),tn:n(0,false)}};
+const RO=Array.from({length:201},(_,i)=>{const h=hit(1.0001-i/200*1.0001);return[h.fp/120,h.tp/80]}),AUC=RO.slice(1).reduce((s,p,i)=>s+(p[0]-RO[i][0])*(p[1]+RO[i][1])/2,0);
+function klas(){
+  const a=$('th').value/100,h=hit(a),X=v=>20+v*420,B=y=>Array.from({length:20},(_,i)=>SK.filter(s=>s[1]==y&&Math.min(19,Math.floor(s[0]*20))==i).length);$('oth').textContent=pc(a)+'%';
+  $('hs').innerHTML=`<rect x="${X(a)}" y="6" width="${440-X(a)}" height="226" fill="var(--field)" opacity=".6"/>`+B(1).map((n,i)=>n?`<rect x="${X(i/20)+1}" y="${118-n*5}" width="19" height="${n*5}" fill="var(--red)"/>`:'').join('')+B(0).map((n,i)=>n?`<rect x="${X(i/20)+1}" y="120" width="19" height="${n*5}" fill="var(--blue)"/>`:'').join('')+`<path d="M20 119H440" stroke="var(--ink)" stroke-width="2"/><path d="M${X(a)} 0V238" stroke="var(--ink)" stroke-width="3"/><text x="20" y="40" class="b" style="fill:var(--red)">sakit</text><text x="${a>.75?20:440}" y="222" class="b ${a>.75?'':'e'}" style="fill:var(--blue)">sehat</text><text x="20" y="262" class="k">skor rendah</text><text x="440" y="262" class="e k">skor tinggi</text>`;
+  const sel=(v,t,c)=>`<td class="n" style="background:color-mix(in srgb,var(--${c}) 14%,var(--bg))"><b style="font-size:23px">${v}</b><br><span style="font-size:14px;font-weight:400">${t}</span></td>`;
+  $('cm').innerHTML=`<thead><tr><th></th><th class="n">Dinyatakan sakit</th><th class="n">Dinyatakan sehat</th></tr></thead><tbody><tr><th>Sakit</th>${sel(h.tp,'true positive','leaf')}${sel(h.fn,'false negative','red')}</tr><tr><th>Sehat</th>${sel(h.fp,'false positive','red')}${sel(h.tn,'true negative','leaf')}</tr></tbody>`;
+  const pr=h.tp+h.fp?h.tp/(h.tp+h.fp):0,rc=h.tp/80,ac=(h.tp+h.tn)/200,f=pr+rc?2*pr*rc/(pr+rc):0;
+  $('cmb').innerHTML=batang([['Akurasi',ac,pc(ac)+'%','ink'],['Presisi',pr,h.tp+h.fp?pc(pr)+'%':'tidak ada','blue'],['Recall',rc,pc(rc)+'%','red'],['F1',f,pc(f)+'%','gold']]);
+  const U=v=>64+v*380,W=v=>292-v*280;
+  $('roc').innerHTML=`<path d="M${RO.map(p=>`${U(p[0])} ${W(p[1])}`).join('L')}L${U(1)} ${W(0)}L${U(0)} ${W(0)}z" fill="var(--field)" opacity=".6"/><path d="M64 292L444 12" stroke="var(--soft)" stroke-width="2" stroke-dasharray="6 6"/><path d="M${RO.map(p=>`${U(p[0])} ${W(p[1])}`).join('L')}" fill="none" stroke="var(--aksen)" stroke-width="4" stroke-linejoin="round"/><path d="M64 12V292H444" fill="none" stroke="var(--ink)" stroke-width="1.500"/><circle cx="${U(h.fp/120)}" cy="${W(rc)}" r="9" fill="var(--red)" stroke="var(--bg)" stroke-width="2"/><text x="270" y="230" class="m b" style="font-size:20px">AUC ${koma(AUC)}</text>`+[0,.5,1].map(v=>`<text x="54" y="${W(v)+5}" class="e">${pc(v)}%</text><text x="${U(v)}" y="312" class="${v==1?'e':'m'}">${pc(v)}%</text>`).join('')+`<text x="254" y="342" class="m k">orang sehat yang salah dituduh</text><text transform="translate(10 152) rotate(-90)" class="m k">orang sakit yang tertangkap</text>`;
+  $('cms').textContent=`Dari 80 orang sakit, ${h.tp} tertangkap dan ${h.fn} terlewat. Dari 120 orang sehat, ${h.fp} salah dinyatakan sakit.`;
+}
+$('th').oninput=klas;klas();
+
+kuis([
+ {q:'Akurasi latih 99%, akurasi validasi 71%. Apa yang terjadi?',a:['Underfit','Overfit','Model sudah siap dipakai'],b:1,
+  p:['Model yang underfit juga buruk pada data latih, padahal di sini nilainya 99%.','','Lihat nilainya pada data yang belum pernah ia lihat.'],
+  k:'Selisih yang besar menandakan model menghafal data latih.'},
+ {q:'Kesalahan latih dan validasi sama-sama tinggi. Langkah mana yang paling masuk akal?',a:['Menambah dropout','Menghentikan pelatihan lebih awal','Memakai model yang lebih mampu atau fitur yang lebih baik'],b:2,
+  p:['Dropout menahan model yang terlalu menghafal. Di sini data latihnya saja belum dikuasai.','Berhenti lebih awal mencegah hafalan. Di sini data latihnya saja belum dikuasai.',''],
+  k:'Itu gejala underfit. Dropout dan early stopping justru menahan kemampuan model.'},
+ {q:'Mengapa data uji sebaiknya hanya dipakai sekali di akhir?',a:['Agar tidak memengaruhi pilihan kita, sehingga nilainya tetap jujur','Agar pelatihan lebih cepat','Karena datanya akan rusak'],b:0,
+  p:['','Kecepatan pelatihan tidak bergantung pada data uji.','Data tidak rusak karena dipakai. Yang berubah adalah cara kita memilih model.'],
+  k:'Bila dipakai berulang kali untuk memilih, data uji berubah fungsi menjadi data validasi.'},
+ {q:'Untuk tes penyaringan penyakit berbahaya, ukuran mana yang paling perlu dijaga?',a:['Presisi','Recall','Akurasi'],b:1,
+  p:['Presisi menjaga agar orang sehat tidak salah dituduh. Kesalahan mana yang lebih berbahaya di sini?','','Bila penyakitnya jarang, menebak semua orang sehat pun akurasinya tinggi.'],
+  k:'Recall mengukur berapa banyak orang sakit yang tertangkap. Yang salah dituduh masih dapat diperiksa ulang.'}]);
+}
+</script>
+</body>
+</html>

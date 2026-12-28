@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harris hawks optimization (HHO)</title>
+<meta name="claude:search" content="Materi Harris hawks optimization (HHO) berbahasa Indonesia untuk tingkat lanjut. Pembaca mengamati elang mengejar kelinci pada peta, mengikuti energi kelinci yang menurun, memilih satu dari enam strategi serangan, dan membandingkan lompatan Lévy dengan langkah biasa. Tampilan putih bersih dengan daftar materi, ilustrasi, kode Python, dan kuis.">
+<meta name="description" content="Amati elang memilih strategi serangan sesuai tenaga kelinci yang terus menurun. Dilengkapi kode Python.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="Simulasi AI">
+<meta property="og:title" content="Harris hawks optimization (HHO)">
+<meta property="og:description" content="Amati elang memilih strategi serangan sesuai tenaga kelinci yang terus menurun. Dilengkapi kode Python.">
+<link rel="icon" href="../aset/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../aset/gaya.css">
+</head>
+<body data-hal="optimasi/4-hho.html">
+<main>
+
+<section class="hero"><div class="in">
+  <h1>HHO: serangan yang mengikuti tenaga mangsa</h1>
+  <p class="lead"><i>Harris hawks optimization</i> (HHO) meniru elang Harris yang berburu kelinci secara berkelompok. Saat kelinci masih kuat, elang menyebar dan mengintai. Saat kelinci lelah, elang mengepung dan menyergap.</p>
+  <div class="panel two">
+    <svg id="lan" viewBox="0 0 400 400" role="img" aria-label="Peta dengan posisi kawanan elang dan kelinci"></svg>
+    <div class="stack">
+      <p class="hasil" id="ph"></p><p class="say" id="ps" aria-live="polite" style="min-height:5em"></p>
+      <div class="bars" id="pb"></div>
+      <div class="legenda"><span><b class="bl" style="background:var(--ink)"></b>mengintai</span><span><b class="bl" style="background:var(--aksen)"></b>mengepung</span><span><b class="bl" style="background:var(--red)"></b>menyergap</span></div>
+      <div><label for="pn">Jumlah elang <output id="opn"></output></label><input type="range" id="pn" min="4" max="30" value="12"></div>
+      <div class="row"><button class="main" id="pj">Mulai berburu</button><button id="pl">Satu langkah</button><button id="p0">Ulang</button></div>
+      <p class="note">Kelinci berada di tempat terbaik yang sudah ditemukan. Makin pekat birunya, makin tinggi nilainya. Data ini contoh.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <div>
+    <h2>Energi kelinci mengatur semuanya</h2>
+    <p class="rumus" style="margin-top:18px">E = 2 · E₀ · (1 − t ÷ T)</p>
+    <p style="margin-top:14px">E₀ adalah bilangan acak antara −1 dan 1, diambil baru untuk setiap elang. Faktor (1 − t ÷ T) membuat energi makin kecil menjelang akhir. Setiap titik pada grafik adalah satu nilai yang mungkin muncul.</p>
+    <div style="margin-top:16px"><label for="jl">Kemajuan pencarian <output id="ojl"></output></label><input type="range" id="jl" min="0" max="100" value="25"></div>
+    <div class="bars" id="jb" style="margin-top:14px"></div>
+  </div>
+  <svg id="jad" viewBox="0 -18 400 288" role="img" aria-label="Besar energi kelinci sepanjang pencarian"></svg>
+</div></section>
+
+<section class="band wash"><div class="in wide">
+  <div class="two top">
+    <h2>Enam strategi, dua angka penentu</h2>
+    <div><p>Setiap elang memilih strateginya sendiri dari besar energi |E| dan satu bilangan acak. Tekan peta di bawah ini, atau geser pengaturnya.</p></div>
+  </div>
+  <div class="panel two">
+    <svg id="str" viewBox="0 0 400 330" role="img" aria-label="Peta strategi menurut energi dan bilangan acak" style="cursor:pointer"></svg>
+    <div class="stack">
+      <p class="hasil" id="sh"></p>
+      <p id="ss" aria-live="polite" style="min-height:6.500em"></p>
+      <p class="rumus" id="sr"></p>
+      <div><label for="se">Besar energi |E| <output id="ose"></output></label><input type="range" id="se" min="0" max="1.99" step="0.01" value="0.7"></div>
+      <div><label for="sq">Bilangan acak <output id="osq"></output></label><input type="range" id="sq" min="0" max="0.99" step="0.01" value="0.3"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <svg id="lev" viewBox="0 0 400 330" role="img" aria-label="Jejak langkah biasa dan lompatan Lévy"></svg>
+  <div>
+    <h2>Lompatan Lévy: sering dekat, sesekali jauh</h2>
+    <p>Saat menyergap, elang menukik dengan pola <b>Lévy</b>. Sebagian besar langkahnya pendek, tetapi sesekali ada lompatan yang sangat jauh. Pola ini membantu keluar dari tempat yang menjebak.</p>
+    <p id="ls" aria-live="polite" style="min-height:6.500em"></p>
+    <button id="lu">Buat jejak baru</button>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in wide">
+  <div><h2>Menyergap dengan dua percobaan</h2><p>Pada strategi sergapan, elang tidak langsung pindah. Ia mencoba dua rencana dan hanya bergerak bila hasilnya lebih baik.</p></div>
+  <ol class="kolom" style="list-style:none;margin:0;padding:0">
+    <li><h3>1. Coba rencana Y</h3><p>Menukik ke arah kelinci dengan memperhitungkan lompatannya. Bila lebih baik, pindah ke Y.</p></li>
+    <li><h3>2. Coba rencana Z</h3><p>Bila Y gagal, tambahkan lompatan Lévy pada Y. Bila lebih baik, pindah ke Z.</p></li>
+    <li><h3>3. Bila keduanya gagal</h3><p>Tetap di tempat. Dengan begitu, sergapan tidak pernah membuat posisi elang memburuk.</p></li>
+  </ol>
+  <p class="note">Akibatnya, satu langkah HHO bisa menilai fitness dua kali per elang. Saat membandingkan metode, samakan jumlah penilaian, bukan jumlah langkah.</p>
+</div></section>
+
+<section class="band"><div class="in two top">
+  <div>
+    <h2>Kelebihannya</h2>
+    <ul class="isi"><li>Peralihan dari menjelajah ke menyerang terjadi bertahap.</li><li>Strateginya beragam, jadi kawanan tidak bergerak dengan satu pola saja.</li><li>Pengaturannya hanya jumlah elang dan jumlah langkah.</li></ul>
+  </div>
+  <div>
+    <h2>Kelemahannya</h2>
+    <ul class="isi"><li>Aturannya banyak, sehingga lebih sulit ditulis dan diperiksa.</li><li>Rumusnya condong ke titik nol, seperti GWO. Nilainya melonjak bila jawabannya kebetulan di pusat. Lihat <a href="6-adu-metode.html#bias">Uji pusat</a>.</li><li>Pada akhir pencarian hampir tidak ada penjelajahan lagi.</li></ul>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in two top">
+  <div>
+    <h2>HHO dari nol dalam Python</h2>
+    <p>Petanya sama dengan simulasi di atas, dengan puncak tertinggi di sekitar x = 24 dan y = 20.</p>
+    <button data-salin="kode" style="margin-top:18px">Salin kode</button>
+  </div>
+<pre id="kode"><span class="c"># pip install numpy</span>
+import numpy as np
+from math import gamma, pi, sin
+rng = np.random.default_rng(1)
+
+PUNCAK = [(24, 20, 0.99, 11), (-22, 16, 0.78, 15),
+          (-12, -28, 0.70, 14), (30, -28, 0.60, 12)]
+f = lambda p: sum(t * np.exp(-((p[0]-x)**2 + (p[1]-y)**2) / (2*l**2))
+                  for x, y, t, l in PUNCAK)
+
+LB, UB, D, n, T = -50, 50, 2, 20, 60
+batas = lambda x: np.clip(x, LB, UB)
+
+def levy(b=1.5):
+    s = (gamma(1+b) * sin(pi*b/2)
+         / (gamma((1+b)/2) * b * 2**((b-1)/2))) ** (1/b)
+    return 0.01 * rng.normal(0, s, D) / np.abs(rng.normal(size=D)) ** (1/b)
+
+X = rng.uniform(LB, UB, (n, D))
+kelinci = max(X, key=f).copy()
+
+for t in range(T):
+    rata = X.mean(axis=0)
+    for i in range(n):
+        E = 2 * rng.uniform(-1, 1) * (1 - t/T)
+        J, r = 2 * (1 - rng.random()), rng.random()
+        if abs(E) &gt;= 1:                               <span class="c"># mengintai</span>
+            if rng.random() &gt;= 0.5:
+                lain = X[rng.integers(n)]
+                baru = lain - rng.random() * np.abs(lain - 2*rng.random()*X[i])
+            else:
+                baru = kelinci - rata - rng.random()*(LB + rng.random()*(UB-LB))
+        elif r &gt;= 0.5 and abs(E) &gt;= 0.5:              <span class="c"># kepung longgar</span>
+            baru = kelinci - X[i] - E * np.abs(J*kelinci - X[i])
+        elif r &gt;= 0.5:                                <span class="c"># kepung rapat</span>
+            baru = kelinci - E * np.abs(kelinci - X[i])
+        else:                                         <span class="c"># menyergap</span>
+            acuan = X[i] if abs(E) &gt;= 0.5 else rata
+            Y = batas(kelinci - E * np.abs(J*kelinci - acuan))
+            Z = batas(Y + rng.random(D) * levy())
+            baru = Y if f(Y) &gt; f(X[i]) else Z if f(Z) &gt; f(X[i]) else X[i]
+        X[i] = batas(baru)
+        if f(X[i]) &gt; f(kelinci):
+            kelinci = X[i].copy()
+
+print("Tempat terbaik:", kelinci.round(1))
+print("Nilainya:", round(f(kelinci) * 100))</pre>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Periksa pemahamanmu</h2>
+  <div class="kuis" id="kuis"></div>
+  <p class="tutup"><b>Tantangan:</b> ceritakan satu perburuan dari awal sampai akhir. Sebutkan kapan elang mengintai, mengepung, dan menyergap, serta alasannya.</p>
+</div></section>
+</main>
+
+<script src="../aset/situs.js"></script>
+<script src="../aset/optimasi.js"></script>
+<script>
+{
+/* ---------- Perburuan. b.m: 0 mengintai, 1 dan 2 mengepung, 3 dan 4 menyergap ---------- */
+const T=40,elang=w=>`<path d="M0-6L4-3L15-8L9 2L3 4L4 11L0 9L-4 11L-3 4L-9 2L-15-8L-4-3z" fill="var(--${w})" stroke="var(--bg)" stroke-width="1.800" stroke-linejoin="round"/>`,kelinci=`<g stroke="#152231" stroke-width="2"><ellipse cx="-5" cy="-13" rx="3.500" ry="9" fill="var(--sun)"/><ellipse cx="5" cy="-13" rx="3.500" ry="9" fill="var(--sun)"/><circle r="10" fill="var(--sun)"/></g><circle cx="-3.500" cy="-1" r="1.600" fill="#152231"/><circle cx="3.500" cy="-1" r="1.600" fill="#152231"/>`,WM=['ink','aksen','aksen','red','red'];
+let K,bn=2,stop=()=>{};
+function pG(akhir){
+  const h=[0,0,0];for(const b of K.B)if(b.m!=null)h[[0,1,1,2,2][b.m]]++;
+  OPT.gambar($('lan'),K,b=>elang(WM[b.m??0]),`<g transform="translate(${OPT.X(K.g.x[0])} ${OPT.Y(K.g.x[1])})">${kelinci}</g>`);
+  $('opn').textContent=$('pn').value;$('ph').textContent=`Langkah ${K.t} dari ${T}: terbaik ${OPT.nilai(K.g.f)} dari 100`;
+  $('pb').innerHTML=batang([['Energi terbesar',1-K.t/T,koma(2*(1-K.t/T),2),'gold']]);
+  $('ps').textContent=!K.t?'Elang bertengger di tempat acak. Kelinci berada di tempat terbaik yang mereka lihat.':akhir||K.t>=T?(OPT.dekat(K)?'Kelinci tertangkap di puncak tertinggi.':'Kelinci tertangkap di puncak yang lebih rendah. Tekan "Ulang", atau tambah jumlah elangnya.'):`Pada langkah ini ${h[0]} elang mengintai, ${h[1]} mengepung, dan ${h[2]} menyergap.`;
+  $('pl').disabled=$('pj').disabled=K.t>=T;
+}
+const mulai=()=>{stop();K=OPT.buat('HHO',{n:+$('pn').value,D:2,lo:-50,hi:50,f:OPT.peta,R:acakan(bn*31),T});pG()};
+$('p0').onclick=()=>{bn++;mulai()};$('pn').oninput=mulai;$('pl').onclick=()=>{stop();K.maju();pG()};
+$('pj').onclick=()=>{stop();stop=OPT.jalan(K,T-K.t,pG,180)};mulai();
+
+/* ---------- Energi ---------- */
+const hl='style="paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round"',RA=acakan(6),TA=Array.from({length:420},()=>{const t=RA();return[t,RA()*2*(1-t)]});
+$('jl').oninput=()=>{const t=$('jl').value/100,e=2*(1-t),X=v=>40+v*350,Y=v=>232-v*110,p=e>1?1-1/e:0,q=e>.5?1-.5/e-p:0;$('ojl').textContent=pc(t)+'%';
+  $('jad').innerHTML=`<rect x="40" y="${Y(1)}" width="350" height="55" fill="var(--field)" opacity=".55"/><rect x="40" y="${Y(.5)}" width="350" height="55" fill="var(--field)"/><path d="M40 ${Y(2)}L390 ${Y(0)}" stroke="var(--soft)" stroke-width="2"/>`+TA.map(([x,v])=>`<circle cx="${X(x).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="3" fill="var(--${v>=1?'ink':'aksen'})" opacity="${Math.abs(x-t)<.05?1:.28}"/>`).join('')+`<path d="M${X(t)} 6V232" stroke="var(--ink)" stroke-width="2.500"/><path d="M40 232H390" stroke="var(--ink)" stroke-width="1.500"/>`+[0,.5,1,2].map(v=>`<text x="32" y="${Y(v)+5}" class="e">${koma(v,v==.5?1:0)}</text>`).join('')+`<text x="386" y="${Y(1.25)}" class="e b" ${hl}>mengintai</text><text x="386" y="${Y(1)+20}" class="e b" ${hl.replace('style="','style="fill:var(--aksen);')}>masih kuat</text><text x="386" y="${Y(.5)+20}" class="e b" ${hl.replace('style="','style="fill:var(--aksen);')}>sudah lelah</text><text x="4" y="-4" class="k">|E|</text><text x="40" y="256" class="k">awal</text><text x="390" y="256" class="e k">akhir</text>`;
+  $('jb').innerHTML=batang([['Mengintai',p,pc(p)+'%','ink'],['Mangsa kuat',q,pc(q)+'%','aksen'],['Mangsa lelah',1-p-q,pc(1-p-q)+'%','aksen']])};$('jl').oninput();
+
+/* ---------- Strategi ---------- */
+const ST=[['Mengintai dari elang lain','Kelinci belum terlihat jelas. Elang berpindah ke sekitar posisi elang lain yang dipilih acak.','X<sub>acak</sub> − r₁ · |X<sub>acak</sub> − 2r₂ · X|'],['Mengintai dari sekitar kawanan','Elang mengambil tempat dari selisih posisi kelinci dan titik tengah kawanan, ditambah tempat acak di wilayah berburu.','(X<sub>kelinci</sub> − X<sub>rata</sub>) − r₃ · (LB + r₄(UB − LB))'],['Kepung longgar','Kelinci masih kuat, tetapi tidak menemukan jalan keluar. Elang mengitarinya supaya ia kelelahan.','(X<sub>kelinci</sub> − X) − E · |J · X<sub>kelinci</sub> − X|'],['Kepung rapat','Kelinci sudah lelah dan terpojok. Elang langsung merapat.','X<sub>kelinci</sub> − E · |X<sub>kelinci</sub> − X|'],['Kepung longgar sambil menyergap','Kelinci masih kuat dan mungkin lolos. Elang mencoba rencana Y, lalu rencana Z dengan lompatan Lévy.','Y = X<sub>kelinci</sub> − E · |J · X<sub>kelinci</sub> − X|<br>Z = Y + S · Lévy'],['Kepung rapat sambil menyergap','Kelinci lelah, tetapi masih mungkin lolos. Seluruh kawanan merapat, dihitung dari titik tengahnya.','Y = X<sub>kelinci</sub> − E · |J · X<sub>kelinci</sub> − X<sub>rata</sub>|<br>Z = Y + S · Lévy']],PS=[[1,.5,1,.5,'intai','elang lain'],[1,0,1,.5,'intai','kawanan'],[.5,.5,.5,.5,'kepung','longgar'],[0,.5,.5,.5,'kepung','rapat'],[.5,0,.5,.5,'sergap','longgar'],[0,0,.5,.5,'sergap','rapat']];
+function sG(){
+  const e=+$('se').value,q=+$('sq').value,i=e>=1?(q>=.5?0:1):q>=.5?(e>=.5?2:3):e>=.5?4:5,X=v=>30+v*182,Y=v=>286-v*274;
+  $('ose').textContent=koma(e,2);$('osq').textContent=koma(q,2);
+  $('str').innerHTML=PS.map(([x,y,w,h,a,b],j)=>`<rect x="${X(x)+2}" y="${Y(y+h)+2}" width="${w*182-4}" height="${h*274-4}" rx="6" fill="var(--${j==i?(j<2?'ink':j<4?'aksen':'red'):'field'})" opacity="${j==i?1:.75}"/><text x="${X(x+w/2)}" y="${Y(y+h)+24}" class="m b" ${j==i?'style="fill:var(--bg)"':''}>${a}</text><text x="${X(x+w/2)}" y="${Y(y+h)+44}" class="m" ${j==i?'style="fill:var(--bg)"':''}>${b}</text>`).join('')+`<circle cx="${X(e)}" cy="${Y(q)}" r="9" fill="var(--sun)" stroke="#152231" stroke-width="2.500"/>`+[0,.5,1,2].map(v=>`<text x="${X(v)}" y="304" class="m">${koma(v,v==.5?1:0)}</text>`).join('')+`<text x="212" y="326" class="m k">besar energi |E|</text><text transform="translate(16 150) rotate(-90)" class="m k">bilangan acak</text>`;
+  $('sh').textContent=ST[i][0];$('ss').textContent=ST[i][1];$('sr').innerHTML=ST[i][2];
+}
+$('se').oninput=$('sq').oninput=sG;$('str').onclick=v=>{const p=new DOMPoint(v.clientX,v.clientY).matrixTransform($('str').getScreenCTM().inverse());$('se').value=(p.x-30)/182;$('sq').value=(286-p.y)/274;sG()};sG();
+
+/* ---------- Lévy dan langkah biasa, dengan langkah median yang sama ---------- */
+let lb=3;
+function lG(){
+  const R=acakan(lb*97),N=260,med=a=>[...a].sort((x,y)=>x-y)[N>>1],J=[Array.from({length:N},()=>Math.hypot(normal(R),normal(R))),Array.from({length:N},()=>Math.hypot(OPT.levy(R),OPT.levy(R)))].map(a=>{const m=med(a);return a.map(v=>v/m)}),
+  P=J.map(a=>{let x=0,y=0;return[[0,0],...a.map(r=>{const s=R()*2*Math.PI;return[x+=r*Math.cos(s),y+=r*Math.sin(s)]})]}),k=P.map(p=>{const a=p.map(q=>q[0]),b=p.map(q=>q[1]);return[Math.min(...a),Math.max(...a),Math.min(...b),Math.max(...b)]}),s=Math.min(176/Math.max(...k.map(q=>q[1]-q[0])),250/Math.max(...k.map(q=>q[3]-q[2])));
+  $('lev').innerHTML=P.map((p,i)=>{const o=100+i*200-(k[i][0]+k[i][1])/2*s,q=165-(k[i][2]+k[i][3])/2*s;return `<rect x="${i*204}" y="26" width="196" height="278" rx="8" fill="var(--wash)"/><path d="M${p.map(v=>`${(o+(i?2:-2)+v[0]*s).toFixed(1)} ${(q+v[1]*s).toFixed(1)}`).join('L')}" fill="none" stroke="var(--${i?'red':'aksen'})" stroke-width="2" stroke-linejoin="round"/><text x="${98+i*204}" y="16" class="m b">${i?'Lompatan Lévy':'Langkah biasa'}</text>`}).join('')+`<text x="200" y="326" class="m k">${N} langkah, skala kedua gambar sama</text>`;
+  $('ls').textContent=`Kedua jejak punya langkah khas yang sama panjang. Pada jejak biasa, langkah terjauhnya ${koma(Math.max(...J[0]),1)} kali langkah khas. Pada jejak Lévy, ${koma(Math.max(...J[1]),0)} kali.`;
+}
+$('lu').onclick=()=>{lb++;lG()};lG();
+
+kuis([
+ {q:'Kapan elang cenderung mengintai, bukan menyerang?',a:['Saat besar energi kelinci 1 atau lebih','Saat kelinci sudah lelah','Saat bilangan acaknya kecil'],b:0,
+  p:['','Kelinci yang lelah berarti energinya rendah. Saat itulah elang menyerang.','Bilangan acak memilih cara bergerak. Yang menentukan mengintai atau menyerang adalah hal lain pada kelinci.'],
+  k:'Energi yang besar hanya mungkin muncul pada paruh pertama, jadi penjelajahan terjadi di awal pencarian.'},
+ {q:'Apa gunanya lompatan Lévy?',a:['Mempercepat perhitungan','Memberi kesempatan sesekali melompat jauh dari tempat yang menjebak','Menurunkan energi kelinci'],b:1,
+  p:['Lompatan ini justru menambah hitungan. Pikirkan elang yang terjebak di puncak yang salah.','','Energi kelinci turun mengikuti jadwal langkah, bukan karena lompatan elang.'],
+  k:'Sebagian besar langkahnya tetap pendek, sehingga pencarian di sekitar kelinci tidak terganggu.'},
+ {q:'HHO dan PSO sama-sama dijalankan 100 langkah. Mengapa perbandingan itu belum tentu adil?',a:['PSO tidak memakai bilangan acak','HHO hanya bekerja dengan elang','HHO bisa menilai fitness lebih dari sekali per elang dalam satu langkah'],b:2,
+  p:['PSO juga memakai bilangan acak.','Elang hanyalah perumpamaan. Bandingkan pekerjaan yang dilakukan dalam satu langkah.',''],
+  k:'Yang perlu disamakan adalah jumlah penilaian fitness, karena biasanya bagian itulah yang paling mahal.'}]);
+}
+</script>
+</body>
+</html>

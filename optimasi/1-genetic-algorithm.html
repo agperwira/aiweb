@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Genetic algorithm</title>
+<meta name="claude:search" content="Materi genetic algorithm (algoritma genetika) berbahasa Indonesia untuk tingkat lanjut. Pembaca mengevolusikan rute kurir, menyusun kromosom isi ransel, menjalankan seleksi, crossover, dan mutasi langkah demi langkah, serta melihat akibat peluang mutasi pada kalimat yang berevolusi. Tampilan putih bersih dengan daftar materi, ilustrasi, kode Python, dan kuis.">
+<meta name="description" content="Evolusikan rute kurir dan isi ransel dengan seleksi, crossover, dan mutasi. Dilengkapi kode Python.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="Simulasi AI">
+<meta property="og:title" content="Genetic algorithm">
+<meta property="og:description" content="Evolusikan rute kurir dan isi ransel dengan seleksi, crossover, dan mutasi. Dilengkapi kode Python.">
+<link rel="icon" href="../aset/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../aset/gaya.css">
+<style>
+.barang{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.barang button{text-align:left;line-height:1.35}
+.barang small{display:block;font-weight:500;font-size:14px;color:var(--soft)}
+.barang button[aria-pressed=true] small{color:inherit}
+#krm{display:grid;grid-template-columns:repeat(8,minmax(0,38px));gap:6px}#krm .tile{padding:6px 0;text-align:center}
+.tahap{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:4px}
+.tahap li{padding:8px 12px;border-radius:8px;color:var(--soft)}
+.tahap li[aria-current]{background:color-mix(in srgb,var(--aksen) 11%,var(--bg));color:var(--ink)}
+.tahap b{display:block}
+.huruf{display:flex;flex-wrap:wrap;gap:3px}
+.huruf span{font:600 17px/32px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;width:24px;text-align:center;border-radius:5px;background:var(--wash);color:var(--soft)}
+.huruf .ok{background:var(--sun);color:#152231}
+#kr td{font-size:15px;padding:6px 8px 6px 0}#kr td:nth-child(2){font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+</head>
+<body data-hal="optimasi/1-genetic-algorithm.html">
+<main>
+
+<section class="hero"><div class="in">
+  <h1>Genetic algorithm: jawaban yang berevolusi</h1>
+  <p class="lead">Seorang kurir harus mengunjungi 13 pelanggan lalu kembali ke toko. Rute mana yang terpendek? <i>Genetic algorithm</i> (GA, algoritma genetika) memulai dari rute acak, lalu mengawinkan rute yang baik sampai muncul rute yang lebih baik lagi.</p>
+  <div class="panel two">
+    <svg id="peta" viewBox="0 0 400 350" role="img" aria-label="Peta toko dan pelanggan beserta rute terbaik saat ini"></svg>
+    <div class="stack">
+      <p class="hasil" id="th"></p><p class="say" id="ts" aria-live="polite"></p>
+      <svg id="tg" viewBox="0 0 400 130" role="img" aria-label="Panjang rute terbaik dari generasi ke generasi"></svg>
+      <div><label for="tm">Peluang mutasi per rute <output id="otm"></output></label><input type="range" id="tm" min="0" max="100" step="5" value="20"></div>
+      <div class="row"><button class="main" id="tj">Jalankan 100 generasi</button><button id="t1">Satu generasi</button><button id="t0">Ulang</button></div>
+      <p class="note">Garis tebal adalah rute terbaik, garis samar adalah rute lain dalam populasi. Mutasi membalik satu potongan rute. Jarak diukur lurus antartitik. Data ini contoh.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <div>
+    <h2>Mengapa tidak dicoba semua saja?</h2>
+    <p>Setiap tambahan pelanggan melipatgandakan jumlah rute. Mencoba semuanya cepat menjadi mustahil, bahkan bagi komputer yang memeriksa satu juta rute per detik.</p>
+    <p>GA hanya memeriksa sebagian kecil kemungkinan. Imbalannya, ia mencari jawaban yang <b>cukup bagus</b> dalam waktu wajar, tanpa jaminan bahwa jawabannya yang terbaik.</p>
+  </div>
+  <div class="stack">
+    <div><label for="nk">Jumlah pelanggan <output id="onk"></output></label><input type="range" id="nk" min="3" max="25" value="13"></div>
+    <div><p class="note">Banyaknya rute berbeda</p><p class="hasil" id="nr"></p></div>
+    <div><p class="note">Waktu untuk memeriksa semuanya</p><p class="hasil" id="nw"></p></div>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in wide">
+  <div class="two top">
+    <h2>Mengubah masalah menjadi gen</h2>
+    <div><p>Agar bisa berevolusi, setiap jawaban harus ditulis sebagai deretan <b>gen</b>. Deretan itu disebut <b>kromosom</b>. Contohnya isi ransel mendaki: angka 1 berarti barang dibawa, 0 berarti ditinggal.</p>
+    <p>Mutu jawaban diukur dengan <b>fitness</b>. Di sini fitness adalah total manfaat barang, dan menjadi 0 bila ransel melebihi 8 kg.</p></div>
+  </div>
+  <div class="panel two">
+    <div id="brg" class="barang"></div>
+    <div class="stack">
+      <p class="note">Kromosom pilihanmu</p>
+      <div class="tiles" id="krm"></div>
+      <div class="bars" id="rbar"></div>
+      <p class="hasil" id="rf"></p><p class="say" id="rsay" aria-live="polite"></p>
+      <button id="rt">Tampilkan isi terbaik</button>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two top">
+  <div>
+    <h2>Satu putaran evolusi, langkah demi langkah</h2>
+    <p>Enam isi ransel ini adalah satu <b>populasi</b>. Satu putaran lengkap disebut satu <b>generasi</b>.</p>
+    <ol class="tahap" id="lt"></ol>
+    <div class="row" style="margin-top:20px"><button class="main" id="l1">Langkah berikutnya</button><button id="l0">Ulang</button></div>
+  </div>
+  <div class="stack">
+    <p class="hasil" id="lh"></p>
+    <svg id="lab" viewBox="0 0 400 300" role="img" aria-label="Enam kromosom dalam populasi"></svg>
+    <p class="say" id="ls" aria-live="polite" style="min-height:5em"></p>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in two">
+  <div>
+    <h2>Seleksi: siapa yang menjadi induk</h2>
+    <p>Individu yang lebih baik mendapat peluang lebih besar, tetapi yang lemah tidak langsung disingkirkan. Bisa jadi ia menyimpan satu gen yang berguna.</p>
+    <div id="slp" style="margin-top:18px"></div>
+    <p id="sls" style="margin-top:16px;min-height:6.5em"></p>
+    <div id="slk"><label for="sk">Peserta turnamen <output id="osk"></output></label><input type="range" id="sk" min="1" max="6" value="2"></div>
+  </div>
+  <div class="stack">
+    <svg id="sel" viewBox="0 0 400 230" role="img" aria-label="Ilustrasi seleksi induk"></svg>
+    <p class="note">Peluang terpilih menjadi induk</p>
+    <div class="bars" id="slb"></div>
+    <button id="slg">Pilih satu induk</button>
+    <p id="slh" aria-live="polite" style="min-height:3.2em"></p>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <div class="stack">
+    <div id="crp"></div>
+    <svg id="crs" viewBox="0 0 400 250" role="img" aria-label="Dua induk dan dua anak hasil crossover"></svg>
+    <div id="crk"><label for="ct">Letak potongan <output id="oct"></output></label><input type="range" id="ct" min="1" max="7" value="3"></div>
+  </div>
+  <div>
+    <h2>Crossover: menggabungkan dua induk</h2>
+    <p>Anak menerima sebagian gen dari induk pertama dan sisanya dari induk kedua. Harapannya, kelebihan kedua induk bertemu dalam satu kromosom.</p>
+    <p id="crt" aria-live="polite" style="min-height:8em"></p>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in wide">
+  <div class="two top">
+    <h2>Mutasi: sumber gagasan baru</h2>
+    <div><p>Crossover hanya mengocok gen yang sudah ada. Bila sebuah gen hilang dari populasi, hanya <b>mutasi</b> yang dapat memunculkannya kembali.</p>
+    <p>Buktikan di sini. Enam puluh kalimat acak berevolusi menuju kalimatmu. Coba peluang mutasi 0%, lalu 5%, lalu 20%.</p></div>
+  </div>
+  <div class="panel two top">
+    <div class="stack">
+      <div><label for="kt">Kalimat tujuan</label><input type="text" id="kt" maxlength="22" value="belajar itu seru" autocomplete="off" spellcheck="false" style="margin-top:6px"></div>
+      <div><label for="km">Peluang mutasi per huruf <output id="okm"></output></label><input type="range" id="km" min="0" max="20" value="5"></div>
+      <div class="row"><button class="main" id="kj">Mulai evolusi</button></div>
+      <p class="note">Kalimat tujuan sengaja diketahui agar prosesnya mudah dilihat. Pada masalah nyata, jawabannya tidak diketahui dan kita hanya dapat mengukur fitness.</p>
+    </div>
+    <div class="stack">
+      <p class="hasil" id="kh"></p>
+      <div id="khr" class="huruf"></div>
+      <p id="ks" class="say" aria-live="polite"></p>
+      <table id="kr"></table>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Empat pengaturan yang menentukan hasil</h2>
+  <p>Semuanya mengatur satu keseimbangan: menjelajah kemungkinan baru (<i>exploration</i>) atau memperbaiki yang sudah bagus (<i>exploitation</i>).</p>
+  <table class="stackt" style="margin-top:18px">
+    <thead><tr><th>Pengaturan</th><th>Terlalu kecil</th><th>Terlalu besar</th><th>Titik awal yang wajar</th></tr></thead>
+    <tbody>
+    <tr><td>Ukuran populasi</td><td data-l="Terlalu kecil">Cepat seragam, lalu macet</td><td data-l="Terlalu besar">Setiap generasi menjadi lambat</td><td data-l="Titik awal">50 sampai 200</td></tr>
+    <tr><td>Peluang crossover</td><td data-l="Terlalu kecil">Gen baik jarang bertemu</td><td data-l="Terlalu besar">Susunan yang sudah baik sering terpecah</td><td data-l="Titik awal">60% sampai 90%</td></tr>
+    <tr><td>Peluang mutasi</td><td data-l="Terlalu kecil">Gen yang hilang tidak kembali</td><td data-l="Terlalu besar">Berubah menjadi pencarian acak</td><td data-l="Titik awal">Sekitar 1 dibagi jumlah gen, untuk setiap gen</td></tr>
+    <tr><td>Elitisme</td><td data-l="Terlalu kecil">Jawaban terbaik bisa hilang</td><td data-l="Terlalu besar">Populasi dikuasai segelintir individu</td><td data-l="Titik awal">1 atau 2 individu terbaik</td></tr>
+    </tbody>
+  </table>
+  <p class="note" style="margin-top:16px">Angka ini kebiasaan umum, bukan aturan pasti. Setiap masalah perlu dicoba sendiri.</p>
+</div></section>
+
+<section class="band wash"><div class="in two top">
+  <div>
+    <h2>Kapan GA cocok dipakai</h2>
+    <ul class="isi"><li>Jawabannya berupa pilihan, urutan, atau jadwal.</li><li>Mutu jawaban dapat dihitung, tetapi rumusnya tidak dapat diturunkan.</li><li>Kemungkinannya terlalu banyak untuk dicoba satu per satu.</li></ul>
+    <p>Contohnya jadwal kuliah, tata letak pabrik, pemilihan fitur, dan pencarian hyperparameter. NASA juga pernah memakai algoritma evolusi untuk merancang antena satelit pada misi Space Technology 5 (2006).</p>
+  </div>
+  <div>
+    <h2>Kapan sebaiknya tidak</h2>
+    <ul class="isi"><li>Ada cara eksak yang cepat, misalnya pemrograman linear.</li><li>Gradiennya tersedia. Untuk melatih neural network besar, gradient descent jauh lebih hemat.</li><li>Menghitung fitness sangat mahal, karena GA memerlukan ribuan penilaian.</li><li>Jawaban wajib terbukti optimal.</li></ul>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two top">
+  <div>
+    <h2>GA dari nol dalam Python</h2>
+    <p>Kode ini menyelesaikan masalah ransel di atas tanpa pustaka tambahan. Cocokkan hasilnya dengan tombol "Tampilkan isi terbaik".</p>
+    <button data-salin="kode" style="margin-top:18px">Salin kode</button>
+  </div>
+<pre id="kode">import random
+random.seed(1)
+
+barang = ["tenda", "kantong tidur", "kompor", "makanan",
+          "air", "jaket", "kamera", "gitar"]
+berat   = [3.0, 1.5, 1.2, 2.0, 2.0, 0.8, 1.0, 2.2]
+manfaat = [10, 7, 6, 9, 10, 6, 4, 3]
+
+def fitness(k):
+    kg = sum(b for b, g in zip(berat, k) if g)
+    return sum(m for m, g in zip(manfaat, k) if g) if kg &lt;= 8.0001 else 0
+
+def turnamen(pop, n=3):                  <span class="c"># seleksi</span>
+    return max(random.sample(pop, n), key=fitness)
+
+def crossover(a, b):                     <span class="c"># satu titik</span>
+    t = random.randint(1, len(a) - 1)
+    return a[:t] + b[t:]
+
+def mutasi(k, p=0.1):                    <span class="c"># balik gen</span>
+    return [1 - g if random.random() &lt; p else g for g in k]
+
+pop = [[random.randint(0, 1) for _ in barang] for _ in range(30)]
+for generasi in range(40):
+    elit = max(pop, key=fitness)         <span class="c"># elitisme</span>
+    pop = [elit] + [mutasi(crossover(turnamen(pop), turnamen(pop)))
+                    for _ in range(29)]
+
+terbaik = max(pop, key=fitness)
+print("Kromosom:", terbaik, "fitness:", fitness(terbaik))
+print("Dibawa:", [n for n, g in zip(barang, terbaik) if g])</pre>
+</div></section>
+
+<section class="band wash"><div class="in">
+  <h2>Periksa pemahamanmu</h2>
+  <div class="kuis" id="kuis"></div>
+  <p class="tutup"><b>Tantangan:</b> rancang GA untuk menyusun jadwal piket kelas. Tentukan arti satu gen, lalu apa yang menambah dan mengurangi fitness.</p>
+</div></section>
+</main>
+
+<script src="../aset/situs.js"></script>
+<script>
+{
+const ambil=(R,n)=>Math.floor(R()*n),juara=(R,f,k)=>{let b=ambil(R,f.length);for(let i=1;i<k;i++){const j=ambil(R,f.length);if(f[j]>f[b])b=j}return b};
+
+/* ---------- Rute kurir: order crossover, mutasi balik potongan, elitisme 2 ---------- */
+const TT=[[200,178],[58,52],[132,88],[96,150],[40,214],[88,292],[166,262],[226,306],[300,270],[362,300],[346,196],[286,140],[352,66],[234,58]],NT=TT.length,JR=TT.map(a=>TT.map(b=>Math.hypot(a[0]-b[0],a[1]-b[1])/40)),NP=60;
+const pj=r=>{let s=JR[0][r[0]]+JR[r[r.length-1]][0];for(let i=1;i<r.length;i++)s+=JR[r[i-1]][r[i]];return s};
+/* Rute terpendek yang sesungguhnya, dihitung eksak (Held-Karp), hanya sebagai pembanding */
+const OPT=(()=>{const n=NT-1,P=1<<n,D=new Float64Array(P*n).fill(1e9);for(let i=0;i<n;i++)D[(1<<i)*n+i]=JR[0][i+1];for(let s=1;s<P;s++)for(let i=0;i<n;i++){const d=D[s*n+i];if(d<1e9)for(let j=0;j<n;j++)if(!(s>>j&1)){const q=(s|1<<j)*n+j,v=d+JR[i+1][j+1];if(v<D[q])D[q]=v}}let b=1e9;for(let i=0;i<n;i++)b=Math.min(b,D[(P-1)*n+i]+JR[i+1][0]);return b})();
+const ox=(a,b,i,j)=>{const t=a.slice(i,j),s=new Set(t),q=b.filter(x=>!s.has(x));return[...q.slice(0,i),...t,...q.slice(i)]};
+let Rt,PT,gen,riw,lari=0,ulg=0;
+const urut=()=>PT.sort((a,b)=>pj(a)-pj(b));
+function tMulai(){Rt=acakan(21+ulg*13);PT=Array.from({length:NP},()=>{const r=Array.from({length:NT-1},(_,i)=>i+1);for(let i=r.length-1;i>0;i--){const j=ambil(Rt,i+1);[r[i],r[j]]=[r[j],r[i]]}return r});urut();gen=0;riw=[pj(PT[0])]}
+function tGen(){
+  const f=PT.map(r=>-pj(r)),m=$('tm').value/100,B=[PT[0],PT[1]];
+  while(B.length<NP){const a=PT[juara(Rt,f,3)],b=PT[juara(Rt,f,3)];let i=ambil(Rt,NT),j=ambil(Rt,NT);if(i>j)[i,j]=[j,i];const c=ox(a,b,i,j);if(Rt()<m){i=ambil(Rt,NT-1);j=ambil(Rt,NT-1);if(i>j)[i,j]=[j,i];c.splice(i,j-i+1,...c.slice(i,j+1).reverse())}B.push(c)}
+  PT=B;urut();gen++;riw.push(pj(PT[0]));
+}
+function tG(selesai){
+  const g=r=>'M'+[0,...r,0].map(i=>TT[i].join(' ')).join('L'),p=pj(PT[0]),pas=p<OPT+1e-6,lbh=Math.max(1,Math.round((p/OPT-1)*100));
+  $('otm').textContent=$('tm').value+'%';
+  $('peta').innerHTML=`<rect width="400" height="350" rx="8" fill="var(--wash)"/><path d="M-0 122C90 108 118 214 214 214S330 120 400 128" fill="none" stroke="var(--field)" stroke-width="20"/>`+[6,14,24,36,50].map(i=>`<path d="${g(PT[i])}" fill="none" stroke="var(--soft)" stroke-width="1.500" opacity=".28"/>`).join('')+`<path d="${g(PT[0])}" fill="none" stroke="var(--aksen)" stroke-width="4" stroke-linejoin="round"/>`+TT.map(([x,y],i)=>i?`<circle cx="${x}" cy="${y}" r="8" fill="var(--red)" stroke="var(--bg)" stroke-width="2.500"/>`:'').join('')+`<path d="M182 172l18-16 18 16v24h-36z" fill="var(--ink)" stroke="var(--bg)" stroke-width="2.500"/><rect x="194" y="180" width="12" height="16" fill="var(--sun)"/><text x="200" y="216" class="m b" style="paint-order:stroke;stroke:var(--wash);stroke-width:5px">Toko</text>`;
+  $('th').textContent=`Generasi ${gen}: ${koma(p,1)} km`;
+  $('ts').textContent=!gen?'Enam puluh rute dibuat secara acak. Yang terbaik pun masih kusut.':pas?`Rute terpendek yang mungkin sudah ditemukan, ${pc(1-p/riw[0])}% lebih pendek daripada rute awal.`:selesai?`Masih ${lbh}% lebih panjang daripada rute terpendek yang mungkin. GA tidak menjamin jawaban terbaik. Lanjutkan, atau ulangi dengan peluang mutasi lain.`:'Rute pendek lebih sering menjadi induk, sehingga potongan rute yang baik menyebar.';
+  const n=Math.max(100,gen),X=i=>40+i/n*350,mk=Math.max(...riw)*1.05,Y=v=>104-(v-OPT*.8)/(mk-OPT*.8)*92;
+  $('tg').innerHTML=`<path d="M40 104H390" stroke="var(--ink)" stroke-width="1.500"/><path d="M40 ${Y(OPT)}H390" stroke="var(--leaf)" stroke-width="2" stroke-dasharray="6 5"/><text x="390" y="${Y(OPT)-7}" class="e" style="fill:var(--leaf)">terpendek yang mungkin</text><path d="M${riw.map((v,i)=>`${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join('L')}" fill="none" stroke="var(--aksen)" stroke-width="3.500" stroke-linejoin="round"/><circle cx="${X(gen)}" cy="${Y(p)}" r="6" fill="var(--aksen)"/><text x="32" y="${Y(riw[0])+5}" class="e">${koma(riw[0],0)}</text><text x="32" y="${Math.max(Y(riw[0])+24,Y(OPT)+5)}" class="e">${koma(OPT,0)}</text><text x="40" y="125" class="k">0</text><text x="390" y="125" class="e k">generasi ${n}</text>`;
+}
+$('tm').oninput=()=>{$('otm').textContent=$('tm').value+'%'};
+$('t0').onclick=()=>{lari++;ulg++;tMulai();tG()};
+$('t1').onclick=()=>{lari++;tGen();tG()};
+$('tj').onclick=()=>{const id=++lari;let n=100;if(calm){while(n--)tGen();return tG(1)}const f=()=>{if(id!=lari)return;tGen();n--;tG(!n);if(n)setTimeout(f,gen<30?90:35)};f()};
+tMulai();tG();
+
+/* ---------- Banyaknya rute: n!/2 ---------- */
+const NM=[[1e24,'septiliun'],[1e21,'sekstiliun'],[1e18,'kuintiliun'],[1e15,'kuadriliun'],[1e12,'triliun'],[1e9,'miliar'],[1e6,'juta']],sebut=x=>{const m=NM.find(([b])=>x>=b);return m?koma(x/m[0],1)+' '+m[1]:Math.round(x).toLocaleString('id')};
+$('nk').oninput=()=>{const n=+$('nk').value;let r=.5;for(let i=2;i<=n;i++)r*=i;const d=r/1e6;$('onk').textContent=n;$('nr').textContent=sebut(r)+' rute';$('nw').textContent=d<1?'Kurang dari 1 detik':d<60?koma(d,0)+' detik':d<3600?koma(d/60,0)+' menit':d<86400?koma(d/3600,0)+' jam':d<86400*365?koma(d/86400,0)+' hari':sebut(d/86400/365.25)+' tahun'};$('nk').oninput();
+
+/* ---------- Ransel ---------- */
+const BR=[['Tenda',30,10,'Ten'],['Kantong tidur',15,7,'Tid'],['Kompor',12,6,'Kom'],['Makanan',20,9,'Mak'],['Air',20,10,'Air'],['Jaket',8,6,'Jak'],['Kamera',10,4,'Kam'],['Gitar',22,3,'Git']],KAP=80;
+const kg=k=>k.reduce((s,g,i)=>s+g*BR[i][1],0),mf=k=>k.reduce((s,g,i)=>s+g*BR[i][2],0),fit=k=>kg(k)<=KAP?mf(k):0;
+const SEMUA=Array.from({length:256},(_,n)=>BR.map((_,i)=>n>>(7-i)&1)),TOP=SEMUA.reduce((a,b)=>fit(b)>fit(a)?b:a);
+let pil=[1,0,0,1,0,0,1,1];
+$('brg').innerHTML=BR.map(b=>`<button type="button">${b[0]}<small>${koma(b[1]/10,1)} kg, manfaat ${b[2]}</small></button>`).join('');
+function rs(){
+  const w=kg(pil),f=fit(pil),o=fit(TOP);[...$('brg').children].forEach((b,i)=>b.setAttribute('aria-pressed',!!pil[i]));
+  $('krm').innerHTML=pil.map(g=>`<span class="tile${g?' on':''}">${g}</span>`).join('');
+  $('rbar').innerHTML=batang([['Berat',w/137,koma(w/10,1)+' kg',w>KAP?'red':'blue'],['Manfaat',mf(pil)/55,mf(pil),'leaf']]);
+  $('rf').textContent=`Fitness ${f}`;
+  $('rsay').textContent=w>KAP?'Ransel melebihi 8 kg, jadi jawaban ini tidak sah dan fitness-nya 0.':f==o?'Tidak ada isi ransel yang lebih baik. Ini sudah diperiksa pada semua 256 kemungkinan.':'Isi ini sah. Masih ada pilihan dengan fitness lebih tinggi. Bisakah kamu menemukannya?';
+}
+[...$('brg').children].forEach((b,i)=>b.onclick=()=>{pil[i]^=1;rs()});$('rt').onclick=()=>{pil=[...TOP];rs()};rs();
+
+/* ---------- Satu generasi, langkah demi langkah ---------- */
+const TH=[['Nilai','Hitung fitness setiap individu.'],['Seleksi','Pilih induk lewat turnamen.'],['Crossover','Gabungkan gen dua induk.'],['Mutasi','Balik beberapa gen secara acak.'],['Generasi baru','Pertahankan individu terbaik.']];
+$('lt').innerHTML=TH.map(([a,b],i)=>`<li><b>${i+1}. ${a}</b>${b}</li>`).join('');
+let RL,LP,lg,lt,ind,anak,asal,mut,ganti;
+function lMulai(){RL=acakan(20);LP=Array.from({length:6},()=>BR.map(()=>RL()<.5?1:0));lg=1;lt=0;lG()}
+function lMaju(){
+  const f=LP.map(fit);
+  if(lt==0){ind=[];for(let i=0;i<6;i++){let a,n=0;do a=juara(RL,f,2);while(i%2&&a==ind[i-1]&&n++<9);ind.push(a)}}
+  if(lt==1){anak=[];asal=[];for(let i=0;i<6;i+=2){const t=2+ambil(RL,5),a=LP[ind[i]],b=LP[ind[i+1]];anak.push([...a.slice(0,t),...b.slice(t)],[...b.slice(0,t),...a.slice(t)]);asal.push(BR.map((_,j)=>j<t?0:1),BR.map((_,j)=>j<t?1:0))}}
+  if(lt==2){mut=anak.map(k=>k.map(()=>RL()<.08));if(!mut.flat().some(x=>x))mut[ambil(RL,6)][ambil(RL,8)]=true;anak=anak.map((k,i)=>k.map((g,j)=>mut[i][j]?1-g:g))}
+  if(lt==3){const e=f.indexOf(Math.max(...f)),h=anak.map(fit);ganti=h.indexOf(Math.min(...h));anak[ganti]=[...LP[e]]}
+  if(lt==4){LP=anak;lg++;lt=0}else lt++;
+  lG();
+}
+function lG(){
+  const f=LP.map(fit),K=lt==0?LP:lt==1?ind.map(i=>LP[i]):anak,h=K.map(fit),m=Math.max(...f),psg=lt>0&&lt<4;
+  [...$('lt').children].forEach((e,i)=>i==lt?e.setAttribute('aria-current','step'):e.removeAttribute('aria-current'));
+  $('lh').textContent=`Generasi ${lg}, langkah ${lt+1}: ${TH[lt][0].toLowerCase()}`;
+  $('lab').innerHTML=BR.map((b,j)=>`<text x="${83+j*34}" y="14" class="m k" style="font-size:14px">${b[3]}</text>`).join('')+`<text x="400" y="14" class="e k" style="font-size:14px">fitness</text>`+K.map((k,i)=>{const y=24+i*42+(psg?Math.floor(i/2)*12:0);return `<text x="0" y="${y+22}" class="b">${lt==1?'dari '+(ind[i]+1):lt==0?i+1:lt==4&&i==ganti?'elit':'anak'}</text>`+k.map((g,j)=>{const w=lt==1?(i%2?'red':'blue'):lt==2||lt==3?((i%2?asal[i][j]:asal[i][j])?'red':'blue'):'aksen',mu=lt==3&&mut[i][j];return `<rect x="${68+j*34}" y="${y}" width="30" height="32" rx="5" fill="${mu?'var(--sun)':g?`var(--${w})`:`color-mix(in srgb,var(--${w}) 13%,var(--bg))`}" ${mu?'stroke="var(--ink)" stroke-width="2.500"':''}/><text x="${83+j*34}" y="${y+22}" class="m b" style="fill:${mu?'#152231':g?'var(--bg)':'var(--ink)'}">${g}</text>`}).join('')+`<text x="400" y="${y+22}" class="e b" style="fill:var(--${h[i]?'ink':'red'})">${h[i]}</text>`}).join('');
+  const nm=mut?mut.flat().filter(x=>x).length:0;
+  $('ls').textContent=[`Fitness terbaik ${m}${m==fit(TOP)?', dan itu nilai tertinggi yang mungkin':''}. Individu dengan fitness 0 terlalu berat.`,'Untuk setiap tempat, dua individu diadu dan yang fitness-nya lebih tinggi menjadi induk. Individu yang baik bisa terpilih lebih dari sekali.','Setiap pasangan induk menghasilkan dua anak. Biru berasal dari induk pertama, merah dari induk kedua.',`${nm} gen berubah, ditandai kuning. Fitness bisa naik, turun, atau tetap.`,`Individu terbaik dari generasi lama menggantikan anak terlemah. Cara ini disebut elitisme. Fitness terbaik: ${m} menjadi ${Math.max(...h)}.`][lt];
+}
+$('l1').onclick=lMaju;$('l0').onclick=lMulai;lMulai();
+
+/* ---------- Seleksi ---------- */
+const SF=[['A',40],['B',30],['C',18],['D',8],['E',4]],SW=['blue','red','leaf','gold','soft'],RS=acakan(5);let sm=0,hit=[0,0,0,0,0],akhir=null;
+const spl=()=>{const k=+$('sk').value;return sm?SF.map((_,i)=>((5-i)**k-(4-i)**k)/5**k):SF.map(s=>s[1]/100)};
+function sG(){
+  const p=spl(),k=+$('sk').value;$('osk').textContent=k;$('slk').style.visibility=sm?'visible':'hidden';let a=0;
+  const T=v=>[200+100*Math.sin(v*2*Math.PI),118-100*Math.cos(v*2*Math.PI)];
+  $('sel').innerHTML=sm?SF.map((s,i)=>{const ik=akhir&&akhir.p.includes(i),mn=akhir&&akhir.m==i,h=30+s[1]*3.2;return `<g opacity="${!akhir||ik?1:.28}"><rect x="${22+i*76}" y="${184-h}" width="52" height="${h}" rx="6" fill="var(--${SW[i]})"/><text x="${48+i*76}" y="${174-h}" class="m b">${s[1]}</text><text x="${48+i*76}" y="206" class="m b">${s[0]}</text>${mn?`<text x="${48+i*76}" y="226" class="m b" style="fill:var(--aksen)">menang</text>`:ik?`<text x="${48+i*76}" y="226" class="m k">ikut</text>`:''}</g>`}).join(''):SF.map((s,i)=>{const[x,y]=T(a),[u,v]=T(a+p[i]),[q,r]=[a+p[i]/2].map(z=>[200+66*Math.sin(z*2*Math.PI),118-66*Math.cos(z*2*Math.PI)])[0];a+=p[i];return `<path d="M200 118L${x} ${y}A100 100 0 ${p[i]>.5?1:0} 1 ${u} ${v}z" fill="var(--${SW[i]})" stroke="var(--bg)" stroke-width="${akhir&&akhir.m==i?0:3}" opacity="${!akhir||akhir.m==i?1:.35}"/><text x="${q}" y="${r+6}" class="m b" style="fill:var(--bg)">${s[0]}</text>`}).join('')+(akhir?(()=>{const[x,y]=T(akhir.r);return `<circle cx="${x}" cy="${y}" r="9" fill="var(--sun)" stroke="var(--ink)" stroke-width="2.500"/>`})():'');
+  $('slb').innerHTML=batang(SF.map((s,i)=>[`${s[0]}, fitness ${s[1]}`,p[i],koma(p[i]*100,p[i]>0&&p[i]<.01?1:0)+'%',SW[i]]));
+  const n=hit.reduce((x,y)=>x+y,0);$('slh').textContent=n?`Terpilih ${SF[akhir.m][0]}. Dari ${n} pemilihan: ${SF.map((s,i)=>s[0]+' '+hit[i]+'×').join(', ')}.`:'';
+}
+const sNol=()=>{hit=[0,0,0,0,0];akhir=null;sG()};
+pilih('slp',['Roda roulette','Turnamen'],i=>{sm=i;$('sls').textContent=i?'Beberapa individu diambil acak, lalu yang terbaik menang. Makin banyak pesertanya, makin sulit bagi yang lemah. Satu individu boleh terambil lebih dari sekali.':'Luas irisan sebanding dengan fitness. Cara ini mudah dibayangkan, tetapi satu individu yang jauh lebih unggul dapat menguasai roda dan populasi cepat seragam.';sNol()});
+$('sk').oninput=sNol;
+$('slg').onclick=()=>{if(sm){const p=Array.from({length:+$('sk').value},()=>ambil(RS,5));akhir={p,m:Math.min(...p)}}else{const r=RS();let m=0,s=.4;while(r>=s&&m<4)s+=SF[++m][1]/100;akhir={r,m,p:[]}}hit[akhir.m]++;sG()};
+
+/* ---------- Crossover ---------- */
+const PA=[1,0,1,1,0,1,0,0],PB=[0,1,1,0,1,0,1,1],UA=[1,2,3,4,5,6,7,8],UB=[3,7,5,1,8,2,6,4],SR=[0,1,1,0,1,0,0,1];let cj=0;
+function cG(){
+  const t=+$('ct').value,u=cj==3,A=u?UA:PA,B=u?UB:PB,i2=Math.min(8,t+3);$('oct').textContent=cj==0?`setelah gen ${t}`:cj==2?'':`gen ${t+1} sampai ${i2}`;$('crk').style.visibility=cj==2?'hidden':'visible';
+  const M=PA.map((_,j)=>cj==0?j>=t:cj==2?SR[j]==1:j>=t&&j<i2);let X,Y,WX,WY;
+  if(u){X=ox(A,B,t,i2);Y=ox(B,A,t,i2);WX=M.map(m=>m?0:1);WY=M.map(m=>m?1:0)}else{X=A.map((g,j)=>M[j]?B[j]:g);Y=B.map((g,j)=>M[j]?A[j]:g);WX=M.map(m=>m?1:0);WY=M.map(m=>m?0:1)}
+  const br=(y,n,K,W)=>`<text x="0" y="${y+25}" class="b">${n}</text>`+K.map((g,j)=>`<rect x="${74+j*41}" y="${y}" width="37" height="38" rx="6" fill="var(--${W[j]?'red':'blue'})"/><text x="${92.5+j*41}" y="${y+25}" class="m b" style="fill:var(--bg);font-size:18px">${g}</text>`).join(''),
+  gr=x=>`<path d="M${72+x*41} -2V104" stroke="var(--ink)" stroke-width="2.500" stroke-dasharray="6 5"/>`;
+  $('crs').innerHTML=br(6,'Induk 1',A,Array(8).fill(0))+br(56,'Induk 2',B,Array(8).fill(1))+(cj==0?gr(t):cj==2?'':gr(t)+gr(i2))+panah('pc')+`<path d="M236 108V138" stroke="var(--ink)" stroke-width="2.500" marker-end="url(#pc)"/>`+br(150,'Anak 1',X,WX)+br(200,'Anak 2',Y,WY);
+  $('crt').textContent=['Satu titik: kromosom dipotong di satu tempat, lalu ekornya ditukar. Gen yang berdekatan cenderung diwariskan bersama.','Dua titik: hanya bagian tengah yang ditukar. Awal dan akhir kromosom tetap bisa diwariskan bersama.','Seragam: setiap gen ditentukan sendiri secara acak. Pencampurannya kuat, tetapi susunan yang sudah baik lebih mudah terpecah.','Urutan: untuk rute, menukar potongan begitu saja membuat pelanggan dikunjungi dua kali atau terlewat. Order crossover menyalin satu potongan dari satu induk, lalu mengisi sisanya menurut urutan pada induk lain. Rute kurir di atas memakai cara ini.'][cj];
+}
+pilih('crp',['Satu titik','Dua titik','Seragam','Urutan'],i=>{cj=i;cG()});$('ct').oninput=cG;
+
+/* ---------- Kalimat berevolusi ---------- */
+const AB='abcdefghijklmnopqrstuvwxyz ',GM=400;let kl=0,ku=0;
+const tuju=()=>($('kt').value.toLowerCase().replace(/[^a-z ]/g,'')||'halo').slice(0,22);
+function kG(g,k,T,st,rw){
+  const c=[...k].filter((h,i)=>h==T[i]).length;
+  $('kh').textContent=`Generasi ${g}: ${c} dari ${T.length} huruf cocok`;
+  $('khr').innerHTML=[...k].map((h,i)=>`<span class="${h==T[i]?'ok':''}">${h==' '?'&nbsp;':h}</span>`).join('');
+  $('ks').textContent=st;$('kr').innerHTML='<tbody>'+rw.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')+'</tbody>';
+}
+function kJalan(langsung){
+  const id=++kl,T=tuju(),n=T.length,R=acakan(100+ku++),m=$('km').value/100,cc=k=>{let s=0;for(let i=0;i<n;i++)s+=k[i]==T[i];return s};
+  let P=Array.from({length:60},()=>Array.from({length:n},()=>AB[ambil(R,27)]).join('')),g=0,rw=[];
+  const top=()=>P.reduce((a,b)=>cc(b)>cc(a)?b:a),maju=()=>{const f=P.map(cc),e=top();P=[e,...Array.from({length:59},()=>{const a=P[juara(R,f,3)],b=P[juara(R,f,3)];let s='';for(let i=0;i<n;i++)s+=R()<m?AB[ambil(R,27)]:R()<.5?a[i]:b[i];return s})];g++};
+  const cat=()=>{if([0,5,10,20,40,80,160,320].includes(g))rw.push(['Generasi '+g,top()])},pesan=()=>{const t=top(),c=cc(t),s=new Set(P).size;return c==n?`Selesai. Kalimat ditemukan setelah menilai sekitar ${(g*60).toLocaleString('id')} calon, dari 27 pangkat ${n} kemungkinan.`:s==1?'Macet. Semua individu sudah sama persis, dan tanpa mutasi tidak ada huruf baru yang bisa muncul.':g>=GM?'Belum selesai setelah 400 generasi. Mutasi yang terlalu sering merusak huruf yang sudah cocok.':`Ada ${s} kalimat berbeda dalam populasi. Huruf yang cocok ditandai kuning.`},henti=()=>cc(top())==n||g>=GM||new Set(P).size==1&&m==0;
+  cat();
+  if(langsung){while(!henti()){maju();cat()}return kG(g,top(),T,pesan(),rw)}
+  const f=()=>{if(id!=kl)return;for(let q=g>80?4:1;q--&&!henti();){maju();cat()}kG(g,top(),T,pesan(),rw);if(!henti())setTimeout(f,70)};kG(0,top(),T,pesan(),rw);setTimeout(f,300);
+}
+function kAwal(){kl++;const T=tuju(),R=acakan(7);$('okm').textContent=$('km').value+'%';kG(0,Array.from({length:T.length},()=>AB[ambil(R,27)]).join(''),T,'Tekan "Mulai evolusi" untuk menjalankan.',[])}
+$('kj').onclick=()=>kJalan(calm);$('km').oninput=$('kt').oninput=kAwal;kAwal();
+
+kuis([
+ {q:'Dalam masalah ransel, apa yang dimaksud dengan satu kromosom?',a:['Satu barang','Satu susunan lengkap isi ransel','Berat total ransel'],b:1,
+  p:['Satu barang hanyalah satu bagian kecil dari jawaban, yaitu gen.','','Berat dihitung dari isi ransel, jadi ia hasil penilaian dan bukan jawabannya.'],
+  k:'Kromosom adalah satu calon jawaban yang utuh. Satu barang dibawa atau tidak adalah satu gen.'},
+ {q:'Populasi sudah seragam, tetapi jawabannya belum memuaskan. Apa yang paling membantu?',a:['Menaikkan peluang mutasi','Menambah peserta turnamen','Menambah jumlah individu elit'],b:0,
+  p:['','Turnamen yang lebih besar membuat yang kuat makin sering menang, sehingga populasi makin seragam.','Individu elit yang lebih banyak mempertahankan jawaban lama, bukan memunculkan yang baru.'],
+  k:'Mutasi memunculkan gen yang sudah hilang. Dua pilihan lain justru membuat populasi makin cepat seragam.'},
+ {q:'Mengapa crossover satu titik tidak cocok untuk rute kurir?',a:['Hitungannya terlalu lambat','Rutenya menjadi terlalu pendek','Pelanggan bisa terkunjungi dua kali atau terlewat'],b:2,
+  p:['Hitungannya justru ringan. Periksa isi rute anaknya.','Coba gabungkan separuh rute A dengan separuh rute B, lalu periksa pelanggannya.',''],
+  k:'Rute adalah urutan tanpa pengulangan, jadi diperlukan cara khusus seperti order crossover.'}]);
+}
+</script>
+</body>
+</html>

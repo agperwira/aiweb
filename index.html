@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulasi belajar AI</title>
+<meta name="claude:search" content="Simulasi interaktif berbahasa Indonesia tentang cara neural network belajar, untuk pemula. Pengguna menyuruh AI kecil menebak perlu bawa payung atau tidak, mengecek hasilnya, lalu memperbaikinya langkah demi langkah. Ada rapor tujuh hari, grafik kesalahan, penggeser cuaca untuk mencoba sendiri, latihan menceritakan ulang, dan peta semua materi. Tampilan putih bersih dengan daftar materi di sisi kiri. Mirip neural network playground versi sederhana.">
+<meta name="description" content="Latih AI kecil langsung di layar: suruh menebak, cek, lalu perbaiki. Pintu masuk ke materi AI interaktif berbahasa Indonesia.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="Simulasi AI">
+<meta property="og:title" content="Simulasi belajar AI">
+<meta property="og:description" content="Latih AI kecil langsung di layar: suruh menebak, cek, lalu perbaiki. Pintu masuk ke materi AI interaktif berbahasa Indonesia.">
+<link rel="icon" href="aset/ikon.svg" type="image/svg+xml">
+<link rel="artifact-thumbnail" href="aset/pratinjau.png">
+<link rel="stylesheet" href="aset/gaya.css">
+<style>
+/* Khusus halaman ini. Gaya umum ada di aset/gaya.css */
+:root{--node:var(--bg);--cloud:light-dark(#fff,#8fa9c0)}
+.big{font-size:clamp(46px,6vw,68px);font-weight:700;line-height:1.1;letter-spacing:-.03em}
+.big small{font-size:.32em;letter-spacing:0;font-weight:600}
+.soft{color:var(--soft)}
+.stage{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 28px;align-items:center}
+#scene{background:var(--field);border-radius:10px;overflow:hidden}
+.key{font-size:14px;margin-block:4px 14px;color:var(--soft)}
+.key i{display:inline-block;width:22px;height:5px;border-radius:3px;vertical-align:middle;margin-right:4px}
+.w{fill:none;transition:stroke-width .7s,stroke .7s}
+.pulse{fill:none;stroke:var(--sun);stroke-width:4;stroke-linecap:round;stroke-dasharray:2 14;opacity:0}
+.go .pulse{opacity:1;animation:go .6s linear 2}
+.back .pulse{opacity:1;animation:go .6s linear 2 reverse}
+@keyframes go{from{stroke-dashoffset:32}to{stroke-dashoffset:0}}
+svg .d{font-size:14px;font-weight:700;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
+.rain line{stroke:var(--blue);stroke-width:2.5;stroke-linecap:round;animation:fall .5s linear infinite}
+@keyframes fall{from{transform:translateY(-8px)}to{transform:translateY(8px)}}
+.kontrol{background:var(--bg);border-top:1px solid var(--line);position:sticky;bottom:0;z-index:2;margin-top:18px;padding-block:16px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 32px;align-items:center}
+.steps{display:flex;flex-wrap:wrap;gap:4px 20px;list-style:none;margin:0 0 8px;padding:0;font-size:15px;color:var(--soft)}
+.steps [aria-current]{color:var(--aksen);font-weight:700;box-shadow:0 2px 0 var(--aksen)}
+#msg{min-height:3.3em}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:320px}
+.btns .main,#reset{grid-column:1/-1}
+.btns .main{min-height:48px;font-size:16px}
+#chart{height:210px;margin-top:14px}
+#days{list-style:none;margin:0;padding:0}
+#days li{display:grid;grid-template-columns:62px minmax(0,1fr) 54px;gap:0 12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+#days small{grid-column:2/-1;font-size:14px;color:var(--soft)}
+.bar{position:relative;height:12px;border-radius:6px;background:var(--line)}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:6px;background:var(--red);transition:width .3s}
+.bar::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.ok,.no{font-size:14px;font-weight:600;text-align:right}
+.no{color:var(--red)}
+.ans{font-size:clamp(24px,3vw,34px);font-weight:700;line-height:1.2;letter-spacing:-.015em}
+#story{min-height:180px;margin-block:8px 12px}
+.chk{display:flex;gap:12px;align-items:flex-start;font-weight:400;padding:11px 0;border-top:1px solid var(--line);cursor:pointer}
+.chk input{width:22px;height:22px;margin:2px 0 0;flex:none;accent-color:var(--aksen)}
+.chk span{display:block}
+.chk em{display:block;font-style:normal;font-size:14px;color:var(--soft)}
+summary{font-weight:600;padding:12px 0;cursor:pointer}
+@media(max-width:820px){
+.kontrol{grid-template-columns:minmax(0,1fr);padding-block:10px 4px;margin-top:10px}
+.steps{gap:4px 14px;margin-bottom:2px}
+#msg{font-size:15.5px;line-height:1.4;min-height:4.2em}
+.btns{width:auto;grid-template-columns:repeat(3,minmax(0,1fr))}
+#reset{grid-column:auto}
+.btns button:not(.main){font-size:14px;padding:4px}
+}
+@media(max-width:560px){
+.stage{grid-template-columns:minmax(0,1fr);scroll-margin-top:4px}
+#net{max-width:310px;margin:auto}
+#scene{max-width:270px;margin:auto}
+.key{font-size:13px;margin:2px 0 6px;text-align:center}
+.key span{display:none}
+}
+</style>
+</head>
+<body data-hal="index.html">
+<main>
+
+<section class="hero" id="lab"><div class="in">
+  <h1>AI belajar dari tebakan yang salah</h1>
+  <p class="lead">AI kecil ini harus memutuskan: hari ini perlu bawa payung atau tidak? Awalnya ia asal tebak. Latih sampai tebakannya tepat.</p>
+  <p class="note" style="margin-top:10px">Materi pertama, untuk pemula dan tanpa akun. <a href="#semua">Lihat semua</a></p>
+  <div class="panel">
+    <div class="stage" id="stage">
+      <div>
+        <svg id="net" viewBox="0 0 400 236" role="img" aria-label="Neural network: awan dan kelembapan masuk ke dua neuron, lalu keluar sebagai keyakinan akan hujan"></svg>
+        <p class="key"><i style="background:var(--red)"></i>mendorong naik &nbsp; <i style="background:var(--blue)"></i>mendorong turun<span>. Makin tebal, makin berpengaruh.</span></p>
+      </div>
+      <svg id="scene" viewBox="0 0 360 236" role="img" aria-label="Seseorang bersiap keluar rumah"></svg>
+    </div>
+    <div class="kontrol">
+      <div>
+        <ol class="steps" id="steps"><li>Tebak</li><li>Cek</li><li>Perbaiki</li><li>Ulangi</li></ol>
+        <p id="msg" aria-live="polite"></p>
+      </div>
+      <div class="btns">
+        <button class="main" id="next"></button>
+        <button id="wk1">Latih 1 minggu</button>
+        <button id="wk10">Latih 10 minggu</button>
+        <button id="reset">Ulang dari nol</button>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band">
+  <div class="in two">
+    <div>
+      <h2>Rapor AI minggu ini</h2>
+      <p class="big" style="margin-top:18px"><span id="score"></span> <small>dari 7 hari benar</small></p>
+      <p class="soft" id="trained"></p>
+      <svg id="chart" role="img" aria-label="Grafik rata-rata kesalahan AI setelah setiap perbaikan"></svg>
+      <p class="soft" style="font-size:14px">Rata-rata meleset, dalam poin. Makin rendah makin baik.</p>
+    </div>
+    <div>
+      <ol id="days"></ol>
+      <p class="soft" style="font-size:14px;margin-top:10px">Batang merah adalah keyakinan AI bahwa akan hujan. Lewat garis tengah (50%), AI memilih bawa payung. Catatan cuaca ini data contoh.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band wash" id="try">
+  <div class="in two">
+    <div>
+      <h2>Coba cuaca yang belum pernah AI lihat</h2>
+      <p style="margin:12px 0 22px">Geser cuacanya. AI menjawab memakai hasil latihan di atas.</p>
+      <label for="ta">Awan <output id="oa"></output></label>
+      <input type="range" id="ta" min="0" max="100" value="75">
+      <label for="tb">Kelembapan <output id="ob"></output></label>
+      <input type="range" id="tb" min="0" max="100" value="80">
+    </div>
+    <div aria-live="polite">
+      <p class="ans" id="ans"></p>
+      <div class="bar" id="tbar" style="height:28px;margin:18px 0 16px"><i></i></div>
+      <p id="why"></p>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="in two">
+    <div>
+      <h2>Sekarang ceritakan ulang</h2>
+      <label for="story" style="font-weight:400;margin-top:12px">Bayangkan adikmu bertanya, "Kok AI bisa jadi pintar?" Jawab dengan kata-katamu sendiri.</label>
+      <textarea id="story" placeholder="Awalnya AI itu..."></textarea>
+      <button id="copy">Salin ceritaku</button>
+      <details>
+        <summary>Lihat contoh cerita</summary>
+        <p>Awalnya AI asal menebak. Setelah menebak, ia melihat jawaban yang benar dan tahu seberapa jauh melesetnya. Lalu ia mengubah sedikit kekuatan setiap garis di dalamnya supaya tebakan berikutnya lebih dekat. Itu diulang berkali-kali dengan banyak contoh, sampai tebakannya jarang salah.</p>
+      </details>
+    </div>
+    <div>
+      <p style="font-weight:700;font-size:19px;margin-bottom:10px">Sudah kamu sebut semuanya?</p>
+      <div id="checks"></div>
+      <p id="done" style="font-weight:700;margin-top:12px" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="semua"><div class="in">
+  <h2>Semua materi</h2>
+  <p>Setiap materi punya simulasi, penjelasan singkat, dan latihan. Ikuti urutannya, atau langsung pilih yang kamu perlukan.</p>
+  <p id="lanjutkan" style="font-weight:600"></p>
+  <div class="kolom" id="peta-materi"></div>
+</div></section>
+
+<section class="band wash"><div class="in">
+  <p class="note">Simulasi ini memakai neural network sungguhan yang sangat kecil, dan dilatih langsung di perangkatmu. Setiap neuron juga punya satu angka tambahan bernama bias. Angka itu ikut diperbaiki, tetapi tidak digambar supaya sederhana.</p>
+</div></section>
+</main>
+
+<script src="aset/situs.js"></script>
+
+<script>
+{
+const $=i=>document.getElementById(i), pc=p=>Math.round(p*100);
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- Data: [hari, awan %, lembap %, hujan?] ---------- */
+const DAYS=[['Senin',90,85,1],['Selasa',20,35,0],['Rabu',85,30,0],['Kamis',70,90,1],['Jumat',25,80,0],['Sabtu',95,70,1],['Minggu',40,50,0]];
+
+/* ---------- Neural network 2-2-1 ----------
+   w = [awan>N1, lembap>N1, bias N1, awan>N2, lembap>N2, bias N2, N1>hasil, N2>hasil, bias hasil] */
+const START=[-.9,.6,.1,.7,-1.1,0,1.1,-.9,-.3], RATE=1;
+const sig=z=>1/(1+Math.exp(-z)), norm=x=>(x-50)/50;
+function guess(w,a,b){
+  a=norm(a);b=norm(b);
+  const h=sig(w[0]*a+w[1]*b+w[2]), k=sig(w[3]*a+w[4]*b+w[5]);
+  return [h,k,sig(w[6]*h+w[7]*k+w[8])];
+}
+function learn(w,a,b,y){
+  const [h,k,p]=guess(w,a,b), d=p-y;
+  a=norm(a);b=norm(b);
+  const g=d*w[6]*h*(1-h), q=d*w[7]*k*(1-k);
+  return [g*a,g*b,g,q*a,q*b,q,d*h,d*k,d].map((x,i)=>w[i]-RATE*x);
+}
+const avgMiss=w=>100*DAYS.reduce((s,[,a,b,y])=>s+Math.abs(guess(w,a,b)[2]-y),0)/7;
+
+/* ---------- Keadaan. phase: 0 lihat, 1 tebak, 2 cek, 3 perbaiki ---------- */
+let S, busy=false;
+const fresh=()=>({w:[...START],day:0,phase:0,hist:[avgMiss(START)],p0:0,delta:null});
+
+/* ---------- Gambar jaringan ---------- */
+const P={a:[52,62],b:[52,174],h:[200,62],k:[200,174],o:[338,118]};
+const EDGE=[[0,'a','h',.5],[1,'b','h',.3],[3,'a','k',.3],[4,'b','k',.5],[6,'h','o',.45],[7,'k','o',.45]];
+const path=(m,n)=>`M${P[m]}L${P[n]}`;
+$('net').innerHTML=EDGE.map(([i,m,n])=>`<path class="w" id="w${i}" d="${path(m,n)}"/>`).join('')
+ +EDGE.map(([,m,n])=>`<path class="pulse" d="${path(m,n)}"/>`).join('')
+ +EDGE.map(([i,m,n,t])=>`<text class="d" id="d${i}" text-anchor="middle" x="${P[m][0]+(P[n][0]-P[m][0])*t}" y="${P[m][1]+(P[n][1]-P[m][1])*t+5}"></text>`).join('')
+ +Object.entries(P).map(([k,[x,y]])=>`<circle cx="${x}" cy="${y}" r="${k=='o'?40:29}" fill="var(--node)" stroke="var(--ink)" stroke-width="3"/><text id="n${k}" x="${x}" y="${y+(k=='o'?9:6)}" text-anchor="middle" font-weight="800" style="font-size:${k=='o'?25:17}px"></text>`).join('')
+ +[['Awan',52,22],['Kelembapan',52,222],['Neuron 1',200,22],['Neuron 2',200,222],['Yakin hujan',338,180]].map(([t,x,y])=>`<text x="${x}" y="${y}" text-anchor="middle" style="font-size:15px" font-weight="600">${t}</text>`).join('');
+
+function drawNet(){
+  const [,a,b]=DAYS[S.day], [h,k,o]=guess(S.w,a,b), known=S.phase>0||busy;
+  $('na').textContent=a+'%';$('nb').textContent=b+'%';
+  $('nh').textContent=known?pc(h)+'%':'?';$('nk').textContent=known?pc(k)+'%':'?';$('no').textContent=known?pc(o)+'%':'?';
+  for(const [i] of EDGE){
+    const v=S.w[i], e=$('w'+i), d=S.delta&&S.phase==3?S.delta[i]:0;
+    e.style.strokeWidth=Math.min(15,1.5+Math.abs(v)*2.6);
+    e.style.stroke=v>0?'var(--red)':'var(--blue)';
+    $('d'+i).textContent=S.phase==3&&!busy?(d<0?'−':'+')+Math.abs(d).toFixed(2).replace('.',','):'';
+  }
+}
+function flow(c){
+  if(calm)return;
+  const n=$('net');n.classList.remove('go','back');void n.getBoundingClientRect();n.classList.add(c);
+  setTimeout(()=>n.classList.remove(c),1250);
+}
+
+/* ---------- Gambar suasana ---------- */
+const cloud=(x,y,s)=>`<path transform="translate(${x} ${y}) scale(${s})" fill="var(--cloud)" d="M-46 18a18 18 0 0 1 2-36a28 28 0 0 1 52-8a22 22 0 0 1 34 20a13 13 0 0 1-2 24z"/>`;
+const CLOUDS=[[300,62,.9],[222,38,.75],[330,34,.8],[166,44,.7],[262,58,1]];
+function drawScene(){
+  const [name,a,,y]=DAYS[S.day], real=S.phase>=2, um=S.phase>0&&S.p0>=.5, wet=real&&y&&!um, good=real&&um==!!y;
+  let r='';
+  if(real&&y)for(let x=20;x<356;x+=17){
+    const under=x>84&&x<236;
+    for(let j=0;j<4;j++){const v=82+j*40+(x*7%31);if(!(um&&under&&v>84)&&v<226)r+=`<line x1="${x}" y1="${v}" x2="${x-4}" y2="${v+13}"/>`}
+  }
+  const say=S.phase==0?'Bawa payung?':S.phase==1?(um?'Bawa payung!':'Tidak usah!'):wet?'Yah, basah!':good?(um?'Aman, kering!':'Betul, cerah!'):'Percuma bawa!';
+  const skin='#c68a5e', shirt=wet?'#c79a1c':'#ffd23f', dark='#0d2238';
+  $('scene').innerHTML=`
+  <circle cx="300" cy="56" r="32" fill="#ffd23f"/>
+  ${CLOUDS.slice(0,Math.round(a/20)).map(c=>cloud(...c)).join('')}
+  <text x="8" y="28" style="font-size:24px" font-weight="800">${name}</text>
+  <g class="rain">${r}</g>
+  ${wet?'<ellipse cx="142" cy="233" rx="62" ry="6" fill="var(--blue)" opacity=".55"/>':''}
+  <path d="M133 186v42M153 186v42" stroke="${dark}" stroke-width="13" stroke-linecap="round"/>
+  <path d="M122 232h17M147 232h17" stroke="#d92d20" stroke-width="8" stroke-linecap="round"/>
+  <path d="M121 152q0-14 14-14h16q14 0 14 14v42h-44z" fill="${shirt}"/>
+  <path d="M152 138q13 1 13 14v42h-13z" fill="#0d2238" opacity=".13"/>
+  <path d="M125 150l-9 32" stroke="${shirt}" stroke-width="11" stroke-linecap="round"/><circle cx="115" cy="186" r="6" fill="${skin}"/>
+  ${um?`<path d="M171 62v98" stroke="${dark}" stroke-width="4"/>
+  <path d="M94 104a77 60 0 0 1 154 0q-19-13-38.500 0q-19-13-38.500 0q-19-13-38.500 0q-19-13-38.500 0z" fill="#d92d20"/>
+  <path d="M171 44q58 6 77 60q-19-13-38.500 0q-8-42-38.500-60z" fill="${dark}" opacity=".18"/><path d="M171 45v-9" stroke="${dark}" stroke-width="4" stroke-linecap="round"/>
+  <path d="M160 152l11 4" stroke="${shirt}" stroke-width="11" stroke-linecap="round"/><circle cx="172" cy="156" r="6" fill="${skin}"/>`
+  :`<path d="M161 150l9 32" stroke="${shirt}" stroke-width="11" stroke-linecap="round"/><circle cx="171" cy="186" r="6" fill="${skin}"/>`}
+  <circle cx="143" cy="119" r="19" fill="${skin}"/>
+  <path d="M123 119q-2-23 20-23t21 21q-10 0-16-8q-8 9-25 10z" fill="${dark}"/>
+  <circle cx="138" cy="121" r="2" fill="${dark}"/><circle cx="152" cy="121" r="2" fill="${dark}"/>
+  <path d="${!real?'M140 130h10':good?'M139 128q6 6 12 0':'M139 132q6-6 12 0'}" fill="none" stroke="${dark}" stroke-width="2.200" stroke-linecap="round"/>
+  ${wet?'<path d="M118 108v7M168 108v7M112 138v7M176 136v7" stroke="var(--blue)" stroke-width="3.500" stroke-linecap="round"/>':''}
+  <path d="M206 150h136a10 10 0 0 1 10 10v26a10 10 0 0 1-10 10H206a10 10 0 0 1-10-10v-7l-12-5l12-5v-9a10 10 0 0 1 10-10z" fill="var(--node)"/>
+  <text x="274" y="179" text-anchor="middle" style="font-size:18px" font-weight="700">${say}</text>`;
+}
+
+/* ---------- Penjelasan langkah ---------- */
+function drawPanel(){
+  const [name,a,b,y]=DAYS[S.day], p=S.p0, miss=pc(Math.abs(p-y)), right=(p>=.5)==!!y;
+  const now=guess(S.w,a,b)[2];
+  $('msg').textContent=busy?'AI mengulang tebak, cek, perbaiki tanpa berhenti. Perhatikan garisnya berubah.':[
+    `Hari ${name}: awan ${a}%, kelembapan ${b}%. AI belum tahu nanti hujan atau tidak.`,
+    `AI ${pc(p)}% yakin akan hujan. ${p>=.5?'Itu 50% atau lebih, jadi ia memilih bawa payung.':'Itu di bawah 50%, jadi ia memilih tidak bawa payung.'}`,
+    `Ternyata ${y?'hujan':'tidak hujan'}. ${right?'Pilihannya benar, tetapi keyakinannya masih':'AI salah, dan keyakinannya'} meleset ${miss} poin dari ${y?100:0}%.`,
+    `Setiap garis digeser sedikit, sebesar angka di gambar. Kalau ditanya lagi soal ${name}, keyakinannya berubah dari ${pc(p)}% menjadi ${pc(now)}%.`][S.phase];
+  $('next').textContent=['Suruh AI menebak','Cek kenyataannya','Perbaiki AI','Ulangi dengan hari '+DAYS[(S.day+1)%7][0]][S.phase];
+  [...$('steps').children].forEach((e,i)=>i==(busy?3:S.phase-1)?e.setAttribute('aria-current','step'):e.removeAttribute('aria-current'));
+  for(const i of['next','wk1','wk10'])$(i).disabled=busy;
+}
+
+/* ---------- Rapor ---------- */
+function drawReport(){
+  let ok=0;
+  $('days').innerHTML=DAYS.map(([n,a,b,y])=>{
+    const p=guess(S.w,a,b)[2], t=(p>=.5)==!!y;ok+=t;
+    return `<li><b>${n}</b><div class="bar"><i style="width:${pc(p)}%"></i></div><span class="${t?'ok':'no'}">${t?'Benar':'Salah'}</span><small>Yakin ${pc(p)}%. Awan ${a}%, lembap ${b}%, ${y?'hujan':'tidak hujan'}</small></li>`}).join('');
+  $('score').textContent=ok;
+  const n=S.hist.length-1;
+  $('trained').textContent=n?`Setelah ${n} kali perbaikan.`:'AI belum pernah dilatih.';
+  drawChart();
+}
+function drawChart(){
+  const e=$('chart'), W=e.clientWidth||320, H=210, L=30, R=48, h=S.hist, n=Math.max(7,h.length-1);
+  const X=i=>L+(W-L-R)*i/n, Y=v=>12+(H-40)*(1-v/60), q=Math.max(1,Math.ceil(h.length/300));
+  const pts=h.map((v,i)=>[i,v]).filter(([i])=>i%q==0||i==h.length-1), [li,lv]=pts[pts.length-1];
+  e.innerHTML=[0,20,40,60].map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(v)+5}" text-anchor="end" style="font-size:13px">${v}</text>`).join('')
+  +`<polyline fill="none" stroke="var(--red)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" points="${pts.map(([i,v])=>X(i)+','+Y(v)).join(' ')}"/>
+  <circle cx="${X(li)}" cy="${Y(lv)}" r="6" fill="var(--red)"/><text x="${X(li)+11}" y="${Y(lv)+6}" style="font-size:18px" font-weight="800">${Math.round(lv)}</text>
+  <text x="${L}" y="${H-6}" style="font-size:13px">Awal</text><text x="${W-R}" y="${H-6}" text-anchor="end" style="font-size:13px">${n} perbaikan</text>`;
+}
+
+/* ---------- Coba sendiri ---------- */
+function drawTry(){
+  const a=+$('ta').value, b=+$('tb').value, p=guess(S.w,a,b)[2], m=avgMiss(S.w);
+  $('oa').textContent=a+'%';$('ob').textContent=b+'%';
+  $('ans').textContent=p>=.5?'Bawa payung':'Tidak usah bawa payung';
+  $('tbar').firstChild.style.width=pc(p)+'%';
+  $('why').textContent=`AI ${pc(p)}% yakin akan hujan. `+(m>35?'Tapi jangan percaya dulu, latihannya masih kurang. Tekan "Latih 10 minggu" di atas, lalu bandingkan jawabannya.':m>12?'Ia mulai mengenali polanya, tetapi masih bisa ragu.':'Ia sudah menemukan pola dari catatan cuaca: hujan biasanya datang saat awan dan kelembapan sama-sama tinggi.');
+}
+const draw=()=>{drawNet();drawScene();drawPanel();drawReport();drawTry()};
+
+/* ---------- Aksi ---------- */
+function improve(){
+  const [,a,b,y]=DAYS[S.day], old=S.w;
+  S.w=learn(old,a,b,y);S.delta=S.w.map((v,i)=>v-old[i]);S.hist.push(avgMiss(S.w));
+}
+/* Di HP, pastikan gambar tidak tertutup panel tombol */
+function reveal(){
+  const over=$('scene').getBoundingClientRect().bottom-document.querySelector('.kontrol').getBoundingClientRect().top;
+  if(over>4)$('stage').scrollIntoView({behavior:calm?'auto':'smooth',block:'start'});
+}
+$('next').onclick=()=>{
+  reveal();
+  if(S.phase==0){S.p0=guess(S.w,DAYS[S.day][1],DAYS[S.day][2])[2];S.phase=1;flow('go')}
+  else if(S.phase==1)S.phase=2;
+  else if(S.phase==2){improve();S.phase=3;flow('back')}
+  else{S.day=(S.day+1)%7;S.phase=0}
+  draw();
+};
+let run=0;
+function train(weeks){
+  reveal();
+  if(S.phase==3)S.day=(S.day+1)%7;
+  S.phase=0;
+  let left=weeks*7;const id=++run, one=()=>{improve();S.day=(S.day+1)%7;left--};
+  if(calm){while(left)one();draw();return}
+  busy=true;
+  const tick=()=>{
+    if(id!=run)return;
+    one();if(!left)busy=false;
+    draw();
+    if(left)setTimeout(tick,weeks>1?45:260);
+  };
+  tick();
+}
+$('wk1').onclick=()=>train(1);
+$('wk10').onclick=()=>train(10);
+$('reset').onclick=()=>{run++;busy=false;S=fresh();draw()};
+$('ta').oninput=$('tb').oninput=drawTry;
+
+/* ---------- Ceritakan ulang ---------- */
+const IDEAS=[['AI menebak dulu','Istilahnya: prediksi, atau forward pass'],['Tebakannya dibandingkan dengan jawaban yang benar','Istilahnya: menghitung error, atau loss'],['Kekuatan garis di dalamnya diubah sedikit','Istilahnya: memperbarui bobot dengan backpropagation'],['Semuanya diulang dengan banyak contoh','Istilahnya: training. Satu putaran data disebut epoch']];
+$('checks').innerHTML=IDEAS.map(([t,s],i)=>`<label class="chk"><input type="checkbox" id="c${i}"><span>${t}<em>${s}</em></span></label>`).join('');
+const checks=()=>IDEAS.map((_,i)=>$('c'+i).checked);
+const drawDone=()=>{const n=checks().filter(Boolean).length;$('done').textContent=n==4?'Lengkap. Kamu sudah bisa menjelaskan cara neural network belajar.':n?`${n} dari 4 bagian sudah ada di ceritamu.`:''};
+$('checks').onchange=()=>{drawDone();if(checks().every(Boolean))tandai(true)};
+const KEY='simulasi-ai-cerita';
+$('story').oninput=()=>{try{localStorage.setItem(KEY,$('story').value)}catch{}};
+$('copy').onclick=async()=>{
+  const t=$('story');let m='Tersalin';
+  if(!t.value.trim()){t.focus();return}
+  try{await navigator.clipboard.writeText(t.value)}catch{t.focus();t.select();m='Teks dipilih, silakan salin'}
+  $('copy').textContent=m;setTimeout(()=>$('copy').textContent='Salin ceritaku',2000);
+};
+
+/* ---------- Mulai ---------- */
+function start(d){
+  S=d?.S||fresh();
+  let t='';try{t=localStorage.getItem(KEY)||''}catch{}
+  $('story').value=d?.story??t;
+  if(d?.checks)d.checks.forEach((v,i)=>$('c'+i).checked=v);
+  if(d?.t){$('ta').value=d.t[0];$('tb').value=d.t[1]}
+  draw();drawDone();
+  /* Latihan selalu berurutan dari bobot awal yang sama, jadi jumlah perbaikan cukup untuk mengulang keadaannya */
+  TAMBAHAN.latih={ambil:()=>S.hist.length-1||null,pasang:n=>{
+    run++;busy=false;S=fresh();
+    for(let i=Math.min(5000,Math.max(0,Math.floor(n)));i--;){improve();S.day=(S.day+1)%7}
+    draw()}};
+  if(!d?.S)bacaTautan();
+  const ro=new ResizeObserver(drawChart);ro.observe($('chart'));
+}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({S,story:$('story').value,checks:checks(),t:[$('ta').value,$('tb').value]}));
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+
+}
+</script>
+</body>
+</html>

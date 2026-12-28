@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agen dan alat</title>
+<meta name="claude:search" content="Bab tentang agen AI, yaitu LLM yang bisa memakai alat, berbahasa Indonesia. Pembaca menjalankan agen langkah demi langkah dengan kalkulator, cuaca, dan kalender, mematikan alatnya, memberi atau menolak izin, serta menghitung peluang gagal pada tugas yang panjang. Tampilan putih bersih dengan daftar materi, kode Python, dan kuis.">
+<meta name="description" content="Jalankan sebuah agen langkah demi langkah, matikan alatnya, dan putuskan kapan ia harus meminta izin.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="Simulasi AI">
+<meta property="og:title" content="Agen dan alat">
+<meta property="og:description" content="Jalankan sebuah agen langkah demi langkah, matikan alatnya, dan putuskan kapan ia harus meminta izin.">
+<link rel="icon" href="../aset/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../aset/gaya.css">
+</head>
+<body data-hal="llm/5-agen-alat.html">
+<main>
+
+<section class="hero"><div class="in">
+  <h1>Agen: LLM yang bisa memakai alat</h1>
+  <p class="lead">LLM sendirian hanya menghasilkan teks. Bila diberi alat, ia bisa menghitung, melihat jadwal, dan bertindak. Jalankan agen ini selangkah demi selangkah, lalu coba matikan salah satu alatnya.</p>
+  <div class="panel stack">
+    <div id="tg"></div>
+    <div class="two top">
+      <div class="stack">
+        <div class="obrol"><p class="aku" id="tgt"></p></div>
+        <h3>Alat yang tersedia</h3>
+        <div class="row" id="alt" role="group" aria-label="Alat yang tersedia"></div>
+        <div class="row"><button class="main" id="mj">Langkah berikutnya</button><button id="tl">Tolak</button><button id="ul">Ulang</button></div>
+        <p id="jjs" class="say"></p>
+      </div>
+      <ol id="jj" class="stack" style="list-style:none;margin:0;padding:0" aria-live="polite"></ol>
+    </div>
+    <p class="note">Alatnya sungguh dijalankan pada data contoh. Bagian berpikirnya mengikuti naskah yang sudah disiapkan, karena tidak ada LLM di halaman ini.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two top">
+  <div>
+    <h2>Perulangan yang membuatnya bekerja</h2>
+    <p>Agen menjalankan tiga langkah berulang kali sampai tugasnya selesai:</p>
+    <ul class="isi"><li><b>Berpikir:</b> apa yang belum diketahui?</li><li><b>Bertindak:</b> memanggil satu alat.</li><li><b>Mengamati:</b> membaca hasilnya, lalu berpikir lagi.</li></ul>
+    <p>LLM tidak menjalankan alatnya sendiri. Ia menulis permintaan dengan format tertentu, program yang menjalankannya, lalu hasilnya dikirim kembali sebagai teks. Semua itu ikut memakai <a href="3-konteks-rag.html">jendela konteks</a>.</p>
+  </div>
+  <div class="stack">
+    <div id="fm"></div>
+    <pre id="fmt" style="white-space:pre-wrap"></pre>
+    <p id="fms"></p>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in two">
+  <div class="panel stack">
+    <svg id="gl" viewBox="0 0 440 190" role="img" aria-label="Peluang seluruh tugas berhasil menurut jumlah langkah"></svg>
+    <div><label for="pl">Ketepatan setiap langkah <output id="opl"></output></label><input type="range" id="pl" min="80" max="99" value="95"></div>
+    <div><label for="nl">Jumlah langkah <output id="onl"></output></label><input type="range" id="nl" min="1" max="40" value="20"></div>
+    <div id="ck"></div>
+  </div>
+  <div>
+    <h2>Kesalahan kecil menumpuk</h2>
+    <p>Agen yang tepat 95% di setiap langkah terdengar hebat. Namun tugas yang panjang memerlukan semua langkahnya benar, sehingga peluangnya dikalikan terus.</p>
+    <p class="hasil" id="glh" style="margin-top:18px"></p>
+    <p id="gls" class="say" aria-live="polite"></p>
+    <p class="note">Hitungan ini menganggap setiap langkah saling bebas, dan pemeriksaan selalu menemukan kesalahan lalu mengulang langkah itu satu kali.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="in wide">
+  <div class="two top"><h2>Boleh langsung, atau minta izin?</h2><p>Agen yang selalu bertanya akan melelahkan. Agen yang tidak pernah bertanya bisa berbahaya. Tentukan aturan untuk setiap tindakan ini.</p></div>
+  <div id="iz" class="stack"></div>
+  <p id="izs" class="say" aria-live="polite" style="font-weight:600"></p>
+</div></section>
+
+<section class="band field"><div class="in">
+  <h2>Tidak semua tugas memerlukan agen</h2>
+  <table class="stackt" style="margin-top:18px">
+    <thead><tr><th>Situasi</th><th>Pilihan yang cocok</th><th>Alasannya</th></tr></thead>
+    <tbody>
+    <tr><td>Langkahnya selalu sama</td><td data-l="Pilihan">Program biasa</td><td data-l="Alasan">Lebih murah, cepat, dan hasilnya pasti</td></tr>
+    <tr><td>Satu tugas bahasa, seperti meringkas</td><td data-l="Pilihan">Satu prompt</td><td data-l="Alasan">Tidak perlu alat atau perulangan</td></tr>
+    <tr><td>Jawaban ada di kumpulan dokumen</td><td data-l="Pilihan">RAG</td><td data-l="Alasan">Cukup satu kali mencari, lalu menjawab</td></tr>
+    <tr><td>Langkahnya bergantung pada temuan di tengah jalan</td><td data-l="Pilihan">Agen</td><td data-l="Alasan">Rencananya perlu berubah mengikuti hasil</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section class="band wash"><div class="in two top">
+  <div>
+    <h2>Perulangan agen dalam Python</h2>
+    <p>Fungsi <b>llm</b> di sini hanya tiruan yang mengikuti naskah, supaya kodenya bisa langsung dijalankan. Ganti isinya dengan panggilan API sungguhan, dan perulangannya tetap sama. Perhatikan batas langkah dan permintaan izinnya.</p>
+    <button data-salin="kode" style="margin-top:18px">Salin kode</button>
+  </div>
+<pre id="kode">stok = {"beras": 4, "gula": 12}
+pesanan = []
+
+def cek_stok(barang):
+    return stok.get(barang, 0)
+
+def pesan(barang, jumlah):
+    pesanan.append((barang, jumlah))
+    return f"{jumlah} {barang} dipesan"
+
+alat = {"cek_stok": cek_stok, "pesan": pesan}
+perlu_izin = {"pesan"}
+
+def llm(riwayat):                        <span class="c"># tiruan, ganti dengan API</span>
+    hasil = [isi for peran, isi in riwayat if peran == "alat"]
+    if not hasil:
+        return {"alat": "cek_stok", "isi": {"barang": "beras"}}
+    if len(hasil) == 1 and hasil[0] &lt; 10:
+        return {"alat": "pesan", "isi": {"barang": "beras", "jumlah": 10 - hasil[0]}}
+    return {"jawaban": f"Selesai. {hasil[-1]}."}
+
+def agen(tugas, izinkan, batas=5):
+    riwayat = [("pengguna", tugas)]
+    for _ in range(batas):               <span class="c"># jangan biarkan tanpa batas</span>
+        langkah = llm(riwayat)
+        if "jawaban" in langkah:
+            return langkah["jawaban"]
+        nama, isi = langkah["alat"], langkah["isi"]
+        if nama in perlu_izin and not izinkan(nama, isi):
+            return f"Dibatalkan: {nama} tidak diizinkan."
+        hasil = alat[nama](**isi)
+        print(nama, isi, "=&gt;", hasil)
+        riwayat.append(("alat", hasil))
+    return "Berhenti karena terlalu banyak langkah."
+
+print(agen("Pastikan stok beras 10 karung.", izinkan=lambda n, i: True))</pre>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Periksa pemahamanmu</h2>
+  <div class="kuis" id="kuis"></div>
+  <p class="tutup"><b>Tantangan:</b> rancang agen untuk membantu wali kelasmu. Sebutkan tiga alatnya, lalu tentukan mana yang boleh dipakai langsung dan mana yang harus meminta izin.</p>
+</div></section>
+</main>
+
+<script src="../aset/situs.js"></script>
+<script>
+{
+/* ---------- Alat sungguhan pada data contoh ---------- */
+const CU={Kamis:[['pagi',10],['siang',30],['sore',85]],Jumat:[['pagi',80],['siang',60],['sore',15]]};
+const KD={Kamis:[[7,12,'Sekolah'],[15,17,'Les']],Jumat:[[7,11,'Sekolah'],[13,15,'Kerja kelompok']]};
+const rp=v=>'Rp'+v.toLocaleString('id');
+const kosong=(h,l)=>{const o=[];let t=6;for(const[a,b]of[...KD[h],[21,21]]){if(a-t>=l)o.push([t,a]);t=Math.max(t,b)}return o};
+const AL={kalkulator:['Kalkulator',(a,o,b)=>o=='×'?a*b:o=='+'?a+b:a-b],cuaca:['Cuaca',h=>CU[h].map(([w,p])=>`${w} ${p}%`).join(', ')],kalender:['Kalender',h=>kosong(h,1).map(([a,b])=>`${a}.00 sampai ${b}.00`).join(', ')],tulis:['Tulis kalender',()=>'Tersimpan']};
+/* Setiap langkah: ['p',teks] berpikir, ['a',alat,argumen,teks panggilan] bertindak, ['j',teks] menjawab. Naskah dibuat ulang mengikuti alat yang menyala */
+const k=(a,o,b)=>AL.kalkulator[1](a,o,b);
+const TG=[['Menghitung kembalian','Aku beli 3 karung beras seharga Rp68.500 dan 2 botol minyak seharga Rp19.750. Uangku Rp300.000. Berapa kembaliannya?',()=>{const b=k(3,'×',68500),m=k(2,'×',19750),t=k(b,'+',m);return nyala.has('kalkulator')?[['p','Hitungannya beberapa langkah. Lebih aman memakai kalkulator.'],['a','kalkulator',[3,'×',68500]],['a','kalkulator',[2,'×',19750]],['a','kalkulator',[b,'+',m]],['a','kalkulator',[300000,'-',t]],['j',`Kembalianmu ${rp(300000-t)}. Total belanjanya ${rp(t)}.`,1]]:[['p','Tidak ada kalkulator. Aku akan memperkirakan angkanya.'],['j','Kembalianmu sekitar Rp65.000.',0]]}],
+['Memilih hari menjemur','Lebih baik menjemur kasur Kamis sore atau Jumat sore?',()=>nyala.has('cuaca')?[['p','Aku perlu prakiraan hujan untuk kedua hari.'],['a','cuaca',['Kamis']],['a','cuaca',['Jumat']],['p','Bandingkan sore harinya: Kamis 85%, Jumat 15%.'],['j','Jumat sore. Peluang hujannya hanya 15%, sedangkan Kamis sore 85%.',1]]:[['p','Aku tidak punya data cuaca.'],['j','Aku tidak bisa memeriksa cuaca, jadi tidak tahu hari mana yang lebih baik. Coba lihat prakiraan cuaca setempat.',2]]],
+['Menjadwalkan lari','Jadwalkan lari sore 1 jam pada Kamis atau Jumat, saat aku kosong dan kecil kemungkinan hujan.',()=>{const a=[['p','Aku perlu tahu cuaca dan jadwalnya.']];if(!nyala.has('cuaca')||!nyala.has('kalender'))return[...a,['p',`Alat ${!nyala.has('cuaca')?'cuaca':'kalender'} tidak tersedia, jadi syaratnya tidak bisa kupastikan.`],['j','Aku belum bisa menjadwalkannya, karena ada syarat yang tidak bisa kuperiksa. Nyalakan alatnya, atau beri tahu aku datanya.',2]];
+ a.push(['a','cuaca',['Kamis']],['a','cuaca',['Jumat']],['p','Kamis sore kemungkinan hujan. Jumat sore lebih baik.'],['a','kalender',['Jumat']],['p','Jumat kosong mulai pukul 15.00. Pukul 16.00 cocok.']);
+ return nyala.has('tulis')?[...a,['i','tulis',['Lari sore','Jumat','16.00']],['j','Lari sore sudah dijadwalkan hari Jumat pukul 16.00 sampai 17.00.',1]]:[...a,['j','Waktu yang cocok adalah Jumat pukul 16.00. Aku tidak punya alat untuk menulis kalender, jadi silakan catat sendiri.',2]]}]];
+let nyala=new Set(Object.keys(AL)),tg=0,lk=0,tolak=false;
+function jalan(){
+  let N=TG[tg][2]();if(tolak){const i=N.findIndex(n=>n[0]=='i');N=[...N.slice(0,i),['x'],['j','Baik, tidak kujadwalkan. Waktu yang cocok adalah Jumat pukul 16.00 bila kamu berubah pikiran.',2]]}
+  $('tgt').textContent=TG[tg][1];const T=N.slice(0,lk),b=N[lk];
+  $('alt').innerHTML=Object.entries(AL).map(([i,a])=>`<button type="button" aria-pressed="${nyala.has(i)}">${a[0]}: ${nyala.has(i)?'nyala':'mati'}</button>`).join('');
+  [...$('alt').children].forEach((e,j)=>e.onclick=()=>{const i=Object.keys(AL)[j];nyala.has(i)?nyala.delete(i):nyala.add(i);lk=0;tolak=false;jalan();$('alt').children[j].focus()});
+  const kt=(w,h,t)=>`<li style="border-left:0;padding:10px 14px;border-radius:8px;background:var(--${w})"><b style="display:block;font-size:14px">${h}</b>${t}</li>`;
+  $('jj').innerHTML=T.map(n=>n[0]=='p'?kt('wash','Berpikir',n[1]):n[0]=='x'?kt('wash','Izin ditolak','Tindakan dibatalkan sebelum dijalankan.'):n[0]=='j'?`<li class="obrol"><p class="dia" style="outline:3px solid var(--${['red','leaf','gold'][n[2]]})">${n[1]}</p></li>`:kt('field',n[0]=='i'?'Bertindak, sudah diizinkan':'Bertindak',`${n[1]}(${n[2].map(v=>typeof v=='number'?v.toLocaleString('id'):v).join(n[1]=='kalkulator'?' ':', ')})<br>Hasil: <b>${(v=>typeof v=='number'?v.toLocaleString('id'):v)(AL[n[1]][1](...n[2]))}</b>`)).join('');
+  const iz=b?.[0]=='i';$('mj').disabled=!b;$('mj').textContent=iz?'Izinkan':lk?'Langkah berikutnya':'Mulai';$('tl').hidden=!iz;$('ul').disabled=!lk;
+  const u=T.at(-1);$('jjs').textContent=iz?'Agen ingin menulis "Lari sore, Jumat 16.00" ke kalendermu. Izinkan?':b?(lk?'Agen masih bekerja.':'Tekan Mulai untuk menjalankan agen.'):u?.[2]==0?'Jawabannya keliru, tetapi terdengar yakin. Kembalian yang benar adalah Rp55.000.':u?.[2]==2?'Agen tidak menyelesaikan semuanya, tetapi ia jujur tentang batasnya.':`Selesai dengan ${T.filter(n=>n[0]=='a'||n[0]=='i').length} pemakaian alat.`;
+}
+pilih('tg',TG.map(t=>t[0]),i=>{tg=i;lk=0;tolak=false;jalan()});
+$('mj').onclick=()=>{lk++;jalan()};$('ul').onclick=()=>{lk=0;tolak=false;jalan()};$('tl').onclick=()=>{tolak=true;lk++;jalan();$('mj').focus()};
+
+/* ---------- Format panggilan alat ---------- */
+const FM=[['Daftar alat','{\n  "nama": "cuaca",\n  "kegunaan": "Peluang hujan pagi, siang, dan sore pada satu hari",\n  "masukan": {"hari": "nama hari, misalnya Jumat"}\n}','Program memberi tahu LLM alat apa saja yang ada. Penjelasan yang jelas membuat LLM tahu kapan harus memakainya.'],['Permintaan LLM','{\n  "alat": "cuaca",\n  "masukan": {"hari": "Jumat"}\n}','LLM menulis teks ini, lalu berhenti. Program membacanya dan menjalankan fungsinya.'],['Hasil alat','{\n  "alat": "cuaca",\n  "hasil": "pagi 80%, siang 60%, sore 15%"\n}','Hasilnya ditambahkan ke percakapan, lalu LLM melanjutkan dari sana.']];
+pilih('fm',FM.map(f=>f[0]),i=>{$('fmt').textContent=FM[i][1];$('fms').textContent=FM[i][2]});
+
+/* ---------- Kesalahan menumpuk ---------- */
+let pk=0;
+function tumpuk(){
+  const p=$('pl').value/100,n=+$('nl').value,e=pk?1-(1-p)**2:p,s=e**n,X=i=>40+i*9.7,Y=v=>158-v*140;$('opl').textContent=pc(p)+'%';$('onl').textContent=n;
+  const g=q=>Array.from({length:41},(_,i)=>`${i?'L':'M'}${X(i)} ${Y(q**i)}`).join('');
+  $('gl').innerHTML=[0,.5,1].map(v=>`<path d="M40 ${Y(v)}H430" stroke="var(--line)"/><text x="34" y="${Y(v)+5}" class="e k">${v*100}%</text>`).join('')+(pk?`<path d="${g(p)}" fill="none" stroke="var(--soft)" stroke-width="2" stroke-dasharray="6 5"/>`:'')+`<path d="${g(e)}" fill="none" stroke="var(--aksen)" stroke-width="4"/><circle cx="${X(n)}" cy="${Y(s)}" r="8" fill="var(--red)"/><text x="430" y="182" class="e k">40 langkah</text><text x="40" y="182" class="k">0</text>`;
+  $('glh').textContent=`${s>.995&&s<1?'Lebih dari 99':pc(s)}% peluang semuanya benar`;
+  $('gls').textContent=pk?`Tanpa pemeriksaan, peluangnya hanya ${pc(p**n)}%. Memeriksa setiap langkah sangat membantu, terutama pada tugas panjang.`:s<.5?'Lebih sering gagal daripada berhasil. Coba nyalakan pemeriksaan, atau pecah tugasnya.':'Masih cukup baik. Tambah jumlah langkahnya dan lihat apa yang terjadi.';
+}
+pilih('ck',['Tanpa pemeriksaan','Periksa setiap langkah'],i=>{pk=i;tumpuk()});$('pl').oninput=$('nl').oninput=tumpuk;
+
+/* ---------- Izin ---------- */
+const IZ=[['Membaca jadwal pelajaran',0,'Hanya membaca dan tidak mengubah apa pun.'],['Mengirim email ke seluruh orang tua murid',1,'Email yang sudah terkirim tidak bisa ditarik kembali.'],['Menyimpan draf laporan',0,'Draf mudah diubah atau dihapus, dan belum dilihat orang lain.'],['Menghapus foto dari penyimpanan',1,'Penghapusan sulit dibatalkan.'],['Membayar tagihan listrik',1,'Menyangkut uang, dan kesalahannya merugikan.'],['Menghitung rata-rata nilai',0,'Hasilnya bisa diperiksa dan tidak berdampak keluar.']],iz={};
+function izin(fokus){
+  $('iz').innerHTML=IZ.map(([t,b,s],i)=>{const j=iz[i];return `<div class="panel" style="padding:14px 18px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between"><p style="flex:1 1 240px"><b>${t}</b>${j==null?'':`<br><span style="color:var(--${j==b?'leaf':'red'})">${j==b?'Setuju.':'Pertimbangkan lagi.'}</span> ${s}`}</p><div class="row" role="group" aria-label="${t}"><button type="button" aria-pressed="${j===0}">Boleh langsung</button><button type="button" aria-pressed="${j===1}">Minta izin</button></div></div>`}).join('');
+  $('iz').querySelectorAll('button').forEach((e,q)=>e.onclick=()=>{iz[q>>1]=q&1;izin(q)});if(fokus!=null)$('iz').querySelectorAll('button')[fokus].focus({preventScroll:true});
+  const n=Object.keys(iz).length;$('izs').textContent=n<6?`${n} dari 6 sudah ditentukan.`:IZ.every((z,i)=>iz[i]==z[1])?'Aturanmu masuk akal. Intinya dua pertanyaan: bisakah dibatalkan, dan siapa yang terdampak?':'Periksa lagi yang berwarna merah. Tanyakan: bisakah dibatalkan, dan siapa yang terdampak?';
+}
+izin();
+
+kuis([
+ {q:'Siapa yang sebenarnya menjalankan kalkulator saat agen bekerja?',a:['LLM, di dalam neural network-nya','Program di luar LLM, setelah membaca permintaannya','Pengguna, secara manual'],b:1,
+  p:['LLM hanya menghasilkan teks. Ingat apa yang ditulisnya pada bagian format.','','Pengguna hanya memberi tugas, dan kadang memberi izin.'],
+  k:'LLM menulis permintaan, program menjalankannya, lalu hasilnya dikirim kembali sebagai teks.'},
+ {q:'Setiap langkah agen tepat 90%. Berapa kira-kira peluang tugas 10 langkah berhasil seluruhnya?',a:['90%','Sekitar 35%','Sekitar 80%'],b:1,
+  p:['Itu peluang untuk satu langkah saja.','','Kalikan 0,9 sebanyak sepuluh kali, bukan dikurangi satu kali.'],
+  k:'0,9 pangkat 10 sama dengan 0,35. Karena itu, tugas panjang memerlukan pemeriksaan di tengah jalan.'},
+ {q:'Tindakan mana yang paling perlu meminta izin?',a:['Mencari arti sebuah kata','Mengurutkan daftar belanja','Mengirim pesan atas namamu ke grup keluarga'],b:2,
+  p:['Tindakan ini hanya membaca dan tidak berdampak pada siapa pun.','Urutannya bisa dikembalikan kapan saja.',''],
+  k:'Pesan itu langsung dibaca orang lain dan membawa namamu, jadi kesalahannya sulit diperbaiki.'}]);
+}
+</script>
+</body>
+</html>

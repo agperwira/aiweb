@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Peluang</title>
+<meta name="claude:search" content="Materi peluang (probabilitas dasar) berbahasa Indonesia untuk pemula AI. Pembaca melempar koin dan dadu ribuan kali, menghitung 36 kemungkinan dua dadu, menggabungkan dua kejadian, menafsirkan hasil tes penyakit dengan teorema Bayes, dan menguji untung rugi undian dengan nilai harapan. Tampilan putih bersih dengan daftar materi, ilustrasi, kode Python, dan kuis.">
+<meta name="description" content="Lempar koin ribuan kali, hitung kemungkinan dua dadu, lalu pecahkan teka-teki tes penyakit dengan teorema Bayes.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="Simulasi AI">
+<meta property="og:title" content="Peluang">
+<meta property="og:description" content="Lempar koin ribuan kali, hitung kemungkinan dua dadu, lalu pecahkan teka-teki tes penyakit dengan teorema Bayes.">
+<link rel="icon" href="../aset/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../aset/gaya.css">
+</head>
+<body data-hal="matematika/3-peluang.html">
+<main>
+
+<section class="hero"><div class="in">
+  <h1>Peluang: mengukur ketidakpastian</h1>
+  <p class="lead">Satu lemparan koin tidak bisa ditebak. Namun seribu lemparan membentuk pola yang sangat teratur. Lempar sekali, lalu lempar seribu kali, dan amati garisnya.</p>
+  <div class="panel two">
+    <svg id="lem" viewBox="0 0 400 310" role="img" aria-label="Bagian lemparan yang berhasil, dibandingkan dengan peluangnya"></svg>
+    <div class="stack">
+      <div id="lp"></div>
+      <p class="hasil" id="lh"></p><p class="say" id="ls" aria-live="polite"></p>
+      <div class="row"><button class="main" id="l1">Lempar 1 kali</button><button id="l2">10 kali</button><button id="l3">100 kali</button><button id="l4">1.000 kali</button><button id="l0">Ulang</button></div>
+      <p class="note">Garis putus-putus adalah peluang menurut hitungan. Jarak pada sumbu mendatar dibuat makin rapat supaya awal dan akhirnya sama-sama terlihat.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <svg id="dad" viewBox="0 0 400 400" role="img" aria-label="Tiga puluh enam kemungkinan hasil dua dadu"></svg>
+  <div class="stack">
+    <h2>Peluang adalah bagian dari semua kemungkinan</h2>
+    <p>Dua dadu punya 6 × 6 = 36 hasil yang sama mungkinnya. Peluang sebuah <b>kejadian</b> adalah jumlah kotak yang cocok dibagi 36. Nilainya selalu antara 0 (mustahil) dan 1 (pasti).</p>
+    <div id="dp"></div>
+    <p class="hasil" id="dh"></p><p id="ds" aria-live="polite"></p>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in wide">
+  <div class="two top">
+    <h2>Menggabungkan dua kejadian</h2>
+    <div><p>Ani dan Budi berjanji bertemu, dan ketepatan waktu mereka tidak saling memengaruhi. Pada gambar, lebar kotak merah adalah peluang Ani, dan tinggi kotak biru adalah peluang Budi. Daerah tumpang tindih menunjukkan keduanya tepat waktu.</p></div>
+  </div>
+  <div class="panel two">
+    <svg id="gab" viewBox="0 0 400 340" role="img" aria-label="Dua kejadian digambar sebagai luas kotak"></svg>
+    <div class="stack">
+      <div id="gp"></div>
+      <p class="hasil" id="gh"></p><p class="rumus" id="gr"></p>
+      <div><label for="ga">Ani tepat waktu <output id="oga"></output></label><input type="range" id="ga" min="0" max="100" step="5" value="70"></div>
+      <div><label for="gb">Budi tepat waktu <output id="ogb"></output></label><input type="range" id="gb" min="0" max="100" step="5" value="60"></div>
+      <p class="note">Perkalian langsung ini hanya berlaku bila kedua kejadian <b>saling bebas</b>. Hujan dan macet, misalnya, tidak saling bebas.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in wide">
+  <div class="two top">
+    <h2>Hasil tesmu positif. Seberapa besar kemungkinan kamu sakit?</h2>
+    <div><p>Sebuah penyakit dialami 1 dari 100 orang. Tesnya menemukan 90% orang sakit, tetapi keliru menandai 9% orang sehat. Banyak orang menebak jawabannya sekitar 90%. Hitung sendiri dari 1.000 orang di bawah ini.</p></div>
+  </div>
+  <div class="panel two">
+    <div class="stack">
+      <svg id="bay" viewBox="0 0 400 250" role="img" aria-label="Seribu orang dikelompokkan menurut keadaan dan hasil tes"></svg>
+      <div class="legenda"><span><i class="bl" style="background:var(--red)"></i>sakit, positif</span><span><i class="bl" style="background:var(--gold)"></i>sakit, negatif</span><span><i class="bl" style="background:var(--aksen)"></i>sehat, positif</span><span><i class="bl" style="background:var(--line)"></i>sehat, negatif</span></div>
+    </div>
+    <div class="stack">
+      <p class="hasil" id="yh"></p><p class="say" id="ys" aria-live="polite"></p>
+      <div><label for="y1">Orang yang sakit <output id="oy1"></output></label><input type="range" id="y1" min="1" max="50" value="1"></div>
+      <div><label for="y2">Orang sakit yang terdeteksi <output id="oy2"></output></label><input type="range" id="y2" min="50" max="100" value="90"></div>
+      <div><label for="y3">Orang sehat yang keliru ditandai <output id="oy3"></output></label><input type="range" id="y3" min="0" max="30" value="9"></div>
+    </div>
+  </div>
+  <div class="two top">
+    <div><h3>Teorema Bayes</h3><p>Rumus ini memperbarui keyakinan setelah ada bukti baru. Peluang bersyarat ditulis P(A | B), dibaca "peluang A bila B sudah terjadi".</p><p>Kuncinya, P(sakit | positif) berbeda dengan P(positif | sakit). Menukar keduanya adalah kekeliruan yang sangat umum.</p></div>
+    <p class="rumus">P(sakit | positif) = P(positif | sakit) × P(sakit) ÷ P(positif)<br><span id="yr" style="font-weight:500"></span></p>
+  </div>
+  <p>Penyaring spam memakai cara berpikir yang sama untuk menimbang setiap kata. Lihat <a href="../nlp/6-spam-classifier.html">Spam classifier</a>.</p>
+</div></section>
+
+<section class="band wash"><div class="in two">
+  <div class="stack">
+    <h2>Nilai harapan: untung atau rugi dalam jangka panjang</h2>
+    <p>Satu tiket undian berharga Rp 10 ribu. <b>Nilai harapan</b> adalah rata-rata hasil bila undian diikuti berkali-kali: kalikan setiap hasil dengan peluangnya, lalu jumlahkan.</p>
+    <div><label for="n1">Peluang menang <output id="on1"></output></label><input type="range" id="n1" min="1" max="50" value="5"></div>
+    <div><label for="n2">Hadiah <output id="on2"></output></label><input type="range" id="n2" min="10" max="500" step="10" value="100"></div>
+    <p class="rumus" id="nr"></p>
+  </div>
+  <div class="panel stack">
+    <p class="hasil" id="nh"></p>
+    <svg id="nil" viewBox="0 0 400 290" role="img" aria-label="Uang yang terkumpul setelah membeli seribu tiket"></svg>
+    <p id="ns" aria-live="polite"></p>
+    <button id="ng">Beli 1.000 tiket lagi</button>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two top">
+  <div>
+    <h2>Menguji Bayes dengan Python</h2>
+    <p>Kode ini menghitung jawabannya dengan rumus, lalu memeriksanya lewat simulasi sejuta orang.</p>
+    <button data-salin="kode" style="margin-top:18px">Salin kode</button>
+  </div>
+<pre id="kode"><span class="c"># pip install numpy</span>
+import numpy as np
+
+sakit, deteksi, keliru = 0.01, 0.90, 0.09
+
+<span class="c"># Dengan teorema Bayes</span>
+positif = deteksi * sakit + keliru * (1 - sakit)
+print("Rumus:", round(deteksi * sakit / positif, 3))
+
+<span class="c"># Dengan simulasi</span>
+acak = np.random.default_rng(1)
+orang = acak.random(1_000_000) &lt; sakit
+batas = np.where(orang, deteksi, keliru)
+tes = acak.random(1_000_000) &lt; batas
+print("Simulasi:", round(orang[tes].mean(), 3))</pre>
+</div></section>
+
+<section class="band wash"><div class="in">
+  <h2>Periksa pemahamanmu</h2>
+  <div class="kuis" id="kuis"></div>
+  <p class="tutup"><b>Tantangan:</b> cari satu berita yang menyebut persentase risiko. Ubah menjadi "berapa orang dari 1.000", lalu nilai apakah beritanya masih terasa sama.</p>
+</div></section>
+</main>
+
+<script src="../aset/situs.js"></script>
+<script src="../aset/matematika.js"></script>
+<script>
+{
+const ribu=n=>n.toLocaleString('id'),psn=(x,d=0)=>koma(x*100,d)+'%';
+/* ---------- Lemparan ---------- */
+const LM=[['Koin',.5,'gambar',R=>[R()<.5?1:0]],['Satu dadu',1/6,'angka 6',R=>[1+Math.floor(R()*6)],a=>a[0]==6],['Dua dadu',1/36,'dua angka 6',R=>[1+Math.floor(R()*6),1+Math.floor(R()*6)],a=>a[0]==6&&a[1]==6]],MAKS=20000;
+let li=0,LR,F,K,akhir,bn=0;
+const dadu=(x,y,s,n)=>{const p={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[n];return`<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${s*.2}" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>`+p.map(i=>`<circle cx="${x+s*(.24+i%3*.26)}" cy="${y+s*(.24+Math.floor(i/3)*.26)}" r="${s*.09}" fill="var(--ink)"/>`).join('')};
+function lempar(n){for(;n--&&F.length<MAKS;){akhir=LM[li][3](LR);if(li?LM[li][4](akhir):akhir[0])K++;F.push(K/(F.length+1))}lemG()}
+function lemG(){
+  const [n,p,t]=LM[li],N=F.length,M=Math.max(100,N),lg=v=>Math.log10(v),ym=li?li==1?.6:.2:1,G=MAT.grafik({x:[0,lg(M)],y:[0,ym],L:54,B:256}),xs=[1,10,100,1000,10000].filter(v=>v<=M);
+  let d='';const lihat=new Set();for(let i=0;i<=260;i++)lihat.add(Math.min(N,Math.max(1,Math.round(10**(lg(M)*i/260)))));
+  [...lihat].sort((a,b)=>a-b).forEach(k=>{if(k&&k<=N)d+=(d?'L':'M')+G.X(lg(k)).toFixed(1)+' '+G.Y(Math.min(ym,F[k-1])).toFixed(1)});
+  $('lem').innerHTML=G.sumbu([],(li?li==1?[0,.2,.4,.6]:[0,.1,.2]:[0,.25,.5,.75,1]),'jumlah lemparan',`bagian yang menghasilkan ${t}`,undefined,v=>psn(v))+xs.map(v=>`<text x="${G.X(lg(v))}" y="${G.B+21}" class="m k">${ribu(v)}</text>`).join('')+`<path d="M${G.L} ${G.Y(p)}H${G.R}" stroke="var(--red)" stroke-width="2.5" stroke-dasharray="7 6"/><path d="${d}" fill="none" stroke="var(--aksen)" stroke-width="3" stroke-linejoin="round"/>`+(N?`<circle cx="${G.X(lg(N))}" cy="${G.Y(Math.min(ym,F[N-1]))}" r="7" fill="var(--aksen)" stroke="var(--bg)" stroke-width="3"/>`:'')+(akhir?`<g>${li?akhir.map((v,i)=>dadu(G.R-40-(akhir.length-1-i)*48,G.T+4,40,v)).join(''):`<circle cx="${G.R-24}" cy="${G.T+26}" r="22" fill="var(--sun)" stroke="var(--ink)" stroke-width="2"/><text x="${G.R-24}" y="${G.T+32}" class="m b" style="fill:#152231">${akhir[0]?'G':'A'}</text>`}</g>`:'');
+  $('lh').textContent=N?`${ribu(K)} dari ${ribu(N)} lemparan: ${psn(K/N,1)}`:'Belum ada lemparan';
+  const s=N?Math.abs(K/N-p):0;
+  $('ls').textContent=!N?`Peluang ${t} menurut hitungan adalah ${psn(p,1)}. Mari kita uji.`:N>=MAKS?'Batas 20.000 lemparan tercapai. Garisnya sudah menempel pada garis putus-putus. Tekan Ulang untuk mulai lagi.':N<30?'Hasilnya masih naik turun. Sedikit lemparan belum bisa dipercaya.':N<1000?`Selisihnya dari hitungan tinggal ${koma(s*100,1)} poin persen. Teruskan melempar.`:`Selisihnya ${koma(s*100,1)} poin persen. Makin banyak lemparan, makin dekat ke peluangnya. Ini disebut hukum bilangan besar.`;
+  for(const i of['l1','l2','l3','l4'])$(i).disabled=N>=MAKS;
+}
+const lemAwal=()=>{LR=acakan(101+37*bn++);F=[];K=0;akhir=null;lemG()};
+[1,10,100,1000].forEach((n,i)=>$('l'+(i+1)).onclick=()=>lempar(n));$('l0').onclick=lemAwal;
+pilih('lp',LM.map(l=>l[0]),i=>{li=i;lemAwal();lempar(10)});
+
+/* ---------- Dua dadu ---------- */
+const KJ=[['Jumlahnya 7',(a,b)=>a+b==7,'Tujuh adalah jumlah yang paling sering muncul, karena bisa dibentuk dari semua angka dadu pertama.'],['Angkanya kembar',(a,b)=>a==b,'Kotaknya membentuk satu diagonal, satu untuk setiap angka.'],['Minimal satu angka 6',(a,b)=>a==6||b==6,'Bukan 12, karena kotak (6, 6) berada di kedua jalur dan hanya boleh dihitung sekali.'],['Jumlahnya lebih dari 4',(a,b)=>a+b>4,'Lebih cepat dihitung dari kebalikannya: ada 6 kotak yang jumlahnya 4 atau kurang, jadi 36 − 6 = 30.']];
+pilih('dp',KJ.map(k=>k[0]),i=>{
+  const [,f,t]=KJ[i];let n=0,h='';
+  for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const y=f(a,b);n+=y;const x=52+(a-1)*58,v=52+(b-1)*58;h+=`<rect x="${x}" y="${v}" width="52" height="52" rx="8" fill="var(--${y?'aksen':'wash'})"/><text x="${x+26}" y="${v+32}" class="m ${y?'b':''}" style="${y?'fill:var(--bg)':'fill:var(--soft)'}">${a+b}</text>`}
+  $('dad').innerHTML=[1,2,3,4,5,6].map(k=>dadu(62+(k-1)*58,8,32,k)+dadu(8,62+(k-1)*58,32,k)).join('')+h;
+  $('dh').textContent=`${n} dari 36 kotak, peluangnya ${psn(n/36,1)}`;$('ds').textContent=t+' Angka di dalam kotak adalah jumlah kedua dadu.';
+});
+
+/* ---------- Gabungan ---------- */
+const GB=['Keduanya tepat','Minimal satu tepat','Tidak ada yang tepat'];let gi=0;
+function gabung(){
+  const a=$('ga').value/100,b=$('gb').value/100,x=30,y=30,w=340,h=280,ax=x+w*a,by=y+h*(1-b);
+  $('oga').textContent=psn(a);$('ogb').textContent=psn(b);
+  const v=[a*b,a+b-a*b,(1-a)*(1-b)][gi],op=[[1,.12,.12,.12],[1,1,1,.12],[.12,.12,.12,1]][gi],lb=(X,Y,W,H,t,i)=>W>70&&H>34?`<text x="${X+W/2}" y="${Y+H/2+6}" class="m b" ${op[i]==1&&i<3?'style="fill:var(--bg)"':op[i]==1?'':'style="fill:var(--soft)"'}>${psn(t)}</text>`:'';
+  const S=[[x,by,ax-x,y+h-by,'ink',a*b],[x,y,ax-x,by-y,'red',a*(1-b)],[ax,by,x+w-ax,y+h-by,'aksen',(1-a)*b],[ax,y,x+w-ax,by-y,'field',(1-a)*(1-b)]];
+  $('gab').innerHTML=S.map(([X,Y,W,H,c],i)=>`<rect x="${X}" y="${Y}" width="${Math.max(0,W)}" height="${Math.max(0,H)}" fill="var(--${c})" opacity="${op[i]}"/>`).join('')+`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`+S.map((s,i)=>lb(s[0],s[1],s[2],s[3],s[5],i)).join('')+`<text x="${x}" y="332" class="b" style="fill:var(--red)">Ani ${psn(a)}</text><text x="${x+w}" y="332" class="b e" style="fill:var(--aksen)">Budi ${psn(b)}</text><text x="${x}" y="18" class="k">seluruh kotak = 100%</text>`;
+  $('gh').textContent=`${['Keduanya tepat waktu','Setidaknya satu orang tepat waktu','Keduanya terlambat'][gi]}: ${psn(v)}`;
+  $('gr').textContent=[`${koma(a)} × ${koma(b)} = ${koma(a*b)}`,`${koma(a)} + ${koma(b)} − ${koma(a*b)} = ${koma(a+b-a*b)}`,`${koma(1-a)} × ${koma(1-b)} = ${koma((1-a)*(1-b))}`][gi];
+}
+$('ga').oninput=$('gb').oninput=gabung;pilih('gp',GB,i=>{gi=i;gabung()});
+
+/* ---------- Bayes ---------- */
+function bayes(){
+  const a=$('y1').value/100,b=$('y2').value/100,c=$('y3').value/100,s=Math.round(1000*a),tp=Math.round(s*b),fp=Math.round((1000-s)*c),pos=tp+fp,p=a*b/(a*b+(1-a)*c);
+  $('oy1').textContent=psn(a);$('oy2').textContent=psn(b);$('oy3').textContent=psn(c);
+  const kt=(m,n,w)=>{let d='';for(let i=m;i<n;i++)d+=`M${Math.floor(i/25)*10+1} ${i%25*10+1}h8v8h-8z`;return`<path d="${d}" fill="var(--${w})"/>`};
+  $('bay').innerHTML=kt(0,tp,'red')+kt(tp,s,'gold')+kt(s,s+fp,'aksen')+kt(s+fp,1000,'line');
+  $('yh').textContent=`Kemungkinan benar sakit: ${psn(p)}`;
+  $('ys').textContent=`Ada ${pos} orang dengan hasil positif. Hanya ${tp} yang benar sakit, sedangkan ${fp} sebenarnya sehat. `+(p<.5?'Orang sehat jauh lebih banyak, jadi kekeliruan kecil pada mereka menghasilkan banyak hasil positif palsu.':'Kini sebagian besar hasil positif memang benar.');
+  $('yr').textContent=`= ${koma(b)} × ${koma(a)} ÷ (${koma(b)} × ${koma(a)} + ${koma(c)} × ${koma(1-a)}) = ${koma(p,3)}`;
+}
+for(const i of['y1','y2','y3'])$(i).oninput=bayes;bayes();
+
+/* ---------- Nilai harapan ---------- */
+let nb=5;
+function harap(){
+  const p=$('n1').value/100,h=+$('n2').value,ev=p*h-10,R=acakan(nb),U=[0];let w=0;
+  for(let i=0;i<1000;i++){const m=R()<p;w+=m;U.push(U[i]-10+(m?h:0))}
+  $('on1').textContent=psn(p);$('on2').textContent=`Rp ${h} ribu`;
+  $('nr').textContent=`${koma(p)} × ${h} − 10 = ${koma(ev,1)} ribu`;
+  $('nh').textContent=Math.abs(ev)<.05?'Impas dalam jangka panjang':`Rata-rata ${ev>0?'untung':'rugi'} Rp ${koma(Math.abs(ev),1)} ribu per tiket`;
+  const E=ev*1000,lo=Math.min(0,E,...U),hi=Math.max(0,E,...U),r=(hi-lo)||1,G=MAT.grafik({x:[0,1000],y:[lo-r*.06,hi+r*.06],L:12,R:380,B:240}),jt=v=>`Rp ${koma(v/1000,1)} juta`;
+  $('nil').innerHTML=G.sumbu([0,500,1000],[],'tiket yang dibeli','uang yang terkumpul',ribu)+`<path d="M${G.L} ${G.Y(0)}H${G.R}" stroke="var(--soft)"/><path d="M${G.X(0)} ${G.Y(0)}L${G.X(1000)} ${G.Y(E)}" stroke="var(--red)" stroke-width="2.5" stroke-dasharray="7 6"/><path d="${U.filter((_,i)=>i%5==0).map((v,i)=>(i?'L':'M')+G.X(i*5).toFixed(1)+' '+G.Y(v).toFixed(1)).join('')}" fill="none" stroke="var(--aksen)" stroke-width="3" stroke-linejoin="round"/>`;
+  $('ns').textContent=`Kali ini menang ${w} dari 1.000 tiket, dan hasil akhirnya ${jt(U[1000])}. Garis putus-putus menunjukkan perkiraan dari nilai harapan, yaitu ${jt(E)}.`;
+}
+$('n1').oninput=$('n2').oninput=harap;$('ng').onclick=()=>{nb++;harap()};harap();
+
+kuis([
+ {q:'Koin sudah menghasilkan angka lima kali berturut-turut. Berapa peluang gambar pada lemparan berikutnya?',a:['Lebih dari 50%','Tetap 50%','Kurang dari 50%'],b:1,
+  p:['Koin tidak punya ingatan, jadi ia tidak "berutang" gambar kepadamu.','','Hasil sebelumnya tidak mengubah koinnya. Pikirkan lemparan itu sendirian.'],
+  k:'Setiap lemparan saling bebas. Hukum bilangan besar bekerja karena jumlah lemparannya banyak, bukan karena koin mengimbangi hasil lama.'},
+ {q:'Peluang dua lampu mati adalah 0,1 dan 0,2, dan keduanya saling bebas. Berapa peluang keduanya mati bersamaan?',a:['0,3','0,15','0,02'],b:2,
+  p:['Itu hasil penjumlahan. Kejadian "dan" seharusnya lebih jarang daripada masing-masing.','Rata-rata tidak menjawab kejadian "dan". Coba kalikan.',''],
+  k:'0,1 × 0,2 = 0,02. Dua hal yang jarang terjadi akan lebih jarang lagi terjadi bersamaan.'},
+ {q:'Tes yang sama dipakai di daerah yang penyakitnya jauh lebih sering ditemukan. Apa yang terjadi pada arti hasil positif?',a:['Lebih dapat dipercaya','Kurang dapat dipercaya','Sama saja, karena tesnya sama'],b:0,
+  p:['','Coba naikkan pengatur "Orang yang sakit" pada simulasi, lalu lihat angkanya.','Tesnya memang sama, tetapi perbandingan orang sakit dan sehat berubah.'],
+  k:'Bila lebih banyak orang yang sakit, bagian positif yang benar ikut membesar. Keadaan awal ini disebut prior.'}]);
+}
+</script>
+</body>
+</html>
